@@ -2,8 +2,7 @@
 
 import { useState, type FormEvent } from "react";
 
-import { TextField } from "@/components/text-field";
-import { Button } from "@/components/ui/button";
+import { TextField, Button } from "@lean/ui";
 
 export interface NewUser {
   email: string;

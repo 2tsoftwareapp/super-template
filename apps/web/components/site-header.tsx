@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { cookies } from "next/headers";
 
-import { Button } from "@/components/ui/button";
+import { Button } from "@lean/ui";
 
 export async function SiteHeader() {
   const store = await cookies();

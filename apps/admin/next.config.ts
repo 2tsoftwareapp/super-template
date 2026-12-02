@@ -7,7 +7,7 @@ const config: NextConfig = {
   output: "standalone",
   outputFileTracingRoot: resolve(__dirname, "../.."),
   poweredByHeader: false,
-  transpilePackages: ["@lean/next-bff"],
+  transpilePackages: ["@lean/next-bff", "@lean/ui"],
   agentRules: false,
 };
 

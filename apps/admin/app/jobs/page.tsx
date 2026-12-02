@@ -2,11 +2,9 @@
 
 import { useCallback, useEffect, useState } from "react";
 
-import { FormError } from "@/components/form-error";
+import { FormError, Button, Card, CardContent } from "@lean/ui";
 import { JobsTable, type Job } from "@/components/jobs/jobs-table";
 import { PageHeader } from "@/components/page-header";
-import { Button } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
 import { sessionFetch } from "@lean/next-bff/client";
 
 interface ListResponse {

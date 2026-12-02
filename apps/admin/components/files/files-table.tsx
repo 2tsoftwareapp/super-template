@@ -1,7 +1,7 @@
 "use client";
 
 import { ConfirmButton } from "@/components/confirm-button";
-import { Button } from "@/components/ui/button";
+import { Button } from "@lean/ui";
 import {
   Table,
   TableBody,

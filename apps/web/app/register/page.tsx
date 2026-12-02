@@ -4,10 +4,8 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 
-import { AuthCard } from "@/components/auth/auth-card";
-import { useFormAction } from "@/components/auth/use-form-action";
-import { TextField } from "@/components/text-field";
-import { postJson } from "@/lib/post-json";
+import { AuthCard, useFormAction, TextField } from "@lean/ui";
+import { postJson } from "@lean/next-bff/client";
 
 export default function RegisterPage() {
   const router = useRouter();

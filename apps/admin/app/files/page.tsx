@@ -4,10 +4,9 @@ import { useCallback, useEffect, useState } from "react";
 import { errorMessage, sendJson, sessionFetch } from "@lean/next-bff/client";
 
 import { FilesTable, type StoredFile } from "@/components/files/files-table";
-import { FormError } from "@/components/form-error";
+import { FormError, Card, CardContent } from "@lean/ui";
 import { PageHeader } from "@/components/page-header";
 import { Pager } from "@/components/pager";
-import { Card, CardContent } from "@/components/ui/card";
 
 interface ListResponse {
   data: StoredFile[];

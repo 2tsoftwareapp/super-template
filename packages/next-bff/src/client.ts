@@ -40,3 +40,14 @@ export async function errorMessage(response: Response, fallback: string): Promis
 
   return body.error?.message ?? fallback;
 }
+
+/** POSTs (or PATCHes) JSON to a BFF route; resolves to the error message to show, or null on 2xx. */
+export async function postJson(
+  path: string,
+  body: unknown,
+  method = "POST",
+): Promise<string | null> {
+  const response = await sendJson(path, method, body);
+
+  return response.ok ? null : errorMessage(response, "Something went wrong, try again");
+}

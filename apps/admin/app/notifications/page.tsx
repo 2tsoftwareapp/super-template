@@ -2,13 +2,19 @@
 
 import { useCallback, useEffect, useState } from "react";
 
-import { FormError } from "@/components/form-error";
+import {
+  FormError,
+  Badge,
+  Button,
+  Card,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+  CardAction,
+  cn,
+} from "@lean/ui";
 import { PageHeader } from "@/components/page-header";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
-import { Card, CardDescription, CardHeader, CardTitle, CardAction } from "@/components/ui/card";
 import { sessionFetch } from "@lean/next-bff/client";
-import { cn } from "@/lib/utils";
 
 interface Notification {
   id: string;

@@ -1,4 +1,4 @@
-import { Badge } from "@/components/ui/badge";
+import { Badge } from "@lean/ui";
 
 const VARIANTS: Record<string, "default" | "secondary" | "destructive" | "outline"> = {
   ACTIVE: "default",

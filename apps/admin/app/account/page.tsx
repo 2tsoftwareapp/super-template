@@ -1,6 +1,5 @@
-import { ChangePasswordForm } from "@/components/account/change-password-form";
+import { ChangePasswordForm, Card, CardContent, CardHeader, CardTitle } from "@lean/ui";
 import { PageHeader } from "@/components/page-header";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 
 export default function AccountPage() {
   return (

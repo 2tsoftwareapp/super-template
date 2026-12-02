@@ -4,10 +4,8 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { sessionFetch } from "@lean/next-bff/client";
 
-import { ChangePasswordForm } from "@/components/account/change-password-form";
+import { ChangePasswordForm, Button, Card, CardContent, CardHeader, CardTitle } from "@lean/ui";
 import { ProfileForm } from "@/components/account/profile-form";
-import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 
 interface Me {
   email: string;

@@ -7,7 +7,7 @@ export const metadata = { title: "Lean Admin" };
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en">
-      <body className="min-h-screen bg-muted/40">
+      <body className="flex min-h-screen flex-col bg-muted/40">
         <AdminNav />
         {children}
       </body>

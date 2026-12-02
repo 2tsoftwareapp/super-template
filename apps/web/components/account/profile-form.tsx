@@ -2,11 +2,8 @@
 
 import { useState } from "react";
 
-import { useFormAction } from "@/components/auth/use-form-action";
-import { FormError } from "@/components/form-error";
-import { TextField } from "@/components/text-field";
-import { Button } from "@/components/ui/button";
-import { postJson } from "@/lib/post-json";
+import { useFormAction, FormError, TextField, Button } from "@lean/ui";
+import { postJson } from "@lean/next-bff/client";
 
 export function ProfileForm({ email, displayName }: { email: string; displayName: string }) {
   const [name, setName] = useState(displayName);

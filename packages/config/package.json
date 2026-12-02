@@ -1,7 +1,6 @@
 {
   "name": "@lean/config",
   "private": true,
-  "type": "commonjs",
   "exports": {
     ".": "./src/index.ts"
   },

@@ -1,6 +1,4 @@
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
-import { Card, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Badge, Button, Card, CardDescription, CardHeader, CardTitle } from "@lean/ui";
 
 const adminUrl = process.env.ADMIN_URL ?? "http://localhost:3002";
 

@@ -3,10 +3,8 @@
 import { useState } from "react";
 import { errorMessage, sendJson } from "@lean/next-bff/client";
 
-import { FormError } from "@/components/form-error";
+import { FormError, Card, CardContent, CardHeader, CardTitle, Input } from "@lean/ui";
 import { PageHeader } from "@/components/page-header";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
 import { UserCreateForm, type NewUser } from "@/components/users/user-create-form";
 import { useUserList } from "@/components/users/use-user-list";
 import { UsersTable, type User } from "@/components/users/users-table";
