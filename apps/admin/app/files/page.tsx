@@ -3,10 +3,18 @@
 import { useCallback, useEffect, useState } from "react";
 import { errorMessage, sendJson, sessionFetch } from "@lean/next-bff/client";
 
-import { FilesTable, type StoredFile } from "@/components/files/files-table";
-import { FormError, Card, CardContent } from "@lean/ui";
+import {
+  Card,
+  CardContent,
+  CardHeader,
+  CardTitle,
+  FileUploadForm,
+  FilesTable,
+  FormError,
+  Pager,
+  type StoredFile,
+} from "@lean/ui";
 import { PageHeader } from "@/components/page-header";
-import { Pager } from "@/components/pager";
 
 interface ListResponse {
   data: StoredFile[];
@@ -53,8 +61,16 @@ export default function FilesPage() {
     <main className="mx-auto w-full max-w-5xl space-y-6 p-6">
       <PageHeader
         title={`Files (${meta.total})`}
-        description="Every upload stored by the API. Users upload from the mobile app or POST /files."
+        description="Every upload stored by the API; admins see uploads from all users."
       />
+      <Card>
+        <CardHeader>
+          <CardTitle>Upload</CardTitle>
+        </CardHeader>
+        <CardContent>
+          <FileUploadForm onUploaded={() => void load()} onError={setError} />
+        </CardContent>
+      </Card>
       <FormError message={error} />
       <Card>
         <CardContent className="space-y-4">

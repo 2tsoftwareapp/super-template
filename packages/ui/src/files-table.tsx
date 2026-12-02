@@ -1,15 +1,8 @@
 "use client";
 
-import { ConfirmButton } from "@/components/confirm-button";
-import { Button } from "@lean/ui";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
+import { Button } from "./button";
+import { ConfirmButton } from "./confirm-button";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "./table";
 
 export interface StoredFile {
   id: string;

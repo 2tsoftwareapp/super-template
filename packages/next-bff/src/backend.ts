@@ -19,7 +19,9 @@ export async function fetchApi(path: string, init: ApiInit = {}): Promise<Respon
   const { accessToken, ...rest } = init;
   const headers = new Headers(rest.headers);
 
-  headers.set("content-type", "application/json");
+  if (!headers.has("content-type")) {
+    headers.set("content-type", "application/json");
+  }
 
   if (accessToken) {
     headers.set("authorization", `Bearer ${accessToken}`);

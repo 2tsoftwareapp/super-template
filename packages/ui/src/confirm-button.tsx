@@ -10,8 +10,8 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
   AlertDialogTrigger,
-} from "@/components/ui/alert-dialog";
-import { Button } from "@lean/ui";
+} from "./alert-dialog";
+import { Button } from "./button";
 
 interface ConfirmButtonProps {
   label: string;

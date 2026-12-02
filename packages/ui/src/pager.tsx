@@ -1,4 +1,6 @@
-import { Button } from "@lean/ui";
+"use client";
+
+import { Button } from "./button";
 
 interface PagerProps {
   page: number;

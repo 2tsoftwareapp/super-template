@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { cn } from "@lean/ui";
+import { cn } from "./cn";
 
 function Table({ className, ...props }: React.ComponentProps<"table">) {
   return (

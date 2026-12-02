@@ -15,9 +15,17 @@ export async function SiteHeader() {
         </Link>
         <nav className="flex gap-2">
           {signedIn ? (
-            <Button asChild size="sm" variant="outline">
-              <Link href="/account">Account</Link>
-            </Button>
+            <>
+              <Button asChild size="sm" variant="ghost">
+                <Link href="/files">Files</Link>
+              </Button>
+              <Button asChild size="sm" variant="ghost">
+                <Link href="/notifications">Notifications</Link>
+              </Button>
+              <Button asChild size="sm" variant="outline">
+                <Link href="/account">Account</Link>
+              </Button>
+            </>
           ) : (
             <>
               <Button asChild size="sm" variant="ghost">

@@ -2,36 +2,18 @@
 
 import { useCallback, useEffect, useState } from "react";
 
-import {
-  FormError,
-  Badge,
-  Button,
-  Card,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-  CardAction,
-  cn,
-} from "@lean/ui";
+import { FormError, NotificationsList, type NotificationItem } from "@lean/ui";
 import { PageHeader } from "@/components/page-header";
+import { NotificationComposeForm } from "@/components/notifications/notification-compose-form";
 import { sessionFetch } from "@lean/next-bff/client";
 
-interface Notification {
-  id: string;
-  type: string;
-  title: string;
-  body: string;
-  readAt: string | null;
-  createdAt: string;
-}
-
 interface ListResponse {
-  data: Notification[];
+  data: NotificationItem[];
   meta: { total: number; unread: number };
 }
 
 export default function NotificationsPage() {
-  const [items, setItems] = useState<Notification[]>([]);
+  const [items, setItems] = useState<NotificationItem[]>([]);
   const [unread, setUnread] = useState(0);
   const [error, setError] = useState<string | null>(null);
 
@@ -60,34 +42,9 @@ export default function NotificationsPage() {
   return (
     <main className="mx-auto w-full max-w-3xl space-y-6 p-6">
       <PageHeader title="Notifications" description={`${unread} unread`} />
+      <NotificationComposeForm onSent={() => void load()} />
       <FormError message={error} />
-      <div className="space-y-3">
-        {items.map((item) => (
-          <Card key={item.id} className={cn(item.readAt && "opacity-60")}>
-            <CardHeader>
-              <CardTitle className="flex items-center gap-2">
-                {item.title}
-                <Badge variant="secondary">{item.type}</Badge>
-              </CardTitle>
-              <CardDescription>
-                {item.body}
-                <span className="mt-2 block text-xs">
-                  {new Date(item.createdAt).toLocaleString()}
-                </span>
-              </CardDescription>
-              <CardAction>
-                {item.readAt ? (
-                  <Badge variant="outline">Read</Badge>
-                ) : (
-                  <Button variant="outline" size="sm" onClick={() => void markRead(item.id)}>
-                    Mark read
-                  </Button>
-                )}
-              </CardAction>
-            </CardHeader>
-          </Card>
-        ))}
-      </div>
+      <NotificationsList items={items} onMarkRead={(id) => void markRead(id)} />
     </main>
   );
 }

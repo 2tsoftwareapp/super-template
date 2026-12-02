@@ -1,7 +1,8 @@
 "use client";
 
 import * as React from "react";
-import { cn, Button } from "@lean/ui";
+import { cn } from "./cn";
+import { Button } from "./button";
 import { AlertDialog as AlertDialogPrimitive } from "radix-ui";
 
 function AlertDialog({ ...props }: React.ComponentProps<typeof AlertDialogPrimitive.Root>) {

@@ -1,16 +1,19 @@
 "use client";
 
-import { ConfirmButton } from "@/components/confirm-button";
 import { StatusBadge } from "@/components/status-badge";
-import { Badge, Button } from "@lean/ui";
+import Link from "next/link";
+
 import {
+  ConfirmButton,
+  Badge,
+  Button,
   Table,
   TableBody,
   TableCell,
   TableHead,
   TableHeader,
   TableRow,
-} from "@/components/ui/table";
+} from "@lean/ui";
 
 export interface User {
   id: string;
@@ -33,6 +36,9 @@ function UserActions({
 }: Omit<UsersTableProps, "users"> & { user: User }) {
   return (
     <div className="flex justify-end gap-2">
+      <Button asChild variant="outline" size="sm">
+        <Link href={`/users/${user.id}`}>Edit</Link>
+      </Button>
       {user.status === "ACTIVE" ? (
         <ConfirmButton
           label="Block"
