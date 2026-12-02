@@ -1,20 +1,43 @@
 "use client";
 
+import { zodResolver } from "@hookform/resolvers/zod";
 import Link from "next/link";
 import { useState } from "react";
+import { useForm } from "react-hook-form";
+import { z } from "zod";
 
-import { AuthCard, useFormAction, TextField } from "@lean/ui";
+import { AuthCard, passwordField, TextField } from "@lean/ui";
 import { postJson } from "@lean/next-bff/client";
 
+const schema = z
+  .object({
+    password: passwordField,
+    confirm: z.string(),
+  })
+  .refine((values) => values.password === values.confirm, {
+    message: "The passwords do not match",
+    path: ["confirm"],
+  });
+
+type Values = z.infer<typeof schema>;
+
 export function ResetPasswordForm({ token }: { token: string }) {
-  const [password, setPassword] = useState("");
-  const [confirm, setConfirm] = useState("");
   const [done, setDone] = useState(false);
-  const form = useFormAction(async () => {
-    if (password !== confirm) return "The passwords do not match";
-    const failure = await postJson("/api/auth/reset-password", { token, password });
-    setDone(!failure);
-    return failure;
+  const form = useForm<Values>({
+    resolver: zodResolver(schema),
+    defaultValues: { password: "", confirm: "" },
+  });
+
+  const onSubmit = form.handleSubmit(async (values) => {
+    const failure = await postJson("/api/auth/reset-password", {
+      token,
+      password: values.password,
+    });
+    if (failure) {
+      form.setError("root", { message: failure });
+      return;
+    }
+    setDone(true);
   });
 
   return (
@@ -22,8 +45,9 @@ export function ResetPasswordForm({ token }: { token: string }) {
       title="Choose a new password"
       description="Every device signed in to this account is signed out."
       submitLabel="Set password"
-      {...form}
-      onSubmit={form.submit}
+      pending={form.formState.isSubmitting}
+      error={form.formState.errors.root?.message ?? null}
+      onSubmit={onSubmit}
       footer={
         <Link href="/login" className="underline-offset-4 hover:underline">
           Back to sign in
@@ -35,20 +59,16 @@ export function ResetPasswordForm({ token }: { token: string }) {
         label="New password"
         type="password"
         autoComplete="new-password"
-        minLength={8}
-        required
-        value={password}
-        onChange={(event) => setPassword(event.target.value)}
+        error={form.formState.errors.password?.message}
+        {...form.register("password")}
       />
       <TextField
         id="confirm"
         label="Repeat new password"
         type="password"
         autoComplete="new-password"
-        minLength={8}
-        required
-        value={confirm}
-        onChange={(event) => setConfirm(event.target.value)}
+        error={form.formState.errors.confirm?.message}
+        {...form.register("confirm")}
       />
       {done ? (
         <p role="status" className="text-sm text-muted-foreground">

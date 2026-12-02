@@ -1,27 +1,37 @@
 "use client";
 
+import { zodResolver } from "@hookform/resolvers/zod";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useForm } from "react-hook-form";
+import { z } from "zod";
 
-import { AuthCard, useFormAction, TextField } from "@lean/ui";
+import { AuthCard, emailField, nameField, passwordField, TextField } from "@lean/ui";
 import { postJson } from "@lean/next-bff/client";
+
+const schema = z.object({
+  displayName: nameField,
+  email: emailField,
+  password: passwordField,
+});
+
+type Values = z.infer<typeof schema>;
 
 export default function RegisterPage() {
   const router = useRouter();
-  const [input, setInput] = useState({ displayName: "", email: "", password: "" });
-  const form = useFormAction(async () => {
-    const failure = await postJson("/api/auth/register", input);
-    if (!failure) {
-      router.push("/account");
-      router.refresh();
-    }
-    return failure;
+  const form = useForm<Values>({
+    resolver: zodResolver(schema),
+    defaultValues: { displayName: "", email: "", password: "" },
   });
-  const bind = (name: keyof typeof input) => ({
-    value: input[name],
-    onChange: (event: { target: { value: string } }) =>
-      setInput({ ...input, [name]: event.target.value }),
+
+  const onSubmit = form.handleSubmit(async (values) => {
+    const failure = await postJson("/api/auth/register", values);
+    if (failure) {
+      form.setError("root", { message: failure });
+      return;
+    }
+    router.push("/account");
+    router.refresh();
   });
 
   return (
@@ -29,31 +39,37 @@ export default function RegisterPage() {
       title="Create an account"
       description="It takes ten seconds."
       submitLabel="Create account"
-      {...form}
-      onSubmit={form.submit}
+      pending={form.formState.isSubmitting}
+      error={form.formState.errors.root?.message ?? null}
+      onSubmit={onSubmit}
       footer={
         <Link href="/login" className="underline-offset-4 hover:underline">
           Already have an account? Sign in
         </Link>
       }
     >
-      <TextField id="name" label="Name" autoComplete="name" required {...bind("displayName")} />
+      <TextField
+        id="name"
+        label="Name"
+        autoComplete="name"
+        error={form.formState.errors.displayName?.message}
+        {...form.register("displayName")}
+      />
       <TextField
         id="email"
         label="Email"
         type="email"
         autoComplete="email"
-        required
-        {...bind("email")}
+        error={form.formState.errors.email?.message}
+        {...form.register("email")}
       />
       <TextField
         id="password"
         label="Password (8+ characters)"
         type="password"
         autoComplete="new-password"
-        minLength={8}
-        required
-        {...bind("password")}
+        error={form.formState.errors.password?.message}
+        {...form.register("password")}
       />
     </AuthCard>
   );

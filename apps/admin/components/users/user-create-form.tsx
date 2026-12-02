@@ -1,31 +1,32 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { useForm } from "react-hook-form";
+import { z } from "zod";
 
-import { TextField, Button } from "@lean/ui";
+import { emailField, nameField, passwordField, TextField, Button } from "@lean/ui";
 
-export interface NewUser {
-  email: string;
-  displayName: string;
-  password: string;
-}
+const schema = z.object({
+  email: emailField,
+  displayName: nameField,
+  password: passwordField,
+});
+
+export type NewUser = z.infer<typeof schema>;
 
 const EMPTY: NewUser = { email: "", displayName: "", password: "" };
 
 export function UserCreateForm({ onCreate }: { onCreate: (user: NewUser) => Promise<boolean> }) {
-  const [form, setForm] = useState<NewUser>(EMPTY);
-  const [pending, setPending] = useState(false);
+  const form = useForm<NewUser>({
+    resolver: zodResolver(schema),
+    defaultValues: EMPTY,
+  });
 
-  async function onSubmit(event: FormEvent<HTMLFormElement>): Promise<void> {
-    event.preventDefault();
-    setPending(true);
-
-    if (await onCreate(form)) {
-      setForm(EMPTY);
+  const onSubmit = form.handleSubmit(async (values) => {
+    if (await onCreate(values)) {
+      form.reset(EMPTY);
     }
-
-    setPending(false);
-  }
+  });
 
   return (
     <form onSubmit={onSubmit} className="grid items-end gap-4 sm:grid-cols-[1fr_1fr_1fr_auto]">
@@ -33,28 +34,24 @@ export function UserCreateForm({ onCreate }: { onCreate: (user: NewUser) => Prom
         id="new-email"
         label="Email"
         type="email"
-        required
-        value={form.email}
-        onChange={(event) => setForm({ ...form, email: event.target.value })}
+        error={form.formState.errors.email?.message}
+        {...form.register("email")}
       />
       <TextField
         id="new-name"
         label="Display name"
-        required
-        value={form.displayName}
-        onChange={(event) => setForm({ ...form, displayName: event.target.value })}
+        error={form.formState.errors.displayName?.message}
+        {...form.register("displayName")}
       />
       <TextField
         id="new-password"
         label="Password"
         type="password"
         placeholder="At least 8 characters"
-        required
-        minLength={8}
-        value={form.password}
-        onChange={(event) => setForm({ ...form, password: event.target.value })}
+        error={form.formState.errors.password?.message}
+        {...form.register("password")}
       />
-      <Button type="submit" disabled={pending}>
+      <Button type="submit" disabled={form.formState.isSubmitting}>
         Create user
       </Button>
     </form>

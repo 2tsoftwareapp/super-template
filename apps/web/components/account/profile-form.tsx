@@ -1,35 +1,45 @@
 "use client";
 
+import { zodResolver } from "@hookform/resolvers/zod";
 import { useState } from "react";
+import { useForm } from "react-hook-form";
+import { z } from "zod";
 
-import { useFormAction, FormError, TextField, Button } from "@lean/ui";
+import { Button, FormError, nameField, TextField } from "@lean/ui";
 import { postJson } from "@lean/next-bff/client";
 
+const schema = z.object({ displayName: nameField });
+
+type Values = z.infer<typeof schema>;
+
 export function ProfileForm({ email, displayName }: { email: string; displayName: string }) {
-  const [name, setName] = useState(displayName);
   const [saved, setSaved] = useState(false);
-  const form = useFormAction(async () => {
-    const failure = await postJson("/api/auth/me", { displayName: name }, "PATCH");
-    setSaved(!failure);
-    return failure;
+  const form = useForm<Values>({
+    resolver: zodResolver(schema),
+    defaultValues: { displayName },
+  });
+
+  const onSubmit = form.handleSubmit(async (values) => {
+    const failure = await postJson("/api/auth/me", values, "PATCH");
+    if (failure) {
+      form.setError("root", { message: failure });
+      return;
+    }
+    setSaved(true);
   });
 
   return (
-    <form onSubmit={form.submit} className="grid max-w-sm gap-4">
+    <form onSubmit={onSubmit} className="grid max-w-sm gap-4">
       <TextField id="email" label="Email" value={email} disabled readOnly />
       <TextField
         id="display-name"
         label="Name"
-        required
-        value={name}
-        onChange={(event) => {
-          setName(event.target.value);
-          setSaved(false);
-        }}
+        error={form.formState.errors.displayName?.message}
+        {...form.register("displayName", { onChange: () => setSaved(false) })}
       />
-      <FormError message={form.error} />
+      <FormError message={form.formState.errors.root?.message ?? null} />
       {saved ? <p className="text-sm text-muted-foreground">Saved.</p> : null}
-      <Button type="submit" className="w-fit" disabled={form.pending}>
+      <Button type="submit" className="w-fit" disabled={form.formState.isSubmitting}>
         Save
       </Button>
     </form>

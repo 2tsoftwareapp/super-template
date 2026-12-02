@@ -1,67 +1,83 @@
 "use client";
 
+import { zodResolver } from "@hookform/resolvers/zod";
 import { useState } from "react";
+import { useForm } from "react-hook-form";
+import { z } from "zod";
 
-import { useFormAction } from "./use-form-action";
-import { FormError } from "./form-error";
-import { TextField } from "./text-field";
-import { Button } from "./button";
 import { postJson } from "@lean/next-bff/client";
 
-const EMPTY = { currentPassword: "", newPassword: "", confirm: "" };
+import { Button } from "./button";
+import { FormError } from "./form-error";
+import { passwordField } from "./schemas";
+import { TextField } from "./text-field";
+
+const schema = z
+  .object({
+    currentPassword: z.string().min(1, "Enter your current password"),
+    newPassword: passwordField,
+    confirm: z.string(),
+  })
+  .refine((values) => values.newPassword === values.confirm, {
+    message: "The new passwords do not match",
+    path: ["confirm"],
+  });
+
+type Values = z.infer<typeof schema>;
+
+const EMPTY: Values = { currentPassword: "", newPassword: "", confirm: "" };
 
 export function ChangePasswordForm() {
-  const [input, setInput] = useState(EMPTY);
   const [done, setDone] = useState(false);
-  const form = useFormAction(async () => {
-    if (input.newPassword !== input.confirm) return "The new passwords do not match";
-    const { currentPassword, newPassword } = input;
-    const failure = await postJson("/api/auth/change-password", { currentPassword, newPassword });
-    setDone(!failure);
-    if (!failure) setInput(EMPTY);
-    return failure;
+  const form = useForm<Values>({
+    resolver: zodResolver(schema),
+    defaultValues: EMPTY,
   });
-  const bind = (name: keyof typeof EMPTY) => ({
-    value: input[name],
-    onChange: (event: { target: { value: string } }) =>
-      setInput({ ...input, [name]: event.target.value }),
+
+  const onSubmit = form.handleSubmit(async (values) => {
+    const { currentPassword, newPassword } = values;
+    const failure = await postJson("/api/auth/change-password", { currentPassword, newPassword });
+    if (failure) {
+      form.setError("root", { message: failure });
+      return;
+    }
+    form.reset(EMPTY);
+    setDone(true);
   });
 
   return (
-    <form onSubmit={form.submit} className="grid max-w-sm gap-4">
+    <form onSubmit={onSubmit} className="grid max-w-sm gap-4">
       <TextField
         id="current-password"
         label="Current password"
         type="password"
         autoComplete="current-password"
-        required
-        {...bind("currentPassword")}
+        error={form.formState.errors.currentPassword?.message}
+        {...form.register("currentPassword")}
       />
       <TextField
         id="new-password"
         label="New password"
         type="password"
         autoComplete="new-password"
-        minLength={8}
-        required
-        {...bind("newPassword")}
+        error={form.formState.errors.newPassword?.message}
+        {...form.register("newPassword")}
       />
       <TextField
         id="confirm-password"
         label="Repeat new password"
         type="password"
         autoComplete="new-password"
-        minLength={8}
-        required
-        {...bind("confirm")}
+        error={form.formState.errors.confirm?.message}
+        {...form.register("confirm")}
       />
-      <FormError message={form.error} />
+      <FormError message={form.formState.errors.root?.message ?? null} />
       {done ? (
         <p role="status" className="text-sm text-muted-foreground">
           Password changed. Every other device has been signed out.
         </p>
       ) : null}
-      <Button type="submit" className="w-fit" disabled={form.pending}>
+      <Button type="submit" className="w-fit" disabled={form.formState.isSubmitting}>
         Change password
       </Button>
     </form>
