@@ -58,7 +58,7 @@ export default function NotificationsPage() {
   }
 
   return (
-    <main className="mx-auto max-w-3xl space-y-6 p-6">
+    <main className="mx-auto w-full max-w-3xl space-y-6 p-6">
       <PageHeader title="Notifications" description={`${unread} unread`} />
       <FormError message={error} />
       <div className="space-y-3">

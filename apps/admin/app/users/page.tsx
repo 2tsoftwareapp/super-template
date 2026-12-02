@@ -41,7 +41,7 @@ export default function UsersPage() {
     void run(sendJson(`/api/users/${user.id}`, "DELETE"), "Could not delete the user");
 
   return (
-    <main className="mx-auto max-w-5xl space-y-6 p-6">
+    <main className="mx-auto w-full max-w-5xl space-y-6 p-6">
       <PageHeader title={`Users (${total})`} description="Accounts that can sign in to the API." />
       <Card>
         <CardHeader>

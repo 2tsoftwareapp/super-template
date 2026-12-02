@@ -50,7 +50,7 @@ export default function FilesPage() {
   }
 
   return (
-    <main className="mx-auto max-w-5xl space-y-6 p-6">
+    <main className="mx-auto w-full max-w-5xl space-y-6 p-6">
       <PageHeader
         title={`Files (${meta.total})`}
         description="Every upload stored by the API. Users upload from the mobile app or POST /files."

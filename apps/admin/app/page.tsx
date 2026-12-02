@@ -21,7 +21,7 @@ export default async function HomePage() {
   }
 
   return (
-    <main className="mx-auto max-w-5xl space-y-6 p-6">
+    <main className="mx-auto w-full max-w-5xl space-y-6 p-6">
       <PageHeader title="Dashboard" description="Operations console for the lean template." />
       <div className="grid gap-4 sm:grid-cols-3">
         {SECTIONS.map((section) => (

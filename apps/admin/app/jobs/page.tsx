@@ -52,11 +52,11 @@ export default function JobsPage() {
   }
 
   return (
-    <main className="mx-auto max-w-5xl space-y-6 p-6">
+    <main className="mx-auto w-full max-w-5xl space-y-6 p-6">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <PageHeader
           title={`Jobs (${total})`}
-          description="The worker claims PENDING rows with SKIP LOCKED; run it with pnpm --filter @lean/worker run:once."
+          description="The worker claims PENDING rows with SKIP LOCKED; run it with bun run dev:worker."
         />
         <Button onClick={() => void enqueue()}>Enqueue demo job</Button>
       </div>
