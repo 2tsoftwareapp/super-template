@@ -8,7 +8,7 @@ import 'package:http/testing.dart';
 import 'package:lean_mobile/api.dart';
 import 'package:lean_mobile/screens/files_screen.dart';
 import 'package:lean_mobile/screens/notifications_screen.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/material.dart';
 
 http.Response json(Object body, [int status = 200]) =>
     http.Response(jsonEncode(body), status,
