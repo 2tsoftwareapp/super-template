@@ -97,5 +97,8 @@ client bucket only. Set `TRUST_PROXY` to the proxies that may set
   in `httpOnly`, `SameSite=Lax` cookies (`Secure` in production) whose
   lifetimes follow the TTLs, refreshes on 401 and retries once, and rejects
   cookie-authenticated writes whose `Origin` is not `WEB_ORIGIN` / `ADMIN_ORIGIN`.
-  See [Web and admin](./frontends).
+  Cookie names are namespaced per app (`web_`/`admin_`) because cookies are
+  not port-scoped — without it the two consoles on one host would share a
+  session. The admin login refuses non-admin accounts with 403. See
+  [Web and admin](./frontends).
 - **Mobile**: the refresh token lives in `flutter_secure_storage`; see [Mobile](./mobile).

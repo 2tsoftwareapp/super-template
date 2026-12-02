@@ -4,11 +4,18 @@ Both apps use Next.js 16, React 19, Tailwind CSS v4 and
 [shadcn/ui](https://ui.shadcn.com) (`new-york` style, `neutral` base colour,
 CSS variables). The typeface is Be Vietnam Pro (latin + vietnamese subsets),
 self-hosted by `next/font` in each app's layout — no runtime font CDN.
-The primitives both apps share (button, card, input, label,
-badge, plus `cn()`, the auth-card frame, form helpers and the change-password
-form) live once in `packages/ui` and are imported from `@lean/ui`; the theme
-in `app/globals.css` scans them via `@source`. Components only one app uses
-stay in that app's `components/`.
+The primitives both apps share live once in `packages/ui` and are imported
+from `@lean/ui`: form controls (button, input, select, textarea, label),
+layout (card, table, badge), feedback (`SkeletonRows`, `EmptyState`,
+`ErrorRetry`, the sonner `toast`/`Toaster`), lists (`FilesTable`,
+`NotificationsList`, `Pager`, `ConfirmButton`), the files-page building
+blocks (`FileUploadCard`, `FileListCard`, `useFileList`) and the `ThemeToggle`.
+The theme in `app/globals.css` scans them via `@source`. Components only one
+app uses stay in that app's `components/`.
+
+Dark mode is a `.dark` class on `<html>`: an inline script in each layout
+applies the stored choice before first paint, and `ThemeToggle` persists it
+to `localStorage`. Both apps respect `prefers-reduced-motion`.
 
 Add a component with the shadcn CLI from the app folder, then either keep it
 app-local or move it into `packages/ui` when the second app needs it:
@@ -20,17 +27,20 @@ bunx shadcn@latest add dropdown-menu
 
 ## Web (`apps/web`, port 3000)
 
-| Page               | What it does                                               |
-| ------------------ | ---------------------------------------------------------- |
-| `/`                | landing page                                               |
-| `/register`        | sign up, then straight to `/account`                       |
-| `/login`           | sign in; links to forgot password and sign up              |
-| `/forgot-password` | asks for an email; the reset link arrives by mail          |
-| `/reset-password`  | reads `?token=` from the mail link and sets a new password |
-| `/account`         | profile name, password change, sign out (signed-in only)   |
+| Page               | What it does                                                |
+| ------------------ | ----------------------------------------------------------- |
+| `/`                | landing page                                                |
+| `/register`        | sign up, then straight to `/account`                        |
+| `/login`           | sign in; links to forgot password and sign up               |
+| `/forgot-password` | asks for an email; the reset link arrives by mail           |
+| `/reset-password`  | reads `?token=` from the mail link and sets a new password  |
+| `/files`           | upload, download and delete your own files (signed-in only) |
+| `/notifications`   | your inbox: unread highlight, mark read, mark all read      |
+| `/account`         | profile name, password change, sign out (signed-in only)    |
 
-`proxy.ts` sends signed-out visitors of `/account` to `/login`. It only checks
-that a session cookie exists; the API still authorizes every call.
+`proxy.ts` sends signed-out visitors of `/account`, `/files` and
+`/notifications` to `/login`. It only checks that a session cookie exists;
+the API still authorizes every call.
 
 |                  Register                  |                     Forgot password                      |
 | :----------------------------------------: | :------------------------------------------------------: |
@@ -38,15 +48,15 @@ that a session cookie exists; the API still authorizes every call.
 
 ## Admin (`apps/admin`, port 3002)
 
-| Page             | What it does                                                        |
-| ---------------- | ------------------------------------------------------------------- |
-| `/login`         | sign-in; every console call needs the `ADMIN` role (others get 403) |
-| `/`              | dashboard: links to every section                                   |
-| `/users`         | search, create, change role, block, delete (with confirmation)      |
-| `/files`         | every upload: download or delete                                    |
-| `/jobs`          | queue by status, enqueue demo jobs, read the last error             |
-| `/notifications` | your own inbox: unread count, mark read                             |
-| `/account`       | change your own password                                            |
+| Page             | What it does                                                                    |
+| ---------------- | ------------------------------------------------------------------------------- |
+| `/login`         | sign-in; every console call needs the `ADMIN` role (others get 403)             |
+| `/`              | dashboard: links to every section                                               |
+| `/users`         | search, paginate, create (with role), edit, block, delete (with confirmation)   |
+| `/files`         | every upload: upload, download or delete                                        |
+| `/jobs`          | auto-refreshing queue by status, enqueue typed payloads, inspect payload/result |
+| `/notifications` | compose to any user; your own inbox with mark read / mark all read              |
+| `/account`       | change your own password                                                        |
 
 ![Admin dashboard](/screenshots/admin-dashboard.png)
 
@@ -60,7 +70,7 @@ shared package holds everything both apps need:
 | ------------------------------------------------------ | --------------------- | ----------------------------------------------------------------- |
 | `proxyWithSession(req, path, init)`                    | route handlers        | forwards with the access token; on 401 refreshes once and retries |
 | `downloadWithSession(req, path)`                       | route handlers        | streams binary responses (file downloads)                         |
-| `startSession(req, path)`                              | login/register routes | calls the API and sets both cookies                               |
+| `startSession(req, path, requiredRole?)`               | login/register routes | calls the API and sets both cookies; rejects other roles with 403 |
 | `forwardPublic(req, path)`                             | forgot/reset routes   | forwards a public call without cookies                            |
 | `endSession(req)`                                      | logout route          | revokes the refresh token and clears cookies                      |
 | `isSameOrigin`, `badOrigin`                            | every write           | CSRF guard on cookie-authenticated mutations                      |
@@ -69,6 +79,14 @@ shared package holds everything both apps need:
 
 Behaviour worth knowing:
 
+- Cookie names are namespaced per app (`web_` / `admin_`, set through
+  `SESSION_COOKIE_PREFIX` in each `next.config.ts`). Cookies are scoped to
+  the host, not the port, so without the prefix both apps on `localhost`
+  would share one jar and a user session would leak into the admin console.
+- The admin login route passes `requiredRole: "ADMIN"`: a correct password
+  for a non-admin account answers 403 instead of issuing a session that
+  cannot call anything. The admin `proxy.ts` also reads the role claim and
+  clears a foreign session instead of loading pages that all fail.
 - Cookie lifetimes follow `JWT_ACCESS_TTL` and `JWT_REFRESH_TTL`.
 - Concurrent refreshes in one server process share one request; a request that
   still loses the race (`AUTH_SESSION_ROTATED`) is retried by `sessionFetch`.

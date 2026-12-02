@@ -40,6 +40,11 @@ email. Wait, or restart the API (the counters live in API memory).
 Session cookies are `Secure` when `NODE_ENV=production`; browsers drop them over
 plain HTTP. Serve the apps over HTTPS (see [Deployment](./deployment)).
 
+**Admin login answers 403 "This console is for administrators" with the right password**
+Working as intended: the admin console only issues sessions to accounts with
+the `ADMIN` role. Sign in with the seeded admin, or promote the account on
+the admin **Users** page (or in the database).
+
 **Every form submit answers 403 `AUTH_FORBIDDEN`**
 The BFF compares the request `Origin` with `WEB_ORIGIN` / `ADMIN_ORIGIN`. Set
 them to the exact public origin: scheme, host and port, no trailing slash.
