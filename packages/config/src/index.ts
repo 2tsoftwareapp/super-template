@@ -80,3 +80,17 @@ export const loadWorkerEnv = (source: NodeJS.ProcessEnv = process.env): WorkerEn
 
 export const loadMailEnv = (source: NodeJS.ProcessEnv = process.env): MailEnv =>
   parseEnv(mailEnvSchema, source);
+
+const UNIT_SECONDS = { s: 1, m: 60, h: 3600, d: 86400 } as const;
+
+/** Parses the `15m` / `30d` TTL format shared by JWT_*_TTL env vars. */
+export function ttlToSeconds(value: string | undefined, fallback: string): number {
+  const match = /^(\d+)([smhd])$/.exec(value ?? fallback) ?? /^(\d+)([smhd])$/.exec(fallback);
+  const unit = match?.[2];
+
+  if (!match || !(unit === "s" || unit === "m" || unit === "h" || unit === "d")) {
+    throw new Error(`Invalid TTL: ${value ?? fallback}`);
+  }
+
+  return Number(match[1]) * UNIT_SECONDS[unit];
+}

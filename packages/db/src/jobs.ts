@@ -1,4 +1,4 @@
-import { and, count, desc, eq, lte, sql } from "drizzle-orm";
+import { and, count, desc, eq, sql } from "drizzle-orm";
 
 import type { Executor } from "./client";
 import { jobs, type JobRow } from "./schema";
@@ -177,14 +177,4 @@ export async function findJob(db: Executor, id: string): Promise<JobRow | null> 
   const [row] = await db.select().from(jobs).where(eq(jobs.id, id)).limit(1);
 
   return row ?? null;
-}
-
-/** Used by the worker's own tests: pending jobs that are due. */
-export async function countDueJobs(db: Executor): Promise<number> {
-  const [row] = await db
-    .select({ value: count() })
-    .from(jobs)
-    .where(and(eq(jobs.status, "PENDING"), lte(jobs.runAt, new Date())));
-
-  return Number(row?.value ?? 0);
 }

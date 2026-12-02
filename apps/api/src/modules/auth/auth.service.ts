@@ -3,7 +3,7 @@ import { randomBytes } from "node:crypto";
 import type { PublicUser, RegisterDto, SessionResponse } from "./auth.dto";
 
 import { HttpStatus, Inject, Injectable } from "@nestjs/common";
-import { loadEnv } from "@lean/config";
+import { loadEnv, ttlToSeconds } from "@lean/config";
 import { hashPassword, verifyPassword, type UserRow } from "@lean/db";
 
 import { isUniqueViolation } from "../../shared/database-errors";
@@ -213,18 +213,7 @@ export class AuthService {
     return { accessToken: this.tokens.sign(user), refreshToken, user: toPublicUser(user) };
   }
 
-  /** `30d` / `12h` / `45m` — the one place that understands the env format. */
   private refreshTtlMs(): number {
-    const match = /^(\d+)([smhd])$/.exec(this.env.JWT_REFRESH_TTL);
-
-    if (!match) {
-      throw new Error(`Invalid JWT_REFRESH_TTL: ${this.env.JWT_REFRESH_TTL}`);
-    }
-
-    const value = Number(match[1]);
-    const unit = match[2] as "s" | "m" | "h" | "d";
-    const seconds = { s: 1, m: 60, h: 3600, d: 86400 }[unit];
-
-    return value * seconds * 1000;
+    return ttlToSeconds(this.env.JWT_REFRESH_TTL, "30d") * 1000;
   }
 }
