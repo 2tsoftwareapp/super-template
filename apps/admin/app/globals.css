@@ -114,8 +114,9 @@
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-ring: var(--sidebar-ring);
 
-  /* Stock Tailwind font stacks — no webfont download, no custom pairing. */
-  --font-sans: ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji";
+  /* Be Vietnam Pro self-hosted by next/font (layout.tsx), system stack as fallback. */
+  --font-sans:
+    var(--font-vietnam), ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji";
   --font-mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
   --font-serif: ui-serif, Georgia, Cambria, "Times New Roman", serif;
 

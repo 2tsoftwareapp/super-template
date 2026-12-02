@@ -2,7 +2,9 @@
 
 Both apps use Next.js 16, React 19, Tailwind CSS v4 and
 [shadcn/ui](https://ui.shadcn.com) (`new-york` style, `neutral` base colour,
-CSS variables). The primitives both apps share (button, card, input, label,
+CSS variables). The typeface is Be Vietnam Pro (latin + vietnamese subsets),
+self-hosted by `next/font` in each app's layout — no runtime font CDN.
+The primitives both apps share (button, card, input, label,
 badge, plus `cn()`, the auth-card frame, form helpers and the change-password
 form) live once in `packages/ui` and are imported from `@lean/ui`; the theme
 in `app/globals.css` scans them via `@source`. Components only one app uses
