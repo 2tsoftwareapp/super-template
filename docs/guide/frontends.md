@@ -2,10 +2,14 @@
 
 Both apps use Next.js 16, React 19, Tailwind CSS v4 and
 [shadcn/ui](https://ui.shadcn.com) (`new-york` style, `neutral` base colour,
-CSS variables). Primitives live in `components/ui/`, the theme in
-`app/globals.css`, and `cn()` in `lib/utils.ts`.
+CSS variables). The primitives both apps share (button, card, input, label,
+badge, plus `cn()`, the auth-card frame, form helpers and the change-password
+form) live once in `packages/ui` and are imported from `@lean/ui`; the theme
+in `app/globals.css` scans them via `@source`. Components only one app uses
+stay in that app's `components/`.
 
-Add a component with the shadcn CLI from the app folder:
+Add a component with the shadcn CLI from the app folder, then either keep it
+app-local or move it into `packages/ui` when the second app needs it:
 
 ```bash
 cd apps/web
@@ -59,6 +63,7 @@ shared package holds everything both apps need:
 | `endSession(req)`                                      | logout route          | revokes the refresh token and clears cookies                      |
 | `isSameOrigin`, `badOrigin`                            | every write           | CSRF guard on cookie-authenticated mutations                      |
 | `sessionFetch`, `sendJson`, `errorMessage` (`/client`) | client components     | fetch a BFF route; retry once after a lost concurrent refresh     |
+| `postJson` (`/client`)                                 | forms                 | JSON mutation; resolves to the error message or null on success   |
 
 Behaviour worth knowing:
 

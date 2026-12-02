@@ -403,9 +403,7 @@ import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { errorMessage, sendJson, sessionFetch } from "@lean/next-bff/client";
 
-import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
+import { Button, Card, CardContent, CardHeader, CardTitle, Input } from "@lean/ui";
 
 interface Note {
   id: string;

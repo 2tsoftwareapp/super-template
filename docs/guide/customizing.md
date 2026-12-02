@@ -53,7 +53,9 @@ Run `flutter analyze && flutter test` afterwards.
 - Colours, radius and fonts: the CSS variables in `apps/web/app/globals.css`
   and `apps/admin/app/globals.css`. Any [shadcn theme](https://ui.shadcn.com/themes)
   can be pasted over them.
-- Components: `bunx shadcn@latest add <component>` inside the app folder.
+- Components shared by web and admin live in `packages/ui`. Add new ones with
+  `bunx shadcn@latest add <component>` inside the app folder; promote to
+  `packages/ui` when the second app needs them.
 - Mobile: `ThemeData` in `apps/mobile/lib/main.dart`.
 
 ## 5. Behaviour switches
@@ -71,6 +73,9 @@ Run `flutter analyze && flutter test` afterwards.
 - **No public web app**: delete `apps/web` and its service in `compose.prod.yaml`
   and the `web` target in `Dockerfile`. Password reset links point to `WEB_URL`,
   so host a reset page somewhere else or drop that flow.
+- **Only one frontend app**: with a single survivor you may inline `packages/ui`
+  into that app's `components/` and delete the package; while both apps live,
+  keep it shared.
 - **Demo jobs**: remove `demo.echo` / `demo.fail` from
   `apps/worker/src/handlers.ts` and `JOB_TYPES` in the API.
 
