@@ -9,8 +9,10 @@ import { postJson } from "@lean/next-bff/client";
 
 export default function LoginPage() {
   const router = useRouter();
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
+  // Dev convenience: prefill the seeded admin. Production builds always start empty.
+  const prefill = process.env.NODE_ENV === "development";
+  const [email, setEmail] = useState(prefill ? "admin@example.local" : "");
+  const [password, setPassword] = useState(prefill ? "ChangeMe123!" : "");
   const form = useFormAction(async () => {
     const failure = await postJson("/api/auth/login", { email, password });
     if (!failure) {
