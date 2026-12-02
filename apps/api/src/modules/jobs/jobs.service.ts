@@ -13,6 +13,7 @@ const toJobDto = (job: JobRow): JobDto => ({
   attempts: job.attempts,
   maxAttempts: job.maxAttempts,
   lastError: job.lastError,
+  payload: job.payload,
   result: job.result,
   runAt: job.runAt.toISOString(),
   createdAt: job.createdAt.toISOString(),

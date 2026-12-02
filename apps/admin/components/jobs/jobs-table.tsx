@@ -2,7 +2,16 @@
 
 import { Fragment, useState } from "react";
 
-import { Button, Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@lean/ui";
+import {
+  Button,
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+  Time,
+} from "@lean/ui";
 import { StatusBadge } from "@/components/status-badge";
 
 export interface Job {
@@ -12,6 +21,7 @@ export interface Job {
   attempts: number;
   maxAttempts: number;
   lastError: string | null;
+  payload: unknown;
   result: unknown;
   runAt: string;
   createdAt: string;
@@ -34,8 +44,18 @@ function DetailRow({ job }: { job: Job }) {
           </div>
           <div className="space-y-2">
             <div>
+              <dt className="font-medium text-muted-foreground">Payload</dt>
+              <dd>
+                <pre className="mt-1 max-h-40 overflow-auto rounded-md border bg-background p-2">
+                  {JSON.stringify(job.payload ?? {}, null, 2)}
+                </pre>
+              </dd>
+            </div>
+            <div>
               <dt className="font-medium text-muted-foreground">Run at</dt>
-              <dd>{new Date(job.runAt).toLocaleString()}</dd>
+              <dd>
+                <Time iso={job.runAt} />
+              </dd>
             </div>
             <div>
               <dt className="font-medium text-muted-foreground">Job id</dt>
@@ -82,7 +102,7 @@ export function JobsTable({ jobs }: { jobs: Job[] }) {
                 {job.lastError ?? "—"}
               </TableCell>
               <TableCell className="text-muted-foreground">
-                {new Date(job.createdAt).toLocaleString()}
+                <Time iso={job.createdAt} />
               </TableCell>
               <TableCell>
                 <div className="flex justify-end">

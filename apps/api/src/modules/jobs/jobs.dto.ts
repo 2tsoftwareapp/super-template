@@ -42,6 +42,7 @@ export interface JobDto {
   attempts: number;
   maxAttempts: number;
   lastError: string | null;
+  payload: unknown;
   result: unknown;
   runAt: string;
   createdAt: string;

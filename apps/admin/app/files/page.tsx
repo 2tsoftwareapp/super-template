@@ -1,50 +1,19 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
-import { errorMessage, sendJson, sessionFetch } from "@lean/next-bff/client";
+import { errorMessage, sendJson } from "@lean/next-bff/client";
 
 import {
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
-  FileUploadForm,
-  FilesTable,
-  FormError,
-  Pager,
+  ErrorRetry,
+  FileListCard,
+  FileUploadCard,
   type StoredFile,
+  toast,
+  useFileList,
 } from "@lean/ui";
 import { PageHeader } from "@/components/page-header";
 
-interface ListResponse {
-  data: StoredFile[];
-  meta: { page: number; total: number; totalPages: number };
-}
-
-const PAGE_SIZE = 20;
-
 export default function FilesPage() {
-  const [files, setFiles] = useState<StoredFile[]>([]);
-  const [meta, setMeta] = useState({ page: 1, total: 0, totalPages: 1 });
-  const [page, setPage] = useState(1);
-  const [error, setError] = useState<string | null>(null);
-
-  const load = useCallback(async () => {
-    const response = await sessionFetch(`/api/files?page=${page}&limit=${PAGE_SIZE}`);
-
-    if (!response.ok) {
-      setError("Could not load files");
-      return;
-    }
-
-    const body = (await response.json()) as ListResponse;
-    setFiles(body.data);
-    setMeta(body.meta);
-  }, [page]);
-
-  useEffect(() => {
-    void load();
-  }, [load]);
+  const { files, meta, error, loading, load, setPage, setError } = useFileList();
 
   async function remove(file: StoredFile): Promise<void> {
     setError(null);
@@ -52,8 +21,10 @@ export default function FilesPage() {
 
     if (!response.ok) {
       setError(await errorMessage(response, "Could not delete the file"));
+      return;
     }
 
+    toast.success(`Deleted ${file.originalName}`);
     await load();
   }
 
@@ -63,21 +34,21 @@ export default function FilesPage() {
         title={`Files (${meta.total})`}
         description="Every upload stored by the API; admins see uploads from all users."
       />
-      <Card>
-        <CardHeader>
-          <CardTitle>Upload</CardTitle>
-        </CardHeader>
-        <CardContent>
-          <FileUploadForm onUploaded={() => void load()} onError={setError} />
-        </CardContent>
-      </Card>
-      <FormError message={error} />
-      <Card>
-        <CardContent className="space-y-4">
-          <FilesTable files={files} onDelete={(file) => void remove(file)} />
-          <Pager page={meta.page} totalPages={meta.totalPages} onChange={setPage} />
-        </CardContent>
-      </Card>
+      <FileUploadCard
+        onUploaded={() => {
+          toast.success("File uploaded");
+          void load();
+        }}
+        onError={setError}
+      />
+      {error ? <ErrorRetry message={error} onRetry={() => void load()} /> : null}
+      <FileListCard
+        files={files}
+        meta={meta}
+        loading={loading}
+        onDelete={(file) => void remove(file)}
+        onPage={setPage}
+      />
     </main>
   );
 }

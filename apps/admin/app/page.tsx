@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 
 import { PageHeader } from "@/components/page-header";
 import { Card, CardDescription, CardHeader, CardTitle } from "@lean/ui";
+import { ACCESS_COOKIE } from "@lean/next-bff";
 
 const SECTIONS = [
   {
@@ -35,7 +36,7 @@ const SECTIONS = [
 ];
 
 export default async function HomePage() {
-  const accessToken = (await cookies()).get("access_token")?.value;
+  const accessToken = (await cookies()).get(ACCESS_COOKIE)?.value;
 
   if (!accessToken) {
     redirect("/login");

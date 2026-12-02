@@ -47,6 +47,10 @@ export class NotificationsService {
     };
   }
 
+  async markAllRead(userId: string): Promise<void> {
+    await this.notifications.markAllRead(userId);
+  }
+
   async markRead(id: string, userId: string): Promise<NotificationDto> {
     const row = await this.notifications.markRead(id, userId);
 

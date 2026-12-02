@@ -1,6 +1,9 @@
 import { ArrowRight, Blocks, Database, Globe, LayoutDashboard, Smartphone } from "lucide-react";
 import Link from "next/link";
 
+import { cookies } from "next/headers";
+
+import { ACCESS_COOKIE, REFRESH_COOKIE } from "@lean/next-bff";
 import { Badge, Button, Card, CardDescription, CardHeader, CardTitle } from "@lean/ui";
 
 const adminUrl = process.env.ADMIN_URL ?? "http://localhost:3002";
@@ -34,7 +37,7 @@ const SURFACES = [
   },
 ];
 
-function Hero() {
+function Hero({ signedIn }: { signedIn: boolean }) {
   return (
     <section className="border-b bg-gradient-to-b from-muted/60 to-background">
       <div className="mx-auto flex w-full max-w-3xl flex-col items-center gap-6 px-6 py-24 text-center sm:py-32">
@@ -50,8 +53,8 @@ function Hero() {
         </p>
         <div className="mt-2 flex flex-wrap items-center justify-center gap-3">
           <Button asChild size="lg">
-            <Link href="/register">
-              Create an account
+            <Link href={signedIn ? "/files" : "/register"}>
+              {signedIn ? "Open your files" : "Create an account"}
               <ArrowRight />
             </Link>
           </Button>
@@ -104,10 +107,13 @@ function Surfaces() {
   );
 }
 
-export default function LandingPage() {
+export default async function LandingPage() {
+  const store = await cookies();
+  const signedIn = store.has(ACCESS_COOKIE) || store.has(REFRESH_COOKIE);
+
   return (
     <main className="flex flex-1 flex-col">
-      <Hero />
+      <Hero signedIn={signedIn} />
       <Surfaces />
     </main>
   );

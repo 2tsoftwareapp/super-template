@@ -1,9 +1,13 @@
 "use client";
 
+import { BellOff } from "lucide-react";
+
 import { Badge } from "./badge";
+import { EmptyState } from "./empty-state";
 import { Button } from "./button";
 import { Card, CardAction, CardDescription, CardHeader, CardTitle } from "./card";
 import { cn } from "./cn";
+import { Time } from "./relative-time";
 
 export interface NotificationItem {
   id: string;
@@ -21,7 +25,13 @@ interface NotificationsListProps {
 
 export function NotificationsList({ items, onMarkRead }: NotificationsListProps) {
   if (items.length === 0) {
-    return <p className="text-sm text-muted-foreground">No notifications yet.</p>;
+    return (
+      <EmptyState
+        icon={BellOff}
+        title="No notifications yet"
+        description="When someone sends you a message it appears here."
+      />
+    );
   }
 
   return (
@@ -35,9 +45,7 @@ export function NotificationsList({ items, onMarkRead }: NotificationsListProps)
             </CardTitle>
             <CardDescription>
               {item.body}
-              <span className="mt-2 block text-xs">
-                {new Date(item.createdAt).toLocaleString()}
-              </span>
+              <Time iso={item.createdAt} className="mt-2 block text-xs" />
             </CardDescription>
             <CardAction>
               {item.readAt ? (

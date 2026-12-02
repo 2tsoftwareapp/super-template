@@ -1,6 +1,10 @@
 "use client";
 
+import { FolderOpen } from "lucide-react";
+
 import { Button } from "./button";
+import { EmptyState } from "./empty-state";
+import { Time } from "./relative-time";
 import { ConfirmButton } from "./confirm-button";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "./table";
 
@@ -34,7 +38,13 @@ interface FilesTableProps {
 
 export function FilesTable({ files, onDelete }: FilesTableProps) {
   if (files.length === 0) {
-    return <p className="text-sm text-muted-foreground">No files uploaded yet.</p>;
+    return (
+      <EmptyState
+        icon={FolderOpen}
+        title="No files yet"
+        description="Upload your first file with the form above — it shows up here."
+      />
+    );
   }
 
   return (
@@ -51,10 +61,14 @@ export function FilesTable({ files, onDelete }: FilesTableProps) {
       <TableBody>
         {files.map((file) => (
           <TableRow key={file.id}>
-            <TableCell className="max-w-64 truncate font-medium">{file.originalName}</TableCell>
+            <TableCell className="max-w-80 truncate font-medium" title={file.originalName}>
+              {file.originalName}
+            </TableCell>
             <TableCell className="text-muted-foreground">{file.mimeType}</TableCell>
             <TableCell>{formatBytes(file.sizeBytes)}</TableCell>
-            <TableCell>{new Date(file.createdAt).toLocaleString()}</TableCell>
+            <TableCell>
+              <Time iso={file.createdAt} />
+            </TableCell>
             <TableCell>
               <div className="flex justify-end gap-2">
                 <Button asChild variant="outline" size="sm">

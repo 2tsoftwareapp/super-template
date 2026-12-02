@@ -5,6 +5,7 @@ import { NextResponse } from "next/server";
 import { callApi } from "@lean/next-bff";
 import { clearSessionCookies, setSessionCookies } from "@lean/next-bff";
 import { isSameOrigin } from "@/lib/is-same-origin";
+import { REFRESH_COOKIE } from "@lean/next-bff";
 
 interface SessionPayload {
   data?: { accessToken: string; refreshToken: string; user: unknown };
@@ -19,7 +20,7 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
     );
   }
 
-  const refreshToken = request.cookies.get("refresh_token")?.value;
+  const refreshToken = request.cookies.get(REFRESH_COOKIE)?.value;
 
   if (!refreshToken) {
     return NextResponse.json(

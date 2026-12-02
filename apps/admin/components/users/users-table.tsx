@@ -62,6 +62,10 @@ function UserActions({
 }
 
 export function UsersTable({ users, ...actions }: UsersTableProps) {
+  if (users.length === 0) {
+    return <p className="py-6 text-center text-sm text-muted-foreground">No users match.</p>;
+  }
+
   return (
     <Table>
       <TableHeader>

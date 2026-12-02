@@ -51,6 +51,13 @@ export class NotificationsRepository {
     };
   }
 
+  async markAllRead(userId: string): Promise<void> {
+    await this.database.db
+      .update(notifications)
+      .set({ readAt: new Date() })
+      .where(and(eq(notifications.userId, userId), isNull(notifications.readAt)));
+  }
+
   async markRead(id: string, userId: string): Promise<NotificationRow | null> {
     const [row] = await this.database.db
       .update(notifications)

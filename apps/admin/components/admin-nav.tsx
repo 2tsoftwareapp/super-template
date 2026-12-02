@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 
-import { Button, cn } from "@lean/ui";
+import { Button, cn, ThemeToggle } from "@lean/ui";
 
 const LINKS = [
   { href: "/users", label: "Users" },
@@ -29,24 +29,25 @@ export function AdminNav() {
 
   return (
     <header className="border-b bg-background">
-      <div className="mx-auto flex h-14 max-w-5xl items-center gap-6 px-6">
-        <Link href="/" className="font-semibold">
+      <div className="mx-auto flex h-14 max-w-5xl items-center gap-3 px-4 sm:gap-6 sm:px-6">
+        <Link href="/" className="shrink-0 font-semibold">
           Lean Admin
         </Link>
-        <nav className="flex flex-1 gap-1">
+        <nav className="flex flex-1 gap-1 overflow-x-auto whitespace-nowrap [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
           {LINKS.map((link) => (
             <Button
               key={link.href}
               asChild
               variant="ghost"
               size="sm"
-              className={cn(pathname.startsWith(link.href) && "bg-accent")}
+              className={cn("shrink-0", pathname.startsWith(link.href) && "bg-accent")}
             >
               <Link href={link.href}>{link.label}</Link>
             </Button>
           ))}
         </nav>
-        <Button variant="outline" size="sm" onClick={() => void signOut()}>
+        <ThemeToggle />
+        <Button variant="outline" size="sm" className="shrink-0" onClick={() => void signOut()}>
           Sign out
         </Button>
       </div>

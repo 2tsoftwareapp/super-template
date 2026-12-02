@@ -4,17 +4,18 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 
-import { emailField, nameField, passwordField, TextField, Button } from "@lean/ui";
+import { emailField, nameField, passwordField, Label, Select, TextField, Button } from "@lean/ui";
 
 const schema = z.object({
   email: emailField,
   displayName: nameField,
   password: passwordField,
+  role: z.enum(["USER", "ADMIN"]),
 });
 
 export type NewUser = z.infer<typeof schema>;
 
-const EMPTY: NewUser = { email: "", displayName: "", password: "" };
+const EMPTY: NewUser = { email: "", displayName: "", password: "", role: "USER" };
 
 export function UserCreateForm({ onCreate }: { onCreate: (user: NewUser) => Promise<boolean> }) {
   const form = useForm<NewUser>({
@@ -29,7 +30,7 @@ export function UserCreateForm({ onCreate }: { onCreate: (user: NewUser) => Prom
   });
 
   return (
-    <form onSubmit={onSubmit} className="grid items-end gap-4 sm:grid-cols-[1fr_1fr_1fr_auto]">
+    <form onSubmit={onSubmit} className="grid items-end gap-4 sm:grid-cols-[1fr_1fr_1fr_auto_auto]">
       <TextField
         id="new-email"
         label="Email"
@@ -51,6 +52,13 @@ export function UserCreateForm({ onCreate }: { onCreate: (user: NewUser) => Prom
         error={form.formState.errors.password?.message}
         {...form.register("password")}
       />
+      <div className="grid gap-2">
+        <Label htmlFor="new-role">Role</Label>
+        <Select id="new-role" {...form.register("role")}>
+          <option value="USER">USER</option>
+          <option value="ADMIN">ADMIN</option>
+        </Select>
+      </div>
       <Button type="submit" disabled={form.formState.isSubmitting}>
         Create user
       </Button>

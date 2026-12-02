@@ -6,7 +6,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { errorMessage, sendJson } from "@lean/next-bff/client";
 
-import { Button, Label } from "@lean/ui";
+import { Button, Label, Select, Textarea, toast } from "@lean/ui";
 
 const schema = z.object({
   type: z.enum(["demo.echo", "demo.fail"]),
@@ -47,45 +47,43 @@ export function EnqueueJobForm({ onEnqueued }: EnqueueJobFormProps) {
       return;
     }
 
+    toast.success(`Enqueued ${values.type}`);
+    form.reset({ type: values.type, payload: "" });
     onEnqueued();
   }
 
   return (
-    <form
-      onSubmit={form.handleSubmit((v) => void submit(v))}
-      className="flex flex-wrap items-end gap-3"
-    >
-      <div className="grid gap-2">
-        <Label htmlFor="job-type">Type</Label>
-        <select
-          id="job-type"
-          className="h-9 rounded-md border bg-transparent px-3 text-sm"
-          {...form.register("type")}
-        >
-          <option value="demo.echo">demo.echo</option>
-          <option value="demo.fail">demo.fail</option>
-        </select>
+    <form onSubmit={form.handleSubmit((v) => void submit(v))} className="grid gap-4">
+      <div className="grid gap-4 sm:grid-cols-[200px_1fr_auto] sm:items-end">
+        <div className="grid gap-2">
+          <Label htmlFor="job-type">Type</Label>
+          <Select id="job-type" {...form.register("type")}>
+            <option value="demo.echo">demo.echo</option>
+            <option value="demo.fail">demo.fail</option>
+          </Select>
+        </div>
+        <div className="grid gap-2">
+          <Label htmlFor="job-payload">Payload (JSON object, optional)</Label>
+          <Textarea
+            id="job-payload"
+            rows={2}
+            className="font-mono text-xs"
+            placeholder='{"message": "hello"}'
+            aria-invalid={form.formState.errors.payload ? true : undefined}
+            {...form.register("payload")}
+          />
+        </div>
+        <Button type="submit" disabled={form.formState.isSubmitting}>
+          Enqueue
+        </Button>
       </div>
-      <div className="grid min-w-64 flex-1 gap-2">
-        <Label htmlFor="job-payload">Payload (JSON object, optional)</Label>
-        <input
-          id="job-payload"
-          className="h-9 rounded-md border bg-transparent px-3 font-mono text-sm"
-          placeholder='{"message": "hello"}'
-          aria-invalid={form.formState.errors.payload ? true : undefined}
-          {...form.register("payload")}
-        />
-      </div>
-      <Button type="submit" disabled={form.formState.isSubmitting}>
-        Enqueue
-      </Button>
       {form.formState.errors.payload ? (
-        <p role="alert" className="w-full text-sm text-destructive">
+        <p role="alert" className="text-sm text-destructive">
           {form.formState.errors.payload.message}
         </p>
       ) : null}
       {error ? (
-        <p role="alert" className="w-full text-sm text-destructive">
+        <p role="alert" className="text-sm text-destructive">
           {error}
         </p>
       ) : null}

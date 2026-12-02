@@ -3,7 +3,7 @@ import type { NextRequest } from "next/server";
 import { NextResponse } from "next/server";
 
 import { callApi, fetchApi, type ApiInit } from "./backend";
-import { clearSessionCookies, setSessionCookies } from "./cookies";
+import { ACCESS_COOKIE, REFRESH_COOKIE, clearSessionCookies, setSessionCookies } from "./cookies";
 
 export interface SessionTokens {
   accessToken: string;
@@ -73,8 +73,8 @@ async function withSession<T extends { status: number }>(
   request: NextRequest,
   send: (accessToken?: string) => Promise<T>,
 ): Promise<{ result: T; outcome?: RefreshOutcome }> {
-  const accessToken = request.cookies.get("access_token")?.value;
-  const refreshToken = request.cookies.get("refresh_token")?.value;
+  const accessToken = request.cookies.get(ACCESS_COOKIE)?.value;
+  const refreshToken = request.cookies.get(REFRESH_COOKIE)?.value;
   const first = await send(accessToken);
 
   if (first.status !== 401 || !refreshToken) {
@@ -92,7 +92,7 @@ async function withSession<T extends { status: number }>(
 
 /** Applies the refresh outcome to a response: rotated cookies, or a cleared session. */
 function settle(response: NextResponse, status: number, outcome?: RefreshOutcome): NextResponse {
-  if (outcome?.kind === "refreshed" && !response.cookies.get("access_token")) {
+  if (outcome?.kind === "refreshed" && !response.cookies.get(ACCESS_COOKIE)) {
     setSessionCookies(response, outcome.tokens);
   } else if (status === 401 && outcome?.kind !== "lost-race") {
     clearSessionCookies(response);

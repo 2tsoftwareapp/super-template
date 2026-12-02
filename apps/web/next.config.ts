@@ -8,6 +8,7 @@ const config: NextConfig = {
   outputFileTracingRoot: resolve(__dirname, "../.."),
   poweredByHeader: false,
   transpilePackages: ["@lean/next-bff", "@lean/ui"],
+  env: { SESSION_COOKIE_PREFIX: "web_" },
   agentRules: false,
 };
 

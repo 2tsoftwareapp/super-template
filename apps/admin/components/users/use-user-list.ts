@@ -7,35 +7,49 @@ import type { User } from "./users-table";
 
 interface ListResponse {
   data: User[];
-  meta: { total: number };
+  meta: { total: number; page: number; totalPages: number };
 }
 
 const SEARCH_DELAY_MS = 250;
+const PAGE_SIZE = 20;
 
-/** First page of users matching `search`; reloads 250 ms after the last keystroke. */
+/** Paged users matching `search`; reloads 250 ms after the last keystroke. */
 export function useUserList(search: string, onError: (message: string) => void) {
   const [users, setUsers] = useState<User[]>([]);
-  const [total, setTotal] = useState(0);
+  const [meta, setMeta] = useState({ total: 0, page: 1, totalPages: 1 });
+  const [page, setPage] = useState(1);
+  const [loading, setLoading] = useState(true);
 
   const load = useCallback(async () => {
-    const query = new URLSearchParams({ page: "1", limit: "20" });
+    setLoading(true);
+    const query = new URLSearchParams({ page: String(page), limit: String(PAGE_SIZE) });
     if (search.trim()) query.set("search", search.trim());
     const response = await sessionFetch(`/api/users?${query}`);
 
     if (!response.ok) {
-      onError("Could not load users");
+      setLoading(false);
+      onError(response.status === 403 ? "Your role cannot list users" : "Could not load users");
       return;
     }
 
     const body = (await response.json()) as ListResponse;
     setUsers(body.data);
-    setTotal(body.meta.total);
-  }, [search, onError]);
+    setMeta(body.meta);
+    setLoading(false);
+  }, [search, page, onError]);
 
   useEffect(() => {
     const timer = setTimeout(() => void load(), SEARCH_DELAY_MS);
     return () => clearTimeout(timer);
   }, [load]);
 
-  return { users, total, load };
+  useEffect(() => {
+    setPage(1);
+  }, [search]);
+
+  function changePage(next: number): void {
+    setPage(next);
+  }
+
+  return { users, meta, loading, load, changePage };
 }

@@ -9,6 +9,10 @@ interface PagerProps {
 }
 
 export function Pager({ page, totalPages, onChange }: PagerProps) {
+  if (totalPages <= 1) {
+    return null;
+  }
+
   return (
     <div className="flex items-center justify-end gap-2 text-sm">
       <span className="text-muted-foreground">

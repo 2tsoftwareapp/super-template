@@ -6,7 +6,18 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { errorMessage, sendJson, sessionFetch } from "@lean/next-bff/client";
 
-import { Button, Card, CardContent, CardHeader, CardTitle, Label, TextField } from "@lean/ui";
+import {
+  Button,
+  Card,
+  CardContent,
+  CardHeader,
+  CardTitle,
+  Label,
+  Select,
+  Textarea,
+  TextField,
+  toast,
+} from "@lean/ui";
 
 interface UserOption {
   id: string;
@@ -40,9 +51,8 @@ function RecipientSelect({ form, users }: { form: UseFormReturn<Values>; users: 
   return (
     <div className="grid gap-2">
       <Label htmlFor="userId">Recipient</Label>
-      <select
+      <Select
         id="userId"
-        className="h-9 rounded-md border bg-transparent px-3 text-sm"
         aria-invalid={form.formState.errors.userId ? true : undefined}
         {...form.register("userId")}
       >
@@ -52,7 +62,7 @@ function RecipientSelect({ form, users }: { form: UseFormReturn<Values>; users: 
             {user.email}
           </option>
         ))}
-      </select>
+      </Select>
       <FieldError message={form.formState.errors.userId?.message} />
     </div>
   );
@@ -62,10 +72,9 @@ function BodyField({ form }: { form: UseFormReturn<Values> }) {
   return (
     <div className="grid gap-2">
       <Label htmlFor="body">Body</Label>
-      <textarea
+      <Textarea
         id="body"
         rows={3}
-        className="rounded-md border bg-transparent px-3 py-2 text-sm"
         aria-invalid={form.formState.errors.body ? true : undefined}
         {...form.register("body")}
       />
@@ -96,6 +105,7 @@ export function NotificationComposeForm({ onSent }: { onSent: () => void }) {
       return;
     }
 
+    toast.success(`Sent to ${users.find((u) => u.id === values.userId)?.email ?? "user"}`);
     form.reset(DEFAULT_VALUES);
     onSent();
   }
@@ -111,6 +121,7 @@ export function NotificationComposeForm({ onSent }: { onSent: () => void }) {
           <TextField
             id="type"
             label="Type"
+            placeholder="e.g. announcement, billing.reminder"
             error={form.formState.errors.type?.message}
             {...form.register("type")}
           />

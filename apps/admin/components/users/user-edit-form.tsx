@@ -6,7 +6,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { errorMessage, sendJson } from "@lean/next-bff/client";
 
-import { Button, Label, TextField, nameField } from "@lean/ui";
+import { Button, Label, Select, TextField, nameField } from "@lean/ui";
 import { useState } from "react";
 
 export interface UserDetail {
@@ -66,14 +66,10 @@ export function UserEditForm({ user, onSaved, onBack }: UserEditFormProps) {
       />
       <div className="grid gap-2">
         <Label htmlFor="role">Role</Label>
-        <select
-          id="role"
-          className="h-9 rounded-md border bg-transparent px-3 text-sm"
-          {...form.register("role")}
-        >
+        <Select id="role" {...form.register("role")}>
           <option value="USER">USER</option>
           <option value="ADMIN">ADMIN</option>
-        </select>
+        </Select>
       </div>
       {error ? (
         <p role="alert" className="text-sm text-destructive">

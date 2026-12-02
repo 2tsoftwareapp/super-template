@@ -2,6 +2,7 @@ import {
   Body,
   Controller,
   Get,
+  HttpCode,
   Inject,
   Param,
   ParseUUIDPipe,
@@ -41,6 +42,12 @@ export class NotificationsController {
     @Param("id", ParseUUIDPipe) id: string,
   ): Promise<{ data: NotificationDto }> {
     return { data: await this.notifications.markRead(id, user.userId) };
+  }
+
+  @Post("read-all")
+  @HttpCode(204)
+  async markAllRead(@CurrentUser() user: RequestUser): Promise<void> {
+    await this.notifications.markAllRead(user.userId);
   }
 
   @Post()
