@@ -11,5 +11,5 @@ export function proxy(request: NextRequest): NextResponse {
 }
 
 export const config = {
-  matcher: ["/account"],
+  matcher: ["/account", "/files", "/notifications"],
 };
