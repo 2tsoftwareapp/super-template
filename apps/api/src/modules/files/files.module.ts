@@ -15,5 +15,6 @@ import { FilesService } from "./files.service";
   ],
   controllers: [FilesController],
   providers: [FilesRepository, FilesService],
+  exports: [FilesService],
 })
 export class FilesModule {}

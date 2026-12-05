@@ -1,8 +1,8 @@
 import type { FormEvent, ReactNode } from "react";
 
 import { FormError } from "./form-error";
-import { Button } from "./button";
-import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "./card";
+import { Button } from "./ui/button";
+import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "./ui/card";
 
 interface AuthCardProps {
   title: string;
@@ -21,7 +21,9 @@ export function AuthCard(props: AuthCardProps) {
     <main className="flex flex-1 items-center justify-center p-6">
       <Card className="w-full max-w-sm">
         <CardHeader>
-          <CardTitle className="text-xl">{props.title}</CardTitle>
+          <CardTitle className="text-xl">
+            <h1>{props.title}</h1>
+          </CardTitle>
           <CardDescription>{props.description}</CardDescription>
         </CardHeader>
         <form onSubmit={props.onSubmit}>

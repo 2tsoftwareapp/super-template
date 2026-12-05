@@ -1,55 +1,56 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
-import { sessionFetch } from "@lean/next-bff/client";
-
-import type { User } from "./users-table";
-
-interface ListResponse {
-  data: User[];
-  meta: { total: number; page: number; totalPages: number };
-}
+import { useEffect, useState } from "react";
+import { usersResponseSchema } from "@lean/next-bff/contracts";
+import { useApiResource } from "@lean/next-bff/resource";
 
 const SEARCH_DELAY_MS = 250;
 const PAGE_SIZE = 20;
+const EMPTY_META = { total: 0, page: 1, totalPages: 1 };
 
-/** Paged users matching `search`; reloads 250 ms after the last keystroke. */
-export function useUserList(search: string, onError: (message: string) => void) {
-  const [users, setUsers] = useState<User[]>([]);
-  const [meta, setMeta] = useState({ total: 0, page: 1, totalPages: 1 });
+function listPath(search: string, status: string, page: number): string {
+  const query = new URLSearchParams({ page: String(page), limit: String(PAGE_SIZE) });
+  if (search.trim()) query.set("search", search.trim());
+  if (status) query.set("status", status);
+  return `/api/users?${query}`;
+}
+
+function errorForStatus(status: number): string {
+  return status === 403 ? "Your role cannot list users" : "Could not load users";
+}
+
+/** Paged users matching `search` + `status`; reloads 250 ms after the last change. */
+export function useUserList(
+  search: string,
+  status: string,
+  onError: (message: string | null) => void,
+) {
   const [page, setPage] = useState(1);
-  const [loading, setLoading] = useState(true);
-
-  const load = useCallback(async () => {
-    setLoading(true);
-    const query = new URLSearchParams({ page: String(page), limit: String(PAGE_SIZE) });
-    if (search.trim()) query.set("search", search.trim());
-    const response = await sessionFetch(`/api/users?${query}`);
-
-    if (!response.ok) {
-      setLoading(false);
-      onError(response.status === 403 ? "Your role cannot list users" : "Could not load users");
-      return;
-    }
-
-    const body = (await response.json()) as ListResponse;
-    setUsers(body.data);
-    setMeta(body.meta);
-    setLoading(false);
-  }, [search, page, onError]);
+  const [path, setPath] = useState(() => listPath(search, status, 1));
+  const { data, error, loading, reload } = useApiResource(
+    path,
+    usersResponseSchema,
+    errorForStatus,
+  );
 
   useEffect(() => {
-    const timer = setTimeout(() => void load(), SEARCH_DELAY_MS);
+    const timer = setTimeout(() => setPath(listPath(search, status, page)), SEARCH_DELAY_MS);
     return () => clearTimeout(timer);
-  }, [load]);
+  }, [search, status, page]);
 
   useEffect(() => {
     setPage(1);
-  }, [search]);
+  }, [search, status]);
 
-  function changePage(next: number): void {
-    setPage(next);
-  }
+  useEffect(() => {
+    onError(error);
+  }, [error, onError]);
 
-  return { users, meta, loading, load, changePage };
+  return {
+    users: data?.data ?? [],
+    meta: data?.meta ?? { ...EMPTY_META, page },
+    loading,
+    load: reload,
+    changePage: setPage,
+  };
 }

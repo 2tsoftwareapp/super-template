@@ -50,12 +50,13 @@ Run `flutter analyze && flutter test` afterwards.
 
 ## 4. Look and feel
 
-- Colours, radius and fonts: the CSS variables in `apps/web/app/globals.css`
-  and `apps/admin/app/globals.css`. Any [shadcn theme](https://ui.shadcn.com/themes)
-  can be pasted over them.
+- Colours, radius and fonts: the CSS variables in
+  `packages/ui/src/globals.css` — the single token source both apps import.
+  Any [shadcn theme](https://ui.shadcn.com/themes) can be pasted over the
+  `:root`/`.dark` blocks. See [Tokens and theming](../design-system/tokens).
 - Components shared by web and admin live in `packages/ui`. Add new ones with
-  `bunx shadcn@latest add <component>` inside the app folder; promote to
-  `packages/ui` when the second app needs them.
+  `bunx shadcn@latest add <component>` inside `packages/ui` (that is where
+  `components.json` lives); keep one-app widgets in `apps/*/components/`.
 - Mobile: `ThemeData` in `apps/mobile/lib/main.dart`.
 
 ## 5. Behaviour switches

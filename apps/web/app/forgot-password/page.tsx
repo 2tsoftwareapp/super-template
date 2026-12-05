@@ -6,7 +6,9 @@ import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 
-import { AuthCard, emailField, TextField } from "@lean/ui";
+import { AuthCard } from "@lean/ui/auth-card";
+import { emailField } from "@lean/ui/schemas";
+import { TextField } from "@lean/ui/text-field";
 import { postJson } from "@lean/next-bff/client";
 
 const schema = z.object({ email: emailField });

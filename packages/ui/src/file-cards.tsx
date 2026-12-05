@@ -2,7 +2,7 @@
 
 import type { ReactNode } from "react";
 
-import { Card, CardContent, CardHeader, CardTitle } from "./card";
+import { Card, CardContent, CardHeader, CardTitle } from "./ui/card";
 import { FileUploadForm } from "./file-upload-form";
 import { FilesTable, type StoredFile } from "./files-table";
 import { Pager } from "./pager";

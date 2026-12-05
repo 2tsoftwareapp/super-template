@@ -2,7 +2,20 @@ import type { NextRequest } from "next/server";
 
 import { NextResponse } from "next/server";
 
-import { ACCESS_COOKIE, REFRESH_COOKIE, clearSessionCookies } from "@lean/next-bff";
+import {
+  ACCESS_COOKIE,
+  REFRESH_COOKIE,
+  clearSessionCookies,
+  createSecurityContext,
+  secureNext,
+  secureResponse,
+} from "@lean/next-bff";
+
+function loginUrl(request: NextRequest): URL {
+  const url = new URL("/login", request.url);
+  url.searchParams.set("next", `${request.nextUrl.pathname}${request.nextUrl.search}`);
+  return url;
+}
 
 /** Reads the JWT payload without verifying — this is only a UX gate; the API verifies every call. */
 function roleOf(token: string): string | null {
@@ -17,24 +30,26 @@ function roleOf(token: string): string | null {
 }
 
 export function proxy(request: NextRequest): NextResponse {
+  const security = createSecurityContext(request);
   const access = request.cookies.get(ACCESS_COOKIE)?.value;
   const hasSession = access !== undefined || request.cookies.has(REFRESH_COOKIE);
+  const loginPath = request.nextUrl.pathname === "/login";
 
-  if (!hasSession && request.nextUrl.pathname !== "/login") {
-    return NextResponse.redirect(new URL("/login", request.url));
+  if (!hasSession && !loginPath) {
+    return secureResponse(NextResponse.redirect(loginUrl(request)), security);
   }
 
   // A signed-in non-admin (e.g. a web user on the same host) is sent back to
   // login with the foreign session cleared, instead of loading pages that all 403.
-  if (access && roleOf(access) !== "ADMIN" && request.nextUrl.pathname !== "/login") {
-    const response = NextResponse.redirect(new URL("/login", request.url));
+  if (access && roleOf(access) !== "ADMIN" && !loginPath) {
+    const response = NextResponse.redirect(loginUrl(request));
     clearSessionCookies(response);
-    return response;
+    return secureResponse(response, security);
   }
 
-  return NextResponse.next();
+  return secureNext(request, security);
 }
 
 export const config = {
-  matcher: ["/", "/users", "/users/:path*", "/jobs", "/notifications", "/files", "/account"],
+  matcher: ["/((?!api|_next/static|_next/image|favicon.ico).*)"],
 };

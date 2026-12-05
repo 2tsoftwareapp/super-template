@@ -2,11 +2,11 @@
 
 import { FolderOpen } from "lucide-react";
 
-import { Button } from "./button";
+import { Button } from "./ui/button";
 import { EmptyState } from "./empty-state";
 import { Time } from "./relative-time";
 import { ConfirmButton } from "./confirm-button";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "./table";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "./ui/table";
 
 export interface StoredFile {
   id: string;
@@ -52,21 +52,26 @@ export function FilesTable({ files, onDelete }: FilesTableProps) {
       <TableHeader>
         <TableRow>
           <TableHead>Name</TableHead>
-          <TableHead>Type</TableHead>
+          <TableHead className="hidden md:table-cell">Type</TableHead>
           <TableHead>Size</TableHead>
-          <TableHead>Uploaded</TableHead>
+          <TableHead className="hidden lg:table-cell">Uploaded</TableHead>
           <TableHead className="text-right">Actions</TableHead>
         </TableRow>
       </TableHeader>
       <TableBody>
         {files.map((file) => (
           <TableRow key={file.id}>
-            <TableCell className="max-w-80 truncate font-medium" title={file.originalName}>
+            <TableCell
+              className="max-w-36 truncate font-medium sm:max-w-60 md:max-w-80"
+              title={file.originalName}
+            >
               {file.originalName}
             </TableCell>
-            <TableCell className="text-muted-foreground">{file.mimeType}</TableCell>
+            <TableCell className="hidden text-muted-foreground md:table-cell">
+              {file.mimeType}
+            </TableCell>
             <TableCell>{formatBytes(file.sizeBytes)}</TableCell>
-            <TableCell>
+            <TableCell className="hidden lg:table-cell">
               <Time iso={file.createdAt} />
             </TableCell>
             <TableCell>

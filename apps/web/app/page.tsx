@@ -4,7 +4,9 @@ import Link from "next/link";
 import { cookies } from "next/headers";
 
 import { ACCESS_COOKIE, REFRESH_COOKIE } from "@lean/next-bff";
-import { Badge, Button, Card, CardDescription, CardHeader, CardTitle } from "@lean/ui";
+import { Badge } from "@lean/ui/primitives/badge";
+import { Button } from "@lean/ui/primitives/button";
+import { Card, CardDescription, CardHeader, CardTitle } from "@lean/ui/primitives/card";
 
 const adminUrl = process.env.ADMIN_URL ?? "http://localhost:3002";
 

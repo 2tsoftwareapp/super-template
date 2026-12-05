@@ -21,6 +21,7 @@ cd apps/mobile && dart format --output=none --set-exit-if-changed . && flutter a
 | Worker         | `apps/worker/src/__tests__/`  | no             | handlers, payload validation, permanent failures          |
 | DB helpers     | `packages/db/src/__tests__/`  | no             | retry backoff                                             |
 | Mobile         | `apps/mobile/test/`           | no             | `ApiClient` with `MockClient`, login and feature screens  |
+| Browser UAT    | `tests/uat/`                  | **yes**        | Playwright against the real stack: theme, auth, admin     |
 
 The e2e suites boot the whole `AppModule` through `createTestApp()` in
 `apps/api/test/support.ts`. It replaces `AuthRepository` and `DatabaseService`
@@ -69,6 +70,25 @@ curl -s -X POST $API/auth/forgot-password -H 'content-type: application/json' \
 The production images can be checked the same way with
 `bun run prod:up` (see [Deployment](./deployment)).
 
+## Browser UAT
+
+`tests/uat/` holds Playwright specs that drive the real stack: theme tokens
+and dark-mode rendering, register/login/guard flows on the web app, and the
+admin console. Browsers reuse a running `dev:all`; standalone, `webServer`
+entries boot the three servers themselves.
+
+```bash
+bunx playwright install chromium   # once
+bun run uat                      # all specs, HTML report in playwright-report/
+bunx playwright test tests/uat/theme.spec.ts   # one file
+```
+
+The API rate-limits `/auth/login` per IP+email. If admin specs fail with a
+stuck `/login` right after several runs, that is the limiter working — the
+spec already waits out the ~60s window and resubmits, or just run again.
+
+```
+
 ## Writing tests
 
 - Put unit specs in `__tests__/<subject>.spec.ts` next to the code, HTTP specs
@@ -76,3 +96,4 @@ The production images can be checked the same way with
 - Assert the error `code`, not just the status.
 - Cover the failure path: invalid input, missing token, someone else's data.
 - A test that re-implements the logic it checks is not a test.
+```

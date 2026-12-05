@@ -19,6 +19,8 @@
       }
     ],
     "paths": {
+      "@/ui/*": ["../../packages/ui/src/ui/*"],
+      "@/hooks/*": ["../../packages/ui/src/hooks/*"],
       "@/*": ["./*"]
     }
   },

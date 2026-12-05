@@ -21,6 +21,9 @@
     "dev:worker": "bun run --filter @lean/worker dev",
     "dev:all": "bun run --filter './apps/*' dev",
     "bootstrap": "docker compose up -d --wait && bun run db:migrate && bun run db:seed",
+    "setup": "[ -f .env ] || cp .env.example .env; bun install && bun run bootstrap",
+    "demo": "bun run bootstrap && bun run db:seed:demo && bun run dev:all",
+    "db:seed:demo": "bun run --filter @lean/db seed:demo",
     "lint": "eslint .",
     "typecheck": "bun run --filter '*' typecheck",
     "test": "bun run --filter '*' test",
@@ -33,10 +36,14 @@
     "db:seed": "bun run --filter @lean/db seed",
     "docs:dev": "bun run --filter @lean/docs dev",
     "docs:build": "bun run --filter @lean/docs build",
-    "prod:up": "docker compose -f compose.prod.yaml --env-file .env.production up -d --build"
+    "docs:shots": "node scripts/screenshots.mjs",
+    "prod:up": "docker compose -f compose.prod.yaml --env-file .env.production up -d --build",
+    "uat": "playwright test",
+    "uat:install": "playwright install chromium"
   },
   "devDependencies": {
     "@eslint/js": "^9.39.5",
+    "@playwright/test": "^1.65.2",
     "esbuild": "^0.25.12",
     "eslint": "^9.39.5",
     "eslint-plugin-react-hooks": "^7.1.1",

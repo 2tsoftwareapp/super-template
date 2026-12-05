@@ -51,3 +51,8 @@ export async function postJson(
 
   return response.ok ? null : errorMessage(response, "Something went wrong, try again");
 }
+
+/** Only same-origin absolute paths may be used as post-login destinations. */
+export function returnPath(value: string | null, fallback: string): string {
+  return value?.startsWith("/") && !value.startsWith("//") ? value : fallback;
+}

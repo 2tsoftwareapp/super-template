@@ -4,26 +4,30 @@ Both apps use Next.js 16, React 19, Tailwind CSS v4 and
 [shadcn/ui](https://ui.shadcn.com) (`new-york` style, `neutral` base colour,
 CSS variables). The typeface is Be Vietnam Pro (latin + vietnamese subsets),
 self-hosted by `next/font` in each app's layout — no runtime font CDN.
-The primitives both apps share live once in `packages/ui` and are imported
-from `@lean/ui`: form controls (button, input, select, textarea, label),
-layout (card, table, badge), feedback (`SkeletonRows`, `EmptyState`,
-`ErrorRetry`, the sonner `toast`/`Toaster`), lists (`FilesTable`,
-`NotificationsList`, `Pager`, `ConfirmButton`), the files-page building
-blocks (`FileUploadCard`, `FileListCard`, `useFileList`) and the `ThemeToggle`.
-The theme in `app/globals.css` scans them via `@source`. Components only one
-app uses stay in that app's `components/`.
+The kit both apps share lives once in `packages/ui` (`@lean/ui`): the full
+shadcn primitive set in `src/ui/` (dialog, dropdown-menu, sidebar, form,
+chart…) plus hand-written composites at `src/` root (`FilesTable`,
+`NotificationsList`, `Pager`, `ConfirmButton`, `PageHeader`, `ThemeToggle`…).
+Every app imports tokens via `@lean/ui/globals.css` and scans the package via
+`@source` — see the [Design system](../design-system/) section for the full
+catalog. Components are imported from exact subpaths such as
+`@lean/ui/primitives/button` or `@lean/ui/page-header`; the root barrel is a
+compatibility surface and app code is linted against using it, so pages only
+bundle what they render. Components only one app uses stay in that app's
+`components/`.
 
 Dark mode is a `.dark` class on `<html>`: an inline script in each layout
 applies the stored choice before first paint, and `ThemeToggle` persists it
 to `localStorage`. Both apps respect `prefers-reduced-motion`.
 
-Add a component with the shadcn CLI from the app folder, then either keep it
-app-local or move it into `packages/ui` when the second app needs it:
+Add a component with the shadcn CLI inside `packages/ui`:
 
 ```bash
-cd apps/web
+cd packages/ui
 bunx shadcn@latest add dropdown-menu
 ```
+
+Details: [Adding components](../design-system/adding-components).
 
 ## Web (`apps/web`, port 3000)
 
@@ -39,8 +43,9 @@ bunx shadcn@latest add dropdown-menu
 | `/account`         | profile name, password change, sign out (signed-in only)    |
 
 `proxy.ts` sends signed-out visitors of `/account`, `/files` and
-`/notifications` to `/login`. It only checks that a session cookie exists;
-the API still authorizes every call.
+`/notifications` to `/login?next=<original-path>` and the login form returns
+there after sign-in. It only checks that a session cookie exists; the API
+still authorizes every call.
 
 |                  Register                  |                     Forgot password                      |
 | :----------------------------------------: | :------------------------------------------------------: |
@@ -66,16 +71,19 @@ The browser only talks to each app's own route handlers under `app/api/`.
 They forward to the API with the access token from an `httpOnly` cookie. The
 shared package holds everything both apps need:
 
-| Export                                                 | Use it in             | Does                                                              |
-| ------------------------------------------------------ | --------------------- | ----------------------------------------------------------------- |
-| `proxyWithSession(req, path, init)`                    | route handlers        | forwards with the access token; on 401 refreshes once and retries |
-| `downloadWithSession(req, path)`                       | route handlers        | streams binary responses (file downloads)                         |
-| `startSession(req, path, requiredRole?)`               | login/register routes | calls the API and sets both cookies; rejects other roles with 403 |
-| `forwardPublic(req, path)`                             | forgot/reset routes   | forwards a public call without cookies                            |
-| `endSession(req)`                                      | logout route          | revokes the refresh token and clears cookies                      |
-| `isSameOrigin`, `badOrigin`                            | every write           | CSRF guard on cookie-authenticated mutations                      |
-| `sessionFetch`, `sendJson`, `errorMessage` (`/client`) | client components     | fetch a BFF route; retry once after a lost concurrent refresh     |
-| `postJson` (`/client`)                                 | forms                 | JSON mutation; resolves to the error message or null on success   |
+| Export                                                  | Use it in             | Does                                                              |
+| ------------------------------------------------------- | --------------------- | ----------------------------------------------------------------- |
+| `proxyWithSession(req, path, init)`                     | route handlers        | forwards with the access token; on 401 refreshes once and retries |
+| `downloadWithSession(req, path)`                        | route handlers        | streams binary responses (file downloads)                         |
+| `startSession(req, path, requiredRole?)`                | login/register routes | calls the API and sets both cookies; rejects other roles with 403 |
+| `forwardPublic(req, path)`                              | forgot/reset routes   | forwards a public call without cookies                            |
+| `endSession(req)`                                       | logout route          | revokes the refresh token and clears cookies                      |
+| `isSameOrigin`, `badOrigin`                             | every write           | CSRF guard on cookie-authenticated mutations                      |
+| `sessionFetch`, `sendJson`, `errorMessage` (`/client`)  | client components     | fetch a BFF route; retry once after a lost concurrent refresh     |
+| `postJson` (`/client`)                                  | forms                 | JSON mutation; resolves to the error message or null on success   |
+| `useApiResource` (`/resource`)                          | client lists/details  | aborts stale loads, catches network failures, validates with zod  |
+| response schemas (`/contracts`)                         | client loaders        | runtime contracts for users, files, jobs, notifications and stats |
+| `createSecurityContext`, `secureNext`, `secureResponse` | `proxy.ts`            | per-request CSP nonce and response header                         |
 
 Behaviour worth knowing:
 
@@ -91,6 +99,11 @@ Behaviour worth knowing:
 - Concurrent refreshes in one server process share one request; a request that
   still loses the race (`AUTH_SESSION_ROTATED`) is retried by `sessionFetch`.
 - A non-JSON upstream response becomes a 502 instead of a crash.
+- `proxy.ts` also applies a per-request nonce Content-Security-Policy. Next
+  reads the forwarded nonce and applies it to its own scripts; the theme
+  bootstrap script uses the same nonce. `next.config.ts` adds the static
+  baseline (`nosniff`, frame denial, referrer policy, permissions policy,
+  HSTS).
 
 ### Expose an API route to the browser
 

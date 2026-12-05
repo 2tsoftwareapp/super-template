@@ -21,3 +21,6 @@ docs/.vitepress/cache
 docs/.vitepress/dist
 !.env.production.example
 next-env.d.ts
+docker-compose.override.yml
+playwright-report/
+test-results/

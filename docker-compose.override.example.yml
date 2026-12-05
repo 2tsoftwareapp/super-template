@@ -1,0 +1,12 @@
+# Copy to docker-compose.override.yml (gitignored) when the default ports are
+# taken on your machine. `!override` replaces the port list — a plain `ports:`
+# override would union-merge and keep the conflicting defaults.
+services:
+  postgres:
+    ports: !override
+      - "127.0.0.1:5435:5432"
+
+  mailpit:
+    ports: !override
+      - "127.0.0.1:11025:1025"
+      - "127.0.0.1:18025:8025"

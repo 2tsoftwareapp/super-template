@@ -399,33 +399,26 @@ The page, `apps/web/app/notes/page.tsx`:
 ```tsx
 "use client";
 
-import { useRouter } from "next/navigation";
-import { useCallback, useEffect, useState, type FormEvent } from "react";
-import { errorMessage, sendJson, sessionFetch } from "@lean/next-bff/client";
+import { useState, type FormEvent } from "react";
+import { z } from "zod";
+import { errorMessage, sendJson } from "@lean/next-bff/client";
+import { useApiResource } from "@lean/next-bff/resource";
 
-import { Button, Card, CardContent, CardHeader, CardTitle, Input } from "@lean/ui";
+import { Button } from "@lean/ui/primitives/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@lean/ui/primitives/card";
+import { Input } from "@lean/ui/primitives/input";
 
-interface Note {
-  id: string;
-  title: string;
-  body: string;
-}
+const noteSchema = z.object({ id: z.string(), title: z.string(), body: z.string() });
+const notesResponseSchema = z.object({ data: z.array(noteSchema) });
 
 export default function NotesPage() {
-  const router = useRouter();
-  const [notes, setNotes] = useState<Note[]>([]);
   const [title, setTitle] = useState("");
-  const [error, setError] = useState<string | null>(null);
-
-  const load = useCallback(async () => {
-    const response = await sessionFetch("/api/notes");
-    if (response.status === 401) return router.replace("/login");
-    if (response.ok) setNotes(((await response.json()) as { data: Note[] }).data);
-  }, [router]);
-
-  useEffect(() => {
-    void load();
-  }, [load]);
+  const { data, error, loading, reload, setError } = useApiResource(
+    "/api/notes",
+    notesResponseSchema,
+    "Could not load notes",
+  );
+  const notes = data?.data ?? [];
 
   async function add(event: FormEvent): Promise<void> {
     event.preventDefault();
@@ -433,12 +426,13 @@ export default function NotesPage() {
     if (!response.ok) return setError(await errorMessage(response, "Could not save"));
     setTitle("");
     setError(null);
-    await load();
+    await reload(true);
   }
 
   async function remove(id: string): Promise<void> {
-    await sendJson(`/api/notes/${id}`, "DELETE");
-    await load();
+    const response = await sendJson(`/api/notes/${id}`, "DELETE");
+    if (!response.ok) return setError(await errorMessage(response, "Could not delete"));
+    await reload(true);
   }
 
   return (
@@ -453,6 +447,7 @@ export default function NotesPage() {
             <Button type="submit">Add</Button>
           </form>
           {error ? <p className="text-sm text-destructive">{error}</p> : null}
+          {loading && notes.length === 0 ? <p>Loading…</p> : null}
           <ul className="divide-y">
             {notes.map((note) => (
               <li key={note.id} className="flex items-center justify-between py-2">
@@ -470,13 +465,11 @@ export default function NotesPage() {
 }
 ```
 
-Finally, send signed-out visitors to the login page by adding the path to the
-matcher in `apps/web/proxy.ts`:
+Finally, send signed-out visitors to the login page by adding the path to
+`PROTECTED_PATHS` in `apps/web/proxy.ts`:
 
 ```ts
-export const config = {
-  matcher: ["/account", "/notes"],
-};
+const PROTECTED_PATHS = new Set(["/account", "/files", "/notifications", "/notes"]);
 ```
 
 For an admin screen, do the same under `apps/admin` and put the API route

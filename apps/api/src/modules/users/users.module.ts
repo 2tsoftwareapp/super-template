@@ -11,5 +11,6 @@ import { UsersService } from "./users.service";
   imports: [AuthModule, NotificationsModule],
   controllers: [UsersController],
   providers: [UsersRepository, UsersService, RolesGuard],
+  exports: [UsersService],
 })
 export class UsersModule {}

@@ -4,6 +4,7 @@ import type { NestExpressApplication } from "@nestjs/platform-express";
 
 import { ConsoleLogger } from "@nestjs/common";
 import { NestFactory } from "@nestjs/core";
+import { DocumentBuilder, SwaggerModule } from "@nestjs/swagger";
 import { loadEnv } from "@lean/config";
 
 import { AppModule } from "./app.module";
@@ -19,6 +20,10 @@ async function bootstrap(): Promise<void> {
   // Login throttling keys on the client IP the admin BFF forwards.
   app.set("trust proxy", env.TRUST_PROXY);
   configureApp(app, { corsOrigins: env.CORS_ORIGINS, requestLog: true });
+
+  const spec = new DocumentBuilder().setTitle("Lean API").setVersion("1").addBearerAuth().build();
+  SwaggerModule.setup("api/docs", app, SwaggerModule.createDocument(app, spec));
+
   app.enableShutdownHooks();
   await app.listen(env.API_PORT);
 }

@@ -11,7 +11,8 @@
     "generate": "drizzle-kit generate",
     "migrate": "tsx --env-file-if-exists=../../.env src/migrate.ts",
     "seed": "tsx --env-file-if-exists=../../.env src/seed.ts",
-    "build": "esbuild src/migrate.ts src/seed.ts --bundle --platform=node --target=node24 --outdir=dist --external:pg-native",
+    "seed:demo": "tsx --env-file-if-exists=../../.env src/seed-demo.ts",
+    "build": "esbuild src/migrate.ts src/seed.ts src/seed-demo.ts --bundle --platform=node --target=node24 --outdir=dist --external:pg-native",
     "test": "vitest run"
   },
   "dependencies": {

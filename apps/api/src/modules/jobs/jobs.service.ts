@@ -46,4 +46,21 @@ export class JobsService {
 
     return toJobDto(job);
   }
+
+  async retry(jobId: string): Promise<JobDto> {
+    if (!(await this.jobs.findById(jobId))) {
+      throw new AppError(ERROR_CODES.JOB_NOT_FOUND, "Job not found", HttpStatus.NOT_FOUND);
+    }
+
+    const retried = await this.jobs.retry(jobId);
+    if (!retried) {
+      throw new AppError(
+        ERROR_CODES.JOB_NOT_RETRYABLE,
+        "Only FAILED jobs can be retried",
+        HttpStatus.CONFLICT,
+      );
+    }
+
+    return toJobDto(retried);
+  }
 }

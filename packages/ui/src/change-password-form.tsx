@@ -7,7 +7,7 @@ import { z } from "zod";
 
 import { postJson } from "@lean/next-bff/client";
 
-import { Button } from "./button";
+import { Button } from "./ui/button";
 import { FormError } from "./form-error";
 import { passwordField } from "./schemas";
 import { TextField } from "./text-field";

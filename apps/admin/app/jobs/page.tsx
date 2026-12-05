@@ -1,152 +1,121 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
-import { RefreshCw } from "lucide-react";
+import { Plus, RefreshCw } from "lucide-react";
+import { useState } from "react";
+import { errorMessage, sendJson } from "@lean/next-bff/client";
 
+import { ErrorRetry } from "@lean/ui/error-retry";
+import { PageHeader } from "@lean/ui/page-header";
+import { Pager } from "@lean/ui/pager";
+import { Button } from "@lean/ui/primitives/button";
 import {
-  Button,
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
-  ErrorRetry,
-  Label,
-  Pager,
-  Select,
-  SkeletonRows,
-} from "@lean/ui";
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@lean/ui/primitives/dialog";
+import { Tabs, TabsList, TabsTrigger } from "@lean/ui/primitives/tabs";
+import { SkeletonRows } from "@lean/ui/skeleton-rows";
+import { toast } from "@lean/ui/toast";
 import { EnqueueJobForm } from "@/components/jobs/enqueue-job-form";
 import { JobsTable, type Job } from "@/components/jobs/jobs-table";
-import { PageHeader } from "@/components/page-header";
-import { sessionFetch } from "@lean/next-bff/client";
+import { useJobList } from "@/components/jobs/use-job-list";
 
-interface ListResponse {
-  data: Job[];
-  meta: { page: number; total: number; totalPages: number };
-}
-
-const PAGE_SIZE = 20;
-const POLL_MS = 5000;
 const STATUSES = ["", "PENDING", "PROCESSING", "DONE", "FAILED"] as const;
 
-function StatusFilter({ value, onChange }: { value: string; onChange: (next: string) => void }) {
+function initialStatus(): string {
+  if (typeof window === "undefined") return "";
+  const status = new URLSearchParams(window.location.search).get("status") ?? "";
+  return (STATUSES as readonly string[]).includes(status) ? status : "";
+}
+
+function JobsToolbar({ onRefresh, onEnqueued }: { onRefresh: () => void; onEnqueued: () => void }) {
+  const [open, setOpen] = useState(false);
   return (
     <div className="flex items-center gap-2">
-      <Label htmlFor="status-filter">Status</Label>
-      <Select
-        id="status-filter"
-        className="w-36"
-        value={value}
-        onChange={(event) => onChange(event.target.value)}
-      >
-        {STATUSES.map((option) => (
-          <option key={option} value={option}>
-            {option || "All"}
-          </option>
-        ))}
-      </Select>
-    </div>
-  );
-}
-
-function EnqueueCard({ onEnqueued }: { onEnqueued: () => void }) {
-  return (
-    <Card>
-      <CardHeader>
-        <CardTitle>Enqueue a job</CardTitle>
-      </CardHeader>
-      <CardContent>
-        <EnqueueJobForm onEnqueued={onEnqueued} />
-      </CardContent>
-    </Card>
-  );
-}
-
-function JobsHeader({
-  total,
-  updatedAt,
-  onRefresh,
-}: {
-  total: number;
-  updatedAt: Date | null;
-  onRefresh: () => void;
-}) {
-  const description = updatedAt
-    ? `Auto-refreshes every 5s — last updated ${updatedAt.toLocaleTimeString()}.`
-    : "The worker claims PENDING rows with SKIP LOCKED.";
-
-  return (
-    <div className="flex flex-wrap items-end justify-between gap-4">
-      <PageHeader title={`Jobs (${total})`} description={description} />
       <Button variant="outline" size="sm" onClick={onRefresh}>
-        <RefreshCw className="size-4" aria-hidden />
+        <RefreshCw />
         Refresh
       </Button>
+      <Dialog open={open} onOpenChange={setOpen}>
+        <DialogTrigger asChild>
+          <Button size="sm" className="ml-auto">
+            <Plus />
+            Enqueue job
+          </Button>
+        </DialogTrigger>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Enqueue a job</DialogTitle>
+            <DialogDescription>
+              The worker claims it with SKIP LOCKED within seconds.
+            </DialogDescription>
+          </DialogHeader>
+          <EnqueueJobForm
+            onEnqueued={() => {
+              setOpen(false);
+              onEnqueued();
+            }}
+          />
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }
 
 export default function JobsPage() {
-  const [jobs, setJobs] = useState<Job[]>([]);
-  const [meta, setMeta] = useState({ page: 1, total: 0, totalPages: 1 });
-  const [page, setPage] = useState(1);
-  const [status, setStatus] = useState("");
-  const [error, setError] = useState<string | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [updatedAt, setUpdatedAt] = useState<Date | null>(null);
-  const loadingRef = useRef(false);
+  const [status, setStatus] = useState(initialStatus);
+  const { jobs, meta, loading, error, load, setPage } = useJobList(status);
 
-  const load = useCallback(async () => {
-    if (loadingRef.current) return;
-    loadingRef.current = true;
-    const filter = status ? `&status=${status}` : "";
-    const response = await sessionFetch(`/api/jobs?page=${page}&limit=${PAGE_SIZE}${filter}`);
-    loadingRef.current = false;
-
+  async function retry(job: Job): Promise<void> {
+    const response = await sendJson(`/api/jobs/${job.id}/retry`, "POST", {});
     if (!response.ok) {
-      setLoading(false);
-      setError(
-        response.status === 403 ? "Your role cannot inspect the queue" : "Could not load jobs",
-      );
+      toast.error(await errorMessage(response, "Could not retry the job"));
       return;
     }
-
-    const body = (await response.json()) as ListResponse;
-    setJobs(body.data);
-    setMeta(body.meta);
-    setError(null);
-    setLoading(false);
-    setUpdatedAt(new Date());
-  }, [page, status]);
-
-  useEffect(() => {
-    void load();
-    const timer = setInterval(() => void load(), POLL_MS);
-    return () => clearInterval(timer);
-  }, [load]);
+    toast.success(`Requeued ${job.type}`);
+    await load();
+  }
 
   return (
-    <main className="mx-auto w-full max-w-5xl space-y-6 p-6">
-      <JobsHeader total={meta.total} updatedAt={updatedAt} onRefresh={() => void load()} />
-      <EnqueueCard onEnqueued={() => void load()} />
+    <main className="space-y-4">
+      <div className="flex flex-wrap items-end justify-between gap-4">
+        <PageHeader
+          title={`Jobs (${meta.total})`}
+          description="The worker claims PENDING rows with SKIP LOCKED; refreshes every 5s."
+        />
+        <JobsToolbar onRefresh={() => void load()} onEnqueued={() => void load()} />
+      </div>
+      <Tabs
+        value={status}
+        onValueChange={(next) => {
+          setPage(1);
+          setStatus(next);
+        }}
+      >
+        <TabsList>
+          {STATUSES.map((option) => (
+            <TabsTrigger key={option || "all"} value={option}>
+              {option || "All"}
+            </TabsTrigger>
+          ))}
+        </TabsList>
+      </Tabs>
       {error ? <ErrorRetry message={error} onRetry={() => void load()} /> : null}
-      <Card>
-        <CardContent className="space-y-4">
-          <StatusFilter
-            value={status}
-            onChange={(next) => {
-              setPage(1);
-              setStatus(next);
-            }}
-          />
+      <div className="rounded-lg border bg-card">
+        <div className="p-4">
           {loading && jobs.length === 0 ? (
-            <SkeletonRows rows={5} columns={5} />
+            <SkeletonRows rows={5} columns={6} />
           ) : (
-            <JobsTable jobs={jobs} />
+            <JobsTable jobs={jobs} onRetry={(job) => void retry(job)} />
           )}
-          <Pager page={meta.page} totalPages={meta.totalPages} onChange={setPage} />
-        </CardContent>
-      </Card>
+          <div className="pt-4">
+            <Pager page={meta.page} totalPages={meta.totalPages} onChange={setPage} />
+          </div>
+        </div>
+      </div>
     </main>
   );
 }

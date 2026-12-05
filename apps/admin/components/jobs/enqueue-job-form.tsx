@@ -6,7 +6,11 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { errorMessage, sendJson } from "@lean/next-bff/client";
 
-import { Button, Label, Select, Textarea, toast } from "@lean/ui";
+import { Button } from "@lean/ui/primitives/button";
+import { Label } from "@lean/ui/primitives/label";
+import { NativeSelect } from "@lean/ui/primitives/native-select";
+import { Textarea } from "@lean/ui/primitives/textarea";
+import { toast } from "@lean/ui/toast";
 
 const schema = z.object({
   type: z.enum(["demo.echo", "demo.fail"]),
@@ -57,10 +61,10 @@ export function EnqueueJobForm({ onEnqueued }: EnqueueJobFormProps) {
       <div className="grid gap-4 sm:grid-cols-[200px_1fr_auto] sm:items-end">
         <div className="grid gap-2">
           <Label htmlFor="job-type">Type</Label>
-          <Select id="job-type" {...form.register("type")}>
+          <NativeSelect id="job-type" {...form.register("type")}>
             <option value="demo.echo">demo.echo</option>
             <option value="demo.fail">demo.fail</option>
-          </Select>
+          </NativeSelect>
         </div>
         <div className="grid gap-2">
           <Label htmlFor="job-payload">Payload (JSON object, optional)</Label>

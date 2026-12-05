@@ -18,12 +18,6 @@ const schema = z.object({
 
 type Values = z.infer<typeof schema>;
 
-/** Dev convenience: prefill the seeded admin. Production builds always start empty. */
-const seed =
-  process.env.NODE_ENV === "development"
-    ? { email: "admin@example.local", password: "ChangeMe123!" }
-    : { email: "", password: "" };
-
 interface LoginFormProps {
   description: string;
   /** Called after the BFF has set the session cookies; the page redirects. */
@@ -35,7 +29,7 @@ interface LoginFormProps {
 export function LoginForm({ description, onSuccess, footer }: LoginFormProps) {
   const form = useForm<Values>({
     resolver: zodResolver(schema),
-    defaultValues: seed,
+    defaultValues: { email: "", password: "" },
   });
 
   const onSubmit = form.handleSubmit(async (values) => {

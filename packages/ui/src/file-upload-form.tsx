@@ -5,7 +5,7 @@ import { Upload } from "lucide-react";
 
 import { errorMessage, sessionFetch } from "@lean/next-bff/client";
 
-import { Button } from "./button";
+import { Button } from "./ui/button";
 
 const ACCEPTED = "image/png,image/jpeg,image/webp,application/pdf,text/plain,text/csv";
 
@@ -42,37 +42,43 @@ export function FileUploadForm({
     const form = new FormData();
     form.append("file", file);
 
-    const response = await sessionFetch("/api/files", { method: "POST", body: form });
-    setUploading(false);
+    try {
+      const response = await sessionFetch("/api/files", { method: "POST", body: form });
 
-    if (!response.ok) {
-      onError(await errorMessage(response, "Could not upload the file"));
-      return;
+      if (!response.ok) {
+        onError(await errorMessage(response, "Could not upload the file"));
+        return;
+      }
+
+      if (inputRef.current) {
+        inputRef.current.value = "";
+      }
+
+      setFileName(null);
+      onUploaded();
+    } catch {
+      onError("Could not reach the server");
+    } finally {
+      setUploading(false);
     }
-
-    if (inputRef.current) {
-      inputRef.current.value = "";
-    }
-
-    setFileName(null);
-    onUploaded();
   }
 
   return (
     <div className="space-y-2">
       <div className="flex flex-wrap items-center gap-3">
-        <label className="inline-flex h-9 cursor-pointer items-center gap-2 rounded-md border bg-background px-3 text-sm shadow-xs transition-colors hover:bg-accent">
-          <Upload className="size-4" aria-hidden />
+        <Button type="button" variant="outline" onClick={() => inputRef.current?.click()}>
+          <Upload aria-hidden />
           <span>{fileName ?? "Choose a file"}</span>
-          <input
-            ref={inputRef}
-            type="file"
-            accept={ACCEPTED}
-            className="sr-only"
-            aria-label="Choose a file"
-            onChange={(event) => setFileName(event.target.files?.[0]?.name ?? null)}
-          />
-        </label>
+        </Button>
+        <input
+          ref={inputRef}
+          type="file"
+          accept={ACCEPTED}
+          className="sr-only"
+          tabIndex={-1}
+          aria-hidden="true"
+          onChange={(event) => setFileName(event.target.files?.[0]?.name ?? null)}
+        />
         <Button type="button" disabled={uploading || !fileName} onClick={() => void upload()}>
           {uploading ? "Uploading…" : "Upload"}
         </Button>

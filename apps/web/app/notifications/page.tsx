@@ -1,56 +1,17 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
-import { errorMessage, sendJson, sessionFetch } from "@lean/next-bff/client";
+import { errorMessage, sendJson } from "@lean/next-bff/client";
 
-import {
-  Button,
-  ErrorRetry,
-  NotificationsList,
-  Pager,
-  SkeletonRows,
-  type NotificationItem,
-  toast,
-} from "@lean/ui";
-
-interface ListResponse {
-  data: NotificationItem[];
-  meta: { page: number; total: number; totalPages: number; unread: number };
-}
-
-const PAGE_SIZE = 20;
+import { ErrorRetry } from "@lean/ui/error-retry";
+import { NotificationsList } from "@lean/ui/notifications-list";
+import { Pager } from "@lean/ui/pager";
+import { Button } from "@lean/ui/primitives/button";
+import { SkeletonRows } from "@lean/ui/skeleton-rows";
+import { toast } from "@lean/ui/toast";
+import { useNotifications } from "@lean/ui/use-notifications";
 
 export default function NotificationsPage() {
-  const [items, setItems] = useState<NotificationItem[]>([]);
-  const [meta, setMeta] = useState({ page: 1, total: 0, totalPages: 1, unread: 0 });
-  const [page, setPage] = useState(1);
-  const [error, setError] = useState<string | null>(null);
-  const [loading, setLoading] = useState(true);
-
-  const load = useCallback(async () => {
-    const response = await sessionFetch(`/api/notifications?page=${page}&limit=${PAGE_SIZE}`);
-
-    if (!response.ok) {
-      setLoading(false);
-      setError("Could not load notifications");
-      return;
-    }
-
-    const body = (await response.json()) as ListResponse;
-    setItems(body.data);
-    setMeta(body.meta);
-    setError(null);
-    setLoading(false);
-  }, [page]);
-
-  useEffect(() => {
-    void load();
-  }, [load]);
-
-  async function markRead(id: string): Promise<void> {
-    await sessionFetch(`/api/notifications/${id}/read`, { method: "PATCH" });
-    await load();
-  }
+  const { items, meta, loading, error, load, markRead, setPage, setError } = useNotifications();
 
   async function markAllRead(): Promise<void> {
     const response = await sendJson("/api/notifications/read-all", "POST");

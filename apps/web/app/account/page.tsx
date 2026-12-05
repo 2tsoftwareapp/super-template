@@ -1,10 +1,13 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
-import { sessionFetch } from "@lean/next-bff/client";
+import { meResponseSchema } from "@lean/next-bff/contracts";
+import { useApiResource } from "@lean/next-bff/resource";
 
-import { ChangePasswordForm, Button, Card, CardContent, CardHeader, CardTitle } from "@lean/ui";
+import { ChangePasswordForm } from "@lean/ui/change-password-form";
+import { ErrorRetry } from "@lean/ui/error-retry";
+import { Button } from "@lean/ui/primitives/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@lean/ui/primitives/card";
 import { ProfileForm } from "@/components/account/profile-form";
 
 interface Me {
@@ -15,22 +18,25 @@ interface Me {
 
 export default function AccountPage() {
   const router = useRouter();
-  const [me, setMe] = useState<Me | null>(null);
-
-  useEffect(() => {
-    void sessionFetch("/api/auth/me").then(async (response) => {
-      if (response.status === 401) {
-        router.replace("/login");
-        return;
-      }
-      if (response.ok) setMe(((await response.json()) as { data: Me }).data);
-    });
-  }, [router]);
+  const { data, error, reload } = useApiResource(
+    "/api/auth/me",
+    meResponseSchema,
+    "Could not load account",
+  );
+  const me: Me | null = data?.data ?? null;
 
   async function signOut(): Promise<void> {
     await fetch("/api/auth/logout", { method: "POST" });
     router.push("/");
     router.refresh();
+  }
+
+  if (error) {
+    return (
+      <main className="mx-auto max-w-3xl p-6">
+        <ErrorRetry message={error} onRetry={() => void reload()} />
+      </main>
+    );
   }
 
   if (!me) {

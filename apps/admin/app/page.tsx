@@ -1,65 +1,58 @@
-import { Bell, FolderOpen, ListChecks, UserRound, Users } from "lucide-react";
-import Link from "next/link";
-import { cookies } from "next/headers";
-import { redirect } from "next/navigation";
+"use client";
 
-import { PageHeader } from "@/components/page-header";
-import { Card, CardDescription, CardHeader, CardTitle } from "@lean/ui";
-import { ACCESS_COOKIE } from "@lean/next-bff";
+import { jobsResponseSchema, overviewStatsResponseSchema } from "@lean/next-bff/contracts";
+import { useApiResource } from "@lean/next-bff/resource";
 
-const SECTIONS = [
-  {
-    href: "/users",
-    icon: Users,
-    title: "Users",
-    description: "Create, block and delete accounts.",
-  },
-  {
-    href: "/jobs",
-    icon: ListChecks,
-    title: "Jobs",
-    description: "Inspect the Postgres queue and enqueue jobs.",
-  },
-  {
-    href: "/files",
-    icon: FolderOpen,
-    title: "Files",
-    description: "Browse, download and delete uploads.",
-  },
-  {
-    href: "/notifications",
-    icon: Bell,
-    title: "Notifications",
-    description: "Read your in-app inbox.",
-  },
-  { href: "/account", icon: UserRound, title: "Account", description: "Change your password." },
-];
+import { ErrorRetry } from "@lean/ui/error-retry";
+import { PageHeader } from "@lean/ui/page-header";
+import { SkeletonRows } from "@lean/ui/skeleton-rows";
+import { JobsTable } from "@/components/jobs/jobs-table";
+import { StatsGrid, type Stats } from "@/components/stats-grid";
 
-export default async function HomePage() {
-  const accessToken = (await cookies()).get(ACCESS_COOKIE)?.value;
+const EMPTY: Stats = {
+  users: null,
+  files: null,
+  unread: null,
+  jobsPending: null,
+  jobsFailed: null,
+};
 
-  if (!accessToken) {
-    redirect("/login");
-  }
+export default function HomePage() {
+  const overview = useApiResource(
+    "/api/stats",
+    overviewStatsResponseSchema,
+    "Could not load the overview",
+  );
+  const jobs = useApiResource(
+    "/api/jobs?page=1&limit=5",
+    jobsResponseSchema,
+    "Could not load jobs",
+  );
+  const error = overview.error ?? jobs.error;
 
   return (
-    <main className="mx-auto w-full max-w-5xl space-y-6 p-6">
+    <main className="space-y-6">
       <PageHeader title="Dashboard" description="Operations console for the lean template." />
-      <div className="grid gap-4 sm:grid-cols-3">
-        {SECTIONS.map((section) => (
-          <Link key={section.href} href={section.href}>
-            <Card className="h-full transition-colors hover:border-foreground/20 hover:bg-accent/50">
-              <CardHeader>
-                <div className="mb-2 flex size-9 items-center justify-center rounded-md border bg-background">
-                  <section.icon className="size-4 text-foreground/80" />
-                </div>
-                <CardTitle>{section.title}</CardTitle>
-                <CardDescription className="leading-relaxed">{section.description}</CardDescription>
-              </CardHeader>
-            </Card>
-          </Link>
-        ))}
-      </div>
+      {error ? (
+        <ErrorRetry
+          message={error}
+          onRetry={() => {
+            void overview.reload();
+            void jobs.reload();
+          }}
+        />
+      ) : null}
+      <StatsGrid stats={overview.data?.data ?? EMPTY} />
+      <section className="space-y-3">
+        <h2 className="text-sm font-medium text-muted-foreground">Recent jobs</h2>
+        <div className="rounded-lg border bg-card p-4">
+          {jobs.loading ? (
+            <SkeletonRows rows={3} columns={6} />
+          ) : (
+            <JobsTable jobs={jobs.data?.data ?? []} />
+          )}
+        </div>
+      </section>
     </main>
   );
 }

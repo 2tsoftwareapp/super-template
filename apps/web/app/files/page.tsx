@@ -2,14 +2,11 @@
 
 import { errorMessage, sendJson } from "@lean/next-bff/client";
 
-import {
-  ErrorRetry,
-  FileListCard,
-  FileUploadCard,
-  type StoredFile,
-  toast,
-  useFileList,
-} from "@lean/ui";
+import { ErrorRetry } from "@lean/ui/error-retry";
+import { FileListCard, FileUploadCard } from "@lean/ui/file-cards";
+import type { StoredFile } from "@lean/ui/files-table";
+import { toast } from "@lean/ui/toast";
+import { useFileList } from "@lean/ui/use-file-list";
 
 export default function FilesPage() {
   const { files, meta, error, loading, load, setPage, setError } = useFileList();

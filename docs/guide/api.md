@@ -56,6 +56,12 @@ characters. Login, register and forgot/reset password are rate limited; see
 
 Admins cannot block, delete or demote themselves (`USER_SELF_ACTION_FORBIDDEN`).
 
+### Stats (admin)
+
+| Method | Path              | Purpose                                                                 |
+| ------ | ----------------- | ----------------------------------------------------------------------- |
+| GET    | `/stats/overview` | one dashboard payload: user/file/unread counts plus pending/failed jobs |
+
 ### Files
 
 | Method | Path                  | Access      | Purpose                               |
@@ -80,6 +86,13 @@ answers `404 FILE_NOT_FOUND`, never 403, so its existence is not revealed.
 | GET    | `/jobs/:id`               | admin  | one job, with attempts and last error                      |
 | POST   | `/jobs`                   | admin  | `{ type, payload }`: `demo.echo`, `demo.fail`, `mail.send` |
 | POST   | `/mail/send`              | admin  | `{ to, subject, text }` → 202, queues `mail.send`          |
+
+## Interactive reference
+
+The API self-documents with Swagger UI at
+[`http://localhost:3001/api/docs`](http://localhost:3001/api/docs)
+(raw spec: `/api/docs-json`). It is generated from the same Nest controllers
+and DTOs, so it never drifts from the code.
 
 ## Try it with curl
 
@@ -133,6 +146,7 @@ Defined in `apps/api/src/shared/errors.ts`.
 | `JOB_NOT_FOUND`              | 404    |                                                                     |
 | `NOTIFICATION_NOT_FOUND`     | 404    |                                                                     |
 | `ROUTE_NOT_FOUND`            | 404    | unknown path                                                        |
+| `JOB_NOT_RETRYABLE`          | 409    | job is not FAILED — only failures can retry                         |
 | `USER_EMAIL_TAKEN`           | 409    | duplicate email, including concurrent sign-ups                      |
 | `FILE_TOO_LARGE`             | 413    | over `MAX_UPLOAD_BYTES`                                             |
 | `FILE_TYPE_NOT_ALLOWED`      | 415    | MIME type not in the allow-list                                     |

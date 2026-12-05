@@ -24,6 +24,10 @@ export class ListUsersQueryDto {
   @IsString()
   @MinLength(1)
   search?: string;
+
+  @IsOptional()
+  @IsIn(USER_STATUSES)
+  status?: (typeof USER_STATUSES)[number];
 }
 
 export class CreateUserDto {

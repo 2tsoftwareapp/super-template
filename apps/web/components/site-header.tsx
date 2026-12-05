@@ -1,9 +1,9 @@
 import Link from "next/link";
 import { cookies } from "next/headers";
 
-import { Button } from "@lean/ui";
+import { Button } from "@lean/ui/primitives/button";
 import { ACCESS_COOKIE, REFRESH_COOKIE } from "@lean/next-bff";
-import { ThemeToggle } from "@lean/ui";
+import { ThemeToggle } from "@lean/ui/theme-toggle";
 
 export async function SiteHeader() {
   const store = await cookies();

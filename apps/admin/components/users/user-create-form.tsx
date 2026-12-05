@@ -4,7 +4,11 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 
-import { emailField, nameField, passwordField, Label, Select, TextField, Button } from "@lean/ui";
+import { Button } from "@lean/ui/primitives/button";
+import { Label } from "@lean/ui/primitives/label";
+import { NativeSelect } from "@lean/ui/primitives/native-select";
+import { emailField, nameField, passwordField } from "@lean/ui/schemas";
+import { TextField } from "@lean/ui/text-field";
 
 const schema = z.object({
   email: emailField,
@@ -30,7 +34,7 @@ export function UserCreateForm({ onCreate }: { onCreate: (user: NewUser) => Prom
   });
 
   return (
-    <form onSubmit={onSubmit} className="grid items-end gap-4 sm:grid-cols-[1fr_1fr_1fr_auto_auto]">
+    <form onSubmit={onSubmit} className="grid gap-4">
       <TextField
         id="new-email"
         label="Email"
@@ -54,10 +58,10 @@ export function UserCreateForm({ onCreate }: { onCreate: (user: NewUser) => Prom
       />
       <div className="grid gap-2">
         <Label htmlFor="new-role">Role</Label>
-        <Select id="new-role" {...form.register("role")}>
+        <NativeSelect id="new-role" {...form.register("role")}>
           <option value="USER">USER</option>
           <option value="ADMIN">ADMIN</option>
-        </Select>
+        </NativeSelect>
       </div>
       <Button type="submit" disabled={form.formState.isSubmitting}>
         Create user

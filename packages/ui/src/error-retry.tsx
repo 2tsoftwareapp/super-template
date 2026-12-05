@@ -1,6 +1,6 @@
 "use client";
 
-import { Button } from "./button";
+import { Button } from "./ui/button";
 
 interface ErrorRetryProps {
   message: string;

@@ -39,6 +39,7 @@ bun run bootstrap
 docker compose up -d --wait   # Postgres on :5434, Mailpit SMTP :1025, UI :8025
 bun run db:migrate               # apply packages/db/migrations
 bun run db:seed                  # create the admin from ADMIN_EMAIL / ADMIN_PASSWORD
+bun run db:seed:demo             # optional: demo users, notifications and jobs in every status
 ```
 
 The seed is idempotent: it prints `admin already exists` on later runs.
@@ -46,7 +47,7 @@ The seed is idempotent: it prints `admin already exists` on later runs.
 ## 4. Run the apps
 
 ```bash
-bun run dev:all
+bun run demo     # or: bootstrap + demo seed + dev:all
 ```
 
 | Surface | URL                                 | Sign in with                                 |

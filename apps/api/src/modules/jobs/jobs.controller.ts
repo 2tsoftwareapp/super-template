@@ -41,4 +41,9 @@ export class JobsController {
   async enqueue(@Body(validate(EnqueueJobDto)) input: EnqueueJobDto): Promise<{ data: JobDto }> {
     return { data: await this.jobs.enqueue(input) };
   }
+
+  @Post(":id/retry")
+  async retry(@Param("id", ParseUUIDPipe) jobId: string): Promise<{ data: JobDto }> {
+    return { data: await this.jobs.retry(jobId) };
+  }
 }

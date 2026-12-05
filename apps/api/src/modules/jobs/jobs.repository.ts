@@ -1,5 +1,12 @@
 import { Inject, Injectable } from "@nestjs/common";
-import { enqueueJob, findJob, listJobs, type EnqueueJobInput, type JobStatus } from "@lean/db";
+import {
+  enqueueJob,
+  findJob,
+  listJobs,
+  retryJob,
+  type EnqueueJobInput,
+  type JobStatus,
+} from "@lean/db";
 
 import { DatabaseService } from "../../shared/database.service";
 
@@ -17,5 +24,9 @@ export class JobsRepository {
 
   findById(jobId: string) {
     return findJob(this.database.db, jobId);
+  }
+
+  retry(jobId: string) {
+    return retryJob(this.database.db, jobId);
   }
 }

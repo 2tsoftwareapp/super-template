@@ -1,58 +1,70 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
-import { errorMessage, sendJson, sessionFetch } from "@lean/next-bff/client";
+import { CheckCheck, Send } from "lucide-react";
+import { useState } from "react";
+import { errorMessage, sendJson } from "@lean/next-bff/client";
 
+import { ErrorRetry } from "@lean/ui/error-retry";
+import { NotificationsList } from "@lean/ui/notifications-list";
+import { PageHeader } from "@lean/ui/page-header";
+import { Pager } from "@lean/ui/pager";
+import { Button } from "@lean/ui/primitives/button";
 import {
-  Button,
-  ErrorRetry,
-  NotificationsList,
-  Pager,
-  SkeletonRows,
-  type NotificationItem,
-  toast,
-} from "@lean/ui";
-import { PageHeader } from "@/components/page-header";
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@lean/ui/primitives/dialog";
+import { SkeletonRows } from "@lean/ui/skeleton-rows";
+import { toast } from "@lean/ui/toast";
 import { NotificationComposeForm } from "@/components/notifications/notification-compose-form";
+import { useNotifications } from "@lean/ui/use-notifications";
+import { StatusBadge } from "@/components/status-badge";
 
-interface ListResponse {
-  data: NotificationItem[];
-  meta: { page: number; total: number; totalPages: number; unread: number };
+interface ToolbarProps {
+  unread: number;
+  onMarkAllRead: () => void;
+  onSent: () => void;
 }
 
-const PAGE_SIZE = 20;
+function NotificationsToolbar({ unread, onMarkAllRead, onSent }: ToolbarProps) {
+  const [open, setOpen] = useState(false);
+  return (
+    <div className="flex items-center gap-2">
+      {unread > 0 ? (
+        <Button variant="outline" size="sm" onClick={onMarkAllRead}>
+          <CheckCheck />
+          Mark all read
+        </Button>
+      ) : null}
+      <Dialog open={open} onOpenChange={setOpen}>
+        <DialogTrigger asChild>
+          <Button size="sm">
+            <Send />
+            Compose
+          </Button>
+        </DialogTrigger>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Send a notification</DialogTitle>
+            <DialogDescription>It lands in the recipient's inbox immediately.</DialogDescription>
+          </DialogHeader>
+          <NotificationComposeForm
+            onSent={() => {
+              setOpen(false);
+              onSent();
+            }}
+          />
+        </DialogContent>
+      </Dialog>
+    </div>
+  );
+}
 
 export default function NotificationsPage() {
-  const [items, setItems] = useState<NotificationItem[]>([]);
-  const [meta, setMeta] = useState({ page: 1, total: 0, totalPages: 1, unread: 0 });
-  const [page, setPage] = useState(1);
-  const [error, setError] = useState<string | null>(null);
-  const [loading, setLoading] = useState(true);
-
-  const load = useCallback(async () => {
-    const response = await sessionFetch(`/api/notifications?page=${page}&limit=${PAGE_SIZE}`);
-
-    if (!response.ok) {
-      setLoading(false);
-      setError("Could not load notifications");
-      return;
-    }
-
-    const body = (await response.json()) as ListResponse;
-    setItems(body.data);
-    setMeta(body.meta);
-    setError(null);
-    setLoading(false);
-  }, [page]);
-
-  useEffect(() => {
-    void load();
-  }, [load]);
-
-  async function markRead(id: string): Promise<void> {
-    await sessionFetch(`/api/notifications/${id}/read`, { method: "PATCH" });
-    await load();
-  }
+  const { items, meta, loading, error, load, markRead, setPage, setError } = useNotifications();
 
   async function markAllRead(): Promise<void> {
     const response = await sendJson("/api/notifications/read-all", "POST");
@@ -67,23 +79,31 @@ export default function NotificationsPage() {
   }
 
   return (
-    <main className="mx-auto w-full max-w-3xl space-y-6 p-6">
-      <div className="flex flex-wrap items-end justify-between gap-3">
-        <PageHeader title="Notifications" description={`${meta.unread} unread`} />
-        {meta.unread > 0 ? (
-          <Button variant="outline" size="sm" onClick={() => void markAllRead()}>
-            Mark all read
-          </Button>
-        ) : null}
+    <main className="space-y-4">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex items-center gap-3">
+          <PageHeader title="Notifications" description="Your in-app inbox." />
+          {meta.unread > 0 ? <StatusBadge status={`${meta.unread} UNREAD`} /> : null}
+        </div>
+        <NotificationsToolbar
+          unread={meta.unread}
+          onMarkAllRead={() => void markAllRead()}
+          onSent={() => void load()}
+        />
       </div>
-      <NotificationComposeForm onSent={() => void load()} />
       {error ? <ErrorRetry message={error} onRetry={() => void load()} /> : null}
-      {loading && items.length === 0 ? (
-        <SkeletonRows rows={4} columns={2} />
-      ) : (
-        <NotificationsList items={items} onMarkRead={(id) => void markRead(id)} />
-      )}
-      <Pager page={meta.page} totalPages={meta.totalPages} onChange={setPage} />
+      <div className="rounded-lg border bg-card">
+        <div className="p-4">
+          {loading && items.length === 0 ? (
+            <SkeletonRows rows={4} columns={2} />
+          ) : (
+            <NotificationsList items={items} onMarkRead={(id) => void markRead(id)} />
+          )}
+          <div className="pt-4">
+            <Pager page={meta.page} totalPages={meta.totalPages} onChange={setPage} />
+          </div>
+        </div>
+      </div>
     </main>
   );
 }

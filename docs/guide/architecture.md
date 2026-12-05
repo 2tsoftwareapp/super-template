@@ -11,6 +11,7 @@ packages/
   db/        Drizzle schema, migrations, seed, queue helpers, password hashing
   config/    Zod environment schemas (api, worker, mail)
   next-bff/  cookie session + API proxy shared by web and admin
+  ui/        @lean/ui — design tokens + shadcn kit + shared composites
 docs/        this site + CONVENTIONS.md
 ```
 

@@ -1,5 +1,5 @@
 import { Injectable, Inject } from "@nestjs/common";
-import { asc, count, desc, eq, ilike, or } from "drizzle-orm";
+import { and, asc, count, desc, eq, ilike, or } from "drizzle-orm";
 import { users, type UserRow } from "@lean/db";
 
 import { DatabaseService } from "../../shared/database.service";
@@ -8,6 +8,7 @@ export interface ListUsersInput {
   page: number;
   limit: number;
   search?: string;
+  status?: UserRow["status"];
 }
 
 /** `%` and `_` in a search term are literals, not wildcards (backslash is the default escape). */
@@ -19,9 +20,10 @@ export class UsersRepository {
 
   async list(input: ListUsersInput): Promise<{ rows: UserRow[]; total: number }> {
     const pattern = input.search ? `%${escapeLike(input.search)}%` : undefined;
-    const where = pattern
-      ? or(ilike(users.email, pattern), ilike(users.displayName, pattern))
-      : undefined;
+    const where = and(
+      pattern ? or(ilike(users.email, pattern), ilike(users.displayName, pattern)) : undefined,
+      input.status ? eq(users.status, input.status) : undefined,
+    );
 
     const [rows, [totalRow]] = await Promise.all([
       this.database.db

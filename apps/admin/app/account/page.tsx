@@ -1,9 +1,10 @@
-import { ChangePasswordForm, Card, CardContent, CardHeader, CardTitle } from "@lean/ui";
-import { PageHeader } from "@/components/page-header";
+import { ChangePasswordForm } from "@lean/ui/change-password-form";
+import { Card, CardContent, CardHeader, CardTitle } from "@lean/ui/primitives/card";
+import { PageHeader } from "@lean/ui/page-header";
 
 export default function AccountPage() {
   return (
-    <main className="mx-auto w-full max-w-5xl space-y-6 p-6">
+    <main className="space-y-4">
       <PageHeader title="Account" description="Settings for the admin you are signed in as." />
       <Card>
         <CardHeader>

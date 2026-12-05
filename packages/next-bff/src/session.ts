@@ -25,7 +25,9 @@ export interface ProxyInit extends RequestInit {
   adoptSession?: boolean;
 }
 
-async function refreshOnce(refreshToken: string): Promise<RefreshOutcome> {
+const inFlightRefreshes = new Map<string, Promise<RefreshOutcome>>();
+
+async function callRefresh(refreshToken: string): Promise<RefreshOutcome> {
   const refresh = await callApi<RefreshPayload | null>("/auth/refresh", {
     method: "POST",
     body: JSON.stringify({ refreshToken }),
@@ -40,6 +42,24 @@ async function refreshOnce(refreshToken: string): Promise<RefreshOutcome> {
   }
 
   return { kind: "failed" };
+}
+
+/** Concurrent requests in this server process share one upstream refresh call. */
+function refreshOnce(refreshToken: string): Promise<RefreshOutcome> {
+  const existing = inFlightRefreshes.get(refreshToken);
+
+  if (existing) {
+    return existing;
+  }
+
+  const refresh = callRefresh(refreshToken).finally(() => {
+    if (inFlightRefreshes.get(refreshToken) === refresh) {
+      inFlightRefreshes.delete(refreshToken);
+    }
+  });
+  inFlightRefreshes.set(refreshToken, refresh);
+
+  return refresh;
 }
 
 function issuedSession(body: unknown): (SessionTokens & { user: unknown }) | null {

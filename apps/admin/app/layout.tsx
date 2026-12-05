@@ -1,9 +1,13 @@
 import "./globals.css";
 
-import { Be_Vietnam_Pro } from "next/font/google";
+import type { Metadata } from "next";
 
-import { Toaster } from "@lean/ui";
-import { AdminNav } from "@/components/admin-nav";
+import { Be_Vietnam_Pro } from "next/font/google";
+import { headers } from "next/headers";
+
+import { Toaster } from "@lean/ui/primitives/sonner";
+import { TooltipProvider } from "@lean/ui/primitives/tooltip";
+import { AppShell } from "@/components/app-shell";
 
 const fontSans = Be_Vietnam_Pro({
   subsets: ["latin", "vietnamese"],
@@ -11,20 +15,28 @@ const fontSans = Be_Vietnam_Pro({
   variable: "--font-vietnam",
 });
 
-export const metadata = { title: "Lean Admin" };
+export const metadata: Metadata = {
+  title: "Lean Admin",
+  description: "Operations console for the lean template.",
+  robots: { index: false, follow: false },
+};
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+export default async function RootLayout({ children }: { children: React.ReactNode }) {
+  const nonce = (await headers()).get("x-nonce") ?? undefined;
+
   return (
     <html lang="en" className={fontSans.variable}>
       <body className="flex min-h-screen flex-col bg-muted/40">
         <script
+          nonce={nonce}
           dangerouslySetInnerHTML={{
             __html:
               "try{if(localStorage.getItem('theme')==='dark'||(!localStorage.getItem('theme')&&matchMedia('(prefers-color-scheme: dark)').matches))document.documentElement.classList.add('dark')}catch(e){}",
           }}
         />
-        <AdminNav />
-        {children}
+        <TooltipProvider>
+          <AppShell>{children}</AppShell>
+        </TooltipProvider>
         <Toaster />
       </body>
     </html>

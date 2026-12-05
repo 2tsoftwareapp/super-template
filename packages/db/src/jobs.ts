@@ -178,3 +178,21 @@ export async function findJob(db: Executor, id: string): Promise<JobRow | null> 
 
   return row ?? null;
 }
+
+/** Requeue a FAILED job with a fresh attempt budget; null when the job is not retryable. */
+export async function retryJob(db: Executor, id: string): Promise<JobRow | null> {
+  const [row] = await db
+    .update(jobs)
+    .set({
+      status: "PENDING",
+      attempts: 0,
+      result: null,
+      lastError: null,
+      runAt: new Date(),
+      updatedAt: new Date(),
+    })
+    .where(and(eq(jobs.id, id), eq(jobs.status, "FAILED")))
+    .returning();
+
+  return row ?? null;
+}

@@ -6,7 +6,11 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { errorMessage, sendJson } from "@lean/next-bff/client";
 
-import { Button, Label, Select, TextField, nameField } from "@lean/ui";
+import { Button } from "@lean/ui/primitives/button";
+import { Label } from "@lean/ui/primitives/label";
+import { NativeSelect } from "@lean/ui/primitives/native-select";
+import { nameField } from "@lean/ui/schemas";
+import { TextField } from "@lean/ui/text-field";
 import { useState } from "react";
 
 export interface UserDetail {
@@ -66,10 +70,10 @@ export function UserEditForm({ user, onSaved, onBack }: UserEditFormProps) {
       />
       <div className="grid gap-2">
         <Label htmlFor="role">Role</Label>
-        <Select id="role" {...form.register("role")}>
+        <NativeSelect id="role" {...form.register("role")}>
           <option value="USER">USER</option>
           <option value="ADMIN">ADMIN</option>
-        </Select>
+        </NativeSelect>
       </div>
       {error ? (
         <p role="alert" className="text-sm text-destructive">

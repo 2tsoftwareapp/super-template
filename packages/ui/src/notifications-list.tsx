@@ -2,11 +2,11 @@
 
 import { BellOff } from "lucide-react";
 
-import { Badge } from "./badge";
+import { Badge } from "./ui/badge";
 import { EmptyState } from "./empty-state";
-import { Button } from "./button";
-import { Card, CardAction, CardDescription, CardHeader, CardTitle } from "./card";
-import { cn } from "./cn";
+import { Button } from "./ui/button";
+import { Card, CardAction, CardDescription, CardHeader, CardTitle } from "./ui/card";
+import { cn } from "cn";
 import { Time } from "./relative-time";
 
 export interface NotificationItem {

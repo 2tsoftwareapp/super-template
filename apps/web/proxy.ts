@@ -1,15 +1,34 @@
 import type { NextRequest } from "next/server";
 
 import { NextResponse } from "next/server";
-import { ACCESS_COOKIE, REFRESH_COOKIE } from "@lean/next-bff";
+import {
+  ACCESS_COOKIE,
+  REFRESH_COOKIE,
+  createSecurityContext,
+  secureNext,
+  secureResponse,
+} from "@lean/next-bff";
 
-/** Signed-out visitors of /account go to /login; the API still checks every request. */
+const PROTECTED_PATHS = new Set(["/account", "/files", "/notifications"]);
+
+function loginUrl(request: NextRequest): URL {
+  const url = new URL("/login", request.url);
+  url.searchParams.set("next", `${request.nextUrl.pathname}${request.nextUrl.search}`);
+  return url;
+}
+
+/** Signed-out visitors of protected pages go to /login; the API still checks every request. */
 export function proxy(request: NextRequest): NextResponse {
+  const security = createSecurityContext(request);
   const hasSession = request.cookies.has(ACCESS_COOKIE) || request.cookies.has(REFRESH_COOKIE);
 
-  return hasSession ? NextResponse.next() : NextResponse.redirect(new URL("/login", request.url));
+  if (PROTECTED_PATHS.has(request.nextUrl.pathname) && !hasSession) {
+    return secureResponse(NextResponse.redirect(loginUrl(request)), security);
+  }
+
+  return secureNext(request, security);
 }
 
 export const config = {
-  matcher: ["/account", "/files", "/notifications"],
+  matcher: ["/((?!api|_next/static|_next/image|favicon.ico).*)"],
 };

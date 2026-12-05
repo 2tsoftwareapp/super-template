@@ -12,11 +12,15 @@ export default tseslint.config(
       "**/.next/**",
       "**/next-env.d.ts",
       "**/components/ui/**",
+      "packages/ui/src/ui/**",
+      "packages/ui/src/hooks/**",
       "apps/mobile/**",
       "docs/.vitepress/cache/**",
       "docs/.vitepress/dist/**",
       "packages/db/migrations/**",
       "storage/**",
+      "playwright-report/**",
+      "test-results/**",
     ],
   },
   js.configs.recommended,
@@ -46,6 +50,23 @@ export default tseslint.config(
             {
               group: ["../*/*.repository", "../*/*.repository.js"],
               message: "Cross-feature access goes through the other feature's exported service.",
+            },
+          ],
+        },
+      ],
+    },
+  },
+  {
+    files: ["apps/admin/**/*.ts", "apps/admin/**/*.tsx", "apps/web/**/*.ts", "apps/web/**/*.tsx"],
+    rules: {
+      "no-restricted-imports": [
+        "error",
+        {
+          paths: [
+            {
+              name: "@lean/ui",
+              message:
+                "Import from @lean/ui/<module> or @lean/ui/primitives/<module> so pages only bundle what they use.",
             },
           ],
         },
