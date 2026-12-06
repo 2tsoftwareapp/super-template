@@ -28,6 +28,30 @@ Chỉ thêm layer khi nó chứa thứ mà các layer khác không được ch�
 - Đặt tên theo khái niệm và đơn vị: `timeoutMs`, `mustChangePassword`, `retryBudget`.
 - Cấm `data`, `info`, `result`, `helper`, `manager`, `tmp`.
 
+## README orientation cục bộ
+
+Mỗi app, package và feature folder sở hữu behavior đều có một `README.md`.
+Folder thuần structural không cần file này.
+
+File này là orientation cho agent hoặc maintainer đọc trước khi sửa, không
+phải bản copy của convention chung. Giữ đủ ngắn để đọc trước khi edit, thường
+dưới 40 dòng, và chỉ ghi fact cục bộ:
+
+```
+# <Feature hoặc package>
+
+<một câu về ownership>
+
+## Owns / Does not own
+## Shape
+## Invariants and gotchas
+## Verification
+```
+
+Dùng `Does not own` khi boundary đó dễ bị vi phạm. Khi một change move
+ownership hoặc thêm invariant cục bộ không hiển nhiên, cập nhật README trong
+cùng change đó.
+
 ## Comment
 
 Comment giải thích vì sao một quyết định không hiển nhiên lại đúng. Tên, type

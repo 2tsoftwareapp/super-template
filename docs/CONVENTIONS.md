@@ -28,6 +28,29 @@ Add a layer only when it holds something the others must not:
 - Name the concept and the unit: `timeoutMs`, `mustChangePassword`, `retryBudget`.
 - Ban `data`, `info`, `result`, `helper`, `manager`, `tmp`.
 
+## Local orientation READMEs
+
+Every app, package and feature folder that owns behavior has a `README.md`.
+Purely structural folders do not need one.
+
+The file is orientation for a future agent or maintainer, not a duplicate of
+these conventions. Keep it short enough to read before editing, usually under
+40 lines, with only local facts:
+
+```
+# <Feature or package>
+
+<one sentence of ownership>
+
+## Owns / Does not own
+## Shape
+## Invariants and gotchas
+## Verification
+```
+
+Use `Does not own` when the boundary is easy to violate. Update the README in
+the same change that moves ownership or adds a non-obvious local invariant.
+
 ## Comments
 
 Comments explain why a non-obvious decision is correct. Names, types and tests

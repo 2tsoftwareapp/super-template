@@ -65,9 +65,10 @@ its allow-list in the API DTO.
 
 ## Where the rules live
 
-| Document              | Answers                                       |
-| --------------------- | --------------------------------------------- |
-| this file             | how to work here, non-negotiables             |
-| `docs/CONVENTIONS.md` | the concrete shape of a module, naming, sizes |
+| Document              | Answers                                               |
+| --------------------- | ----------------------------------------------------- |
+| this file             | how to work here, non-negotiables                     |
+| `docs/CONVENTIONS.md` | the concrete shape of a module, naming, sizes         |
+| local `README.md`     | orientation and invariants of one app/package/feature |
 
-Do not add a third rule document. Update one of these.
+Do not add another global rule document. Update one of these; a local README only orients its own folder and must not duplicate the global rules.
