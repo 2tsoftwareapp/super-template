@@ -36,6 +36,5 @@ This section is the frontend contract for `apps/web`, `apps/admin`,
 
 ## Status
 
-This is the target standard. Existing code already follows most of it. Where it
-does not — notably data hooks currently living in `@lean/ui` — treat the gap as
-migration work, not as a precedent to copy.
+This is the target standard. Existing code already follows most of it. Treat
+remaining gaps as migration work, not as a precedent to copy.

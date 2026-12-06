@@ -3,7 +3,7 @@ import { cookies } from "next/headers";
 
 import { Button } from "@lean/ui/primitives/button";
 import { ACCESS_COOKIE, REFRESH_COOKIE } from "@lean/next-bff";
-import { ThemeToggle } from "@lean/ui/theme-toggle";
+import { ThemeToggle } from "@lean/ui/components/layout/theme-toggle";
 
 export async function SiteHeader() {
   const store = await cookies();

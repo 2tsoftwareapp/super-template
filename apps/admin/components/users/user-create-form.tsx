@@ -5,12 +5,12 @@ import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { USER_ROLES } from "@lean/next-bff/contracts";
 
-import { FormError } from "@lean/ui/form-error";
+import { FormError } from "@lean/ui/components/feedback/form-error";
 import { Button } from "@lean/ui/primitives/button";
 import { Label } from "@lean/ui/primitives/label";
 import { NativeSelect } from "@lean/ui/primitives/native-select";
-import { emailField, nameField, passwordField } from "@lean/ui/schemas";
-import { TextField } from "@lean/ui/text-field";
+import { emailField, nameField, passwordField } from "@lean/ui/lib/schemas";
+import { TextField } from "@lean/ui/components/forms/text-field";
 
 const schema = z.object({
   email: emailField,

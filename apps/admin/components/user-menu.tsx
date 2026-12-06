@@ -16,7 +16,7 @@ import {
 } from "@lean/ui/primitives/dropdown-menu";
 import { SidebarMenu, SidebarMenuButton, SidebarMenuItem } from "@lean/ui/primitives/sidebar";
 import { Skeleton } from "@lean/ui/primitives/skeleton";
-import { toast } from "@lean/ui/toast";
+import { toast } from "@lean/ui/lib/toast";
 
 function userInitials(name: string, email: string): string {
   const source = name || email;

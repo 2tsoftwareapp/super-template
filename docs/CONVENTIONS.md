@@ -51,6 +51,21 @@ these conventions. Keep it short enough to read before editing, usually under
 Use `Does not own` when the boundary is easy to violate. Update the README in
 the same change that moves ownership or adds a non-obvious local invariant.
 
+## Utility documentation
+
+Do not create a separate README for every helper file. Documentation belongs
+where the reader already is:
+
+- a short JSDoc module/export header inside the helper when ownership,
+  inputs, edge cases or usage boundaries are not obvious;
+- a one-line catalog row in the folder `README.md` when the folder contains
+  several concept-named modules;
+- focused tests as executable usage examples for branching behavior.
+
+A separate document is justified only when the unit is a mini-module with a
+workflow several consumers must follow; in that case give it a feature-shaped
+folder with its own README instead of `foo.ts` plus `foo.README.md`.
+
 ## Comments
 
 Comments explain why a non-obvious decision is correct. Names, types and tests

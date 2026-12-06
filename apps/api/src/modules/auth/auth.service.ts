@@ -4,7 +4,7 @@ import type { PublicUser, RegisterDto, SessionResponse } from "./auth.dto";
 
 import { HttpStatus, Inject, Injectable } from "@nestjs/common";
 import { loadEnv, ttlToSeconds } from "@lean/config";
-import { hashPassword, verifyPassword, type UserRow } from "@lean/db";
+import { hashPassword, hashPasswordAsync, verifyPasswordAsync, type UserRow } from "@lean/db";
 
 import { isUniqueViolation } from "../../shared/database-errors";
 import { DatabaseService } from "../../shared/database.service";
@@ -57,7 +57,7 @@ export class AuthService {
       );
     }
 
-    const passwordHash = hashPassword(input.password);
+    const passwordHash = await hashPasswordAsync(input.password);
     const user = await this.database
       .transaction(async () => {
         const created = await this.users.createUser({
@@ -99,8 +99,8 @@ export class AuthService {
   async login(email: string, password: string): Promise<SessionResponse> {
     const user = await this.users.findByEmail(email.trim().toLowerCase());
     const passwordMatches = user
-      ? verifyPassword(password, user.passwordHash)
-      : verifyPassword(password, this.dummyHash) && false;
+      ? await verifyPasswordAsync(password, user.passwordHash)
+      : (await verifyPasswordAsync(password, this.dummyHash)) && false;
 
     if (!user || !passwordMatches) {
       throw new AppError(ERROR_CODES.AUTH_INVALID_CREDENTIALS, ACCESS_DENIED, 401);

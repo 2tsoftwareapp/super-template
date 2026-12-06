@@ -73,6 +73,7 @@ Admin không thể khoá, xoá hay hạ quyền chính mình (`USER_SELF_ACTION_
 
 Loại file được phép: PNG, JPEG, WebP, PDF, plain text, CSV. File của người
 khác trả `404 FILE_NOT_FOUND`, không bao giờ 403, để không lộ sự tồn tại.
+Mỗi file tính vào quota `MAX_USER_STORAGE_BYTES` của người upload.
 
 ### Notifications, jobs, mail
 
@@ -86,12 +87,18 @@ khác trả `404 FILE_NOT_FOUND`, không bao giờ 403, để không lộ sự t
 | POST   | `/jobs`                   | admin    | `{ type, payload }`: `demo.echo`, `demo.fail`, `mail.send` |
 | POST   | `/mail/send`              | admin    | `{ to, subject, text }` → 202, xếp hàng `mail.send`        |
 
+Payload `mail.send` được validate ngay khi enqueue: `to`/`subject`/`text`
+sai trả `400 JOB_PAYLOAD_INVALID` thay vì đốt lượt retry của worker. Worker
+backoff khi lỗi database, timeout handler sau 60s, claim lại job bị bỏ dở và
+mỗi giờ xoá session/reset/job đã xong/notification đã đọc quá hạn.
+
 ## Tài liệu tương tác
 
 API tự sinh tài liệu bằng Swagger UI tại
 [`http://localhost:3001/api/docs`](http://localhost:3001/api/docs)
 (spec thô: `/api/docs-json`). Spec được generate từ chính controller và DTO
-của Nest nên không bao giờ lệch code.
+của Nest nên không bao giờ lệch code. Docs không được mount khi
+`NODE_ENV=production`.
 
 ## Thử bằng curl
 
@@ -146,6 +153,7 @@ curl -s "$API/users?search=jane" -H "authorization: Bearer $ADMIN_TOKEN"
 | `NOTIFICATION_NOT_FOUND`     | 404    |                                                             |
 | `ROUTE_NOT_FOUND`            | 404    | path không tồn tại                                          |
 | `JOB_NOT_RETRYABLE`          | 409    | job is not FAILED — only failures can retry                 |
+| `JOB_PAYLOAD_INVALID`        | 400    | payload `mail.send` thiếu `to`/`subject`/`text` hợp lệ      |
 | `USER_EMAIL_TAKEN`           | 409    | email trùng, kể cả đăng ký đồng thời                        |
 | `FILE_TOO_LARGE`             | 413    | quá `MAX_UPLOAD_BYTES`                                      |
 | `FILE_TYPE_NOT_ALLOWED`      | 415    | MIME không trong allow-list                                 |

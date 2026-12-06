@@ -1,4 +1,4 @@
-import { cn } from "@lean/ui/cn";
+import { cn } from "@lean/ui/lib/cn";
 import { Badge } from "@lean/ui/primitives/badge";
 
 const CLASSES: Record<string, string> = {

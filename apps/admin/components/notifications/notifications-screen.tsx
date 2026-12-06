@@ -4,10 +4,10 @@ import { CheckCheck, Send } from "lucide-react";
 import { useState } from "react";
 import { useNotifications } from "@lean/next-bff/use-notifications";
 
-import { ErrorRetry } from "@lean/ui/error-retry";
-import { NotificationsList } from "@lean/ui/notifications-list";
-import { PageHeader } from "@lean/ui/page-header";
-import { Pager } from "@lean/ui/pager";
+import { ErrorRetry } from "@lean/ui/components/feedback/error-retry";
+import { NotificationsList } from "@lean/ui/components/notifications/notifications-list";
+import { PageHeader } from "@lean/ui/components/layout/page-header";
+import { Pager } from "@lean/ui/components/layout/pager";
 import { Button } from "@lean/ui/primitives/button";
 import {
   Dialog,
@@ -17,8 +17,8 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@lean/ui/primitives/dialog";
-import { SkeletonRows } from "@lean/ui/skeleton-rows";
-import { toast } from "@lean/ui/toast";
+import { SkeletonRows } from "@lean/ui/components/feedback/skeleton-rows";
+import { toast } from "@lean/ui/lib/toast";
 import { StatusBadge } from "@/components/status-badge";
 import { sendNotification, type SendNotificationInput } from "./notification-actions";
 import { NotificationComposer } from "./notification-composer";
@@ -83,7 +83,7 @@ export function NotificationsScreen() {
   }
 
   return (
-    <main className="space-y-4">
+    <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-3">
           <PageHeader title="Notifications" description="Your in-app inbox." />
@@ -108,6 +108,6 @@ export function NotificationsScreen() {
           </div>
         </div>
       </div>
-    </main>
+    </div>
   );
 }

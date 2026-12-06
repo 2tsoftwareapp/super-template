@@ -2,10 +2,10 @@
 
 import { useRouter } from "next/navigation";
 
-import { FormError } from "@lean/ui/form-error";
+import { FormError } from "@lean/ui/components/feedback/form-error";
 import { Card, CardContent, CardHeader, CardTitle } from "@lean/ui/primitives/card";
-import { PageHeader } from "@lean/ui/page-header";
-import { toast } from "@lean/ui/toast";
+import { PageHeader } from "@lean/ui/components/layout/page-header";
+import { toast } from "@lean/ui/lib/toast";
 import { updateUser } from "./user-actions";
 import { UserEditForm, type UserEditValues } from "./user-edit-form";
 import { useUserDetail } from "./use-user-detail";
@@ -24,11 +24,11 @@ export function UserDetailScreen({ id }: { id: string }) {
   }
 
   if (!user && !error) {
-    return <main className="p-2">Loading…</main>;
+    return <div>Loading…</div>;
   }
 
   return (
-    <main className="space-y-4">
+    <div className="space-y-4">
       <PageHeader title={user?.email ?? "User"} description="Edit the display name and role." />
       <FormError message={error} />
       {user ? (
@@ -41,6 +41,6 @@ export function UserDetailScreen({ id }: { id: string }) {
           </CardContent>
         </Card>
       ) : null}
-    </main>
+    </div>
   );
 }

@@ -1,19 +1,11 @@
 "use client";
 
-import { usePathname } from "next/navigation";
-
 import { SidebarInset, SidebarProvider } from "@lean/ui/primitives/sidebar";
 import { AppSidebar } from "@/components/app-sidebar";
 import { SiteHeader } from "@/components/site-header";
 
-/** The login page renders bare; everything else sits in the sidebar console. */
+/** Sidebar chrome for authenticated console routes; auth routes stay outside this layout. */
 export function AppShell({ children }: { children: React.ReactNode }) {
-  const pathname = usePathname();
-
-  if (pathname === "/login") {
-    return <>{children}</>;
-  }
-
   return (
     <SidebarProvider>
       <AppSidebar />

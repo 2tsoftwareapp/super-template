@@ -4,9 +4,9 @@ import { Plus } from "lucide-react";
 import { useState } from "react";
 import type { UserContract } from "@lean/next-bff/contracts";
 
-import { ErrorRetry } from "@lean/ui/error-retry";
-import { PageHeader } from "@lean/ui/page-header";
-import { Pager } from "@lean/ui/pager";
+import { ErrorRetry } from "@lean/ui/components/feedback/error-retry";
+import { PageHeader } from "@lean/ui/components/layout/page-header";
+import { Pager } from "@lean/ui/components/layout/pager";
 import { Button } from "@lean/ui/primitives/button";
 import {
   Dialog,
@@ -19,8 +19,8 @@ import {
 import { Input } from "@lean/ui/primitives/input";
 import { Label } from "@lean/ui/primitives/label";
 import { NativeSelect } from "@lean/ui/primitives/native-select";
-import { SkeletonRows } from "@lean/ui/skeleton-rows";
-import { toast } from "@lean/ui/toast";
+import { SkeletonRows } from "@lean/ui/components/feedback/skeleton-rows";
+import { toast } from "@lean/ui/lib/toast";
 import { createUser, deleteUser, setUserStatus, type CreateUserInput } from "./user-actions";
 import { useUserList } from "./use-user-list";
 import { UserCreateForm } from "./user-create-form";
@@ -160,7 +160,7 @@ export function UsersScreen() {
   };
 
   return (
-    <main className="space-y-4">
+    <div className="space-y-4">
       <PageHeader
         title={`Users (${meta.total})`}
         description="Accounts that can sign in to the API."
@@ -181,6 +181,6 @@ export function UsersScreen() {
         onDelete={remove}
         onPageChange={setPage}
       />
-    </main>
+    </div>
   );
 }

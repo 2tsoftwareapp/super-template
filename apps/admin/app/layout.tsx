@@ -7,7 +7,6 @@ import { headers } from "next/headers";
 
 import { Toaster } from "@lean/ui/primitives/sonner";
 import { TooltipProvider } from "@lean/ui/primitives/tooltip";
-import { AppShell } from "@/components/app-shell";
 
 const fontSans = Be_Vietnam_Pro({
   subsets: ["latin", "vietnamese"],
@@ -16,7 +15,10 @@ const fontSans = Be_Vietnam_Pro({
 });
 
 export const metadata: Metadata = {
-  title: "Lean Admin",
+  title: {
+    default: "Lean Admin",
+    template: "%s · Lean Admin",
+  },
   description: "Operations console for the lean template.",
   robots: { index: false, follow: false },
 };
@@ -34,9 +36,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
               "try{if(localStorage.getItem('theme')==='dark'||(!localStorage.getItem('theme')&&matchMedia('(prefers-color-scheme: dark)').matches))document.documentElement.classList.add('dark')}catch(e){}",
           }}
         />
-        <TooltipProvider>
-          <AppShell>{children}</AppShell>
-        </TooltipProvider>
+        <TooltipProvider>{children}</TooltipProvider>
         <Toaster />
       </body>
     </html>

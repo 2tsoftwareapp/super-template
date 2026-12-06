@@ -6,7 +6,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { jsonValueSchema, type JsonValue } from "@lean/next-bff/contracts";
 
-import { FormError } from "@lean/ui/form-error";
+import { FormError } from "@lean/ui/components/feedback/form-error";
 import { Button } from "@lean/ui/primitives/button";
 import { Label } from "@lean/ui/primitives/label";
 import { NativeSelect } from "@lean/ui/primitives/native-select";

@@ -6,6 +6,11 @@ import { users } from "./schema";
 
 const email = (process.env.ADMIN_EMAIL ?? "admin@example.local").trim().toLowerCase();
 const password = process.env.ADMIN_PASSWORD ?? "ChangeMe123!";
+const isProduction = process.env.NODE_ENV === "production";
+
+if (isProduction && (process.env.ADMIN_PASSWORD === undefined || password.length < 12)) {
+  throw new Error("ADMIN_PASSWORD is required in production and must be at least 12 characters");
+}
 
 async function main(): Promise<void> {
   const databaseUrl = process.env.DATABASE_URL;

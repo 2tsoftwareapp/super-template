@@ -53,7 +53,8 @@ class InMemoryNotificationsRepository {
 
     if (!row) return null;
 
-    row.readAt = new Date();
+    // Mirrors the repository: the first read timestamp is kept.
+    row.readAt ??= new Date();
     return row;
   }
 }

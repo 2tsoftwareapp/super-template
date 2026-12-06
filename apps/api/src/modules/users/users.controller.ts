@@ -24,13 +24,17 @@ import {
   UpdateUserStatusDto,
   type UserDto,
 } from "./users.dto";
+import { UserRemovalService } from "./user-removal.service";
 import { UsersService } from "./users.service";
 
 @Controller("users")
 @UseGuards(RolesGuard)
 @Roles("ADMIN")
 export class UsersController {
-  constructor(@Inject(UsersService) private readonly users: UsersService) {}
+  constructor(
+    @Inject(UsersService) private readonly users: UsersService,
+    @Inject(UserRemovalService) private readonly removal: UserRemovalService,
+  ) {}
 
   @Get()
   async list(@Query(validate(ListUsersQueryDto)) query: ListUsersQueryDto) {
@@ -72,6 +76,6 @@ export class UsersController {
     @CurrentUser() actor: RequestUser,
     @Param("id", ParseUUIDPipe) userId: string,
   ): Promise<void> {
-    await this.users.remove(actor.userId, userId);
+    await this.removal.remove(actor.userId, userId);
   }
 }

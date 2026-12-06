@@ -12,10 +12,17 @@ Presentational design system shared by the web and admin apps.
 
 ## Shape
 
-- `src/ui/` is generated shadcn code; never hand-edit it.
-- `src/*.tsx` are hand-written composites.
+- `src/ui/` is generated shadcn code; never hand-edit it. Apps import it as
+  `@lean/ui/primitives/<name>`.
+- `src/components/<area>/` holds hand-written composites grouped by domain
+  (`auth`, `files`, `notifications`, `feedback`, `layout`, `forms`), imported
+  as `@lean/ui/components/<area>/<name>`.
+- `src/lib/` holds tiny shared utilities (`cn`, `toast`, zod field schemas,
+  `formatFileSize`), imported as `@lean/ui/lib/<name>`.
+- `src/hooks/` holds visual hooks (`use-dark`, `use-mobile`).
 - `src/globals.css` is the single design-token source.
-- `src/index.ts` is a compatibility barrel; apps import exact subpaths.
+- There is no root barrel: every import is an exact subpath so bundles stay
+  small and dependencies stay visible.
 
 ## Invariants and gotchas
 
@@ -26,4 +33,5 @@ Presentational design system shared by the web and admin apps.
 
 ## Verification
 
-`bun run --filter @lean/ui typecheck`, app builds and browser UAT.
+`bun run --filter @lean/ui typecheck` and `bun run --filter @lean/ui test`,
+plus app builds and browser UAT.

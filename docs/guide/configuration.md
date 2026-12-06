@@ -23,20 +23,21 @@ valid shell, so `source .env.production` fails. Read one value with
 
 ## API (`apps/api`)
 
-| Variable             | Default                 | Notes                                                                  |
-| -------------------- | ----------------------- | ---------------------------------------------------------------------- |
-| `DATABASE_URL`       | required                | Postgres connection string                                             |
-| `NODE_ENV`           | `development`           | `production` switches logs to JSON                                     |
-| `API_PORT`           | `3001`                  |                                                                        |
-| `JWT_ACCESS_SECRET`  | required                | at least 32 characters, HS256. Generate with `openssl rand -base64 48` |
-| `JWT_ACCESS_TTL`     | `15m`                   | `<number><s\|m\|h\|d>`                                                 |
-| `JWT_REFRESH_TTL`    | `30d`                   | same format                                                            |
-| `TRUST_PROXY`        | `loopback`              | Express `trust proxy`: hops allowed to set `X-Forwarded-For`           |
-| `CORS_ORIGINS`       | empty (CORS off)        | comma-separated origins that call the API from a browser directly      |
-| `WEB_URL`            | `http://localhost:3000` | the reset mail links to `${WEB_URL}/reset-password`                    |
-| `ALLOW_REGISTRATION` | `true`                  | `false` disables `POST /auth/register`; admins can still create users  |
-| `STORAGE_DIR`        | `./storage`             | upload root, relative to the API's working directory                   |
-| `MAX_UPLOAD_BYTES`   | `5242880` (5 MB)        | enforced before the file is buffered                                   |
+| Variable                 | Default                 | Notes                                                                  |
+| ------------------------ | ----------------------- | ---------------------------------------------------------------------- |
+| `DATABASE_URL`           | required                | Postgres connection string                                             |
+| `NODE_ENV`               | `development`           | `production` switches logs to JSON                                     |
+| `API_PORT`               | `3001`                  |                                                                        |
+| `JWT_ACCESS_SECRET`      | required                | at least 32 characters, HS256. Generate with `openssl rand -base64 48` |
+| `JWT_ACCESS_TTL`         | `15m`                   | `<number><s\|m\|h\|d>`                                                 |
+| `JWT_REFRESH_TTL`        | `30d`                   | same format                                                            |
+| `TRUST_PROXY`            | `loopback`              | Express `trust proxy`: hops allowed to set `X-Forwarded-For`           |
+| `CORS_ORIGINS`           | empty (CORS off)        | comma-separated origins that call the API from a browser directly      |
+| `WEB_URL`                | `http://localhost:3000` | the reset mail links to `${WEB_URL}/reset-password`                    |
+| `ALLOW_REGISTRATION`     | `true`                  | `false` disables `POST /auth/register`; admins can still create users  |
+| `STORAGE_DIR`            | `./storage`             | upload root, relative to the API's working directory                   |
+| `MAX_UPLOAD_BYTES`       | `5242880` (5 MB)        | enforced before the file is buffered                                   |
+| `MAX_USER_STORAGE_BYTES` | `104857600` (100 MB)    | total bytes one user may keep across all uploads                       |
 
 The API never talks to SMTP: it queues `mail.send` jobs, and the worker
 sends them with the settings below.
@@ -55,12 +56,12 @@ Set `CORS_ORIGINS` only for a browser app that calls the API itself.
 
 ## Database scripts (`packages/db`)
 
-| Variable         | Used by       | Default                                                  |
-| ---------------- | ------------- | -------------------------------------------------------- |
-| `DATABASE_URL`   | migrate, seed | required                                                 |
-| `MIGRATIONS_DIR` | migrate       | `packages/db/migrations`                                 |
-| `ADMIN_EMAIL`    | seed          | `admin@example.local`                                    |
-| `ADMIN_PASSWORD` | seed          | `ChangeMe123!` — always set it outside local development |
+| Variable         | Used by       | Default                                                                   |
+| ---------------- | ------------- | ------------------------------------------------------------------------- |
+| `DATABASE_URL`   | migrate, seed | required                                                                  |
+| `MIGRATIONS_DIR` | migrate       | `packages/db/migrations`                                                  |
+| `ADMIN_EMAIL`    | seed          | `admin@example.local`                                                     |
+| `ADMIN_PASSWORD` | seed          | `ChangeMe123!` locally; required and ≥12 chars when `NODE_ENV=production` |
 
 ## Web and admin (`apps/web`, `apps/admin`)
 

@@ -2,10 +2,10 @@
 
 import { useFileList } from "@lean/next-bff/use-file-list";
 
-import { ErrorRetry } from "@lean/ui/error-retry";
-import { FileListCard, FileUploadCard } from "@lean/ui/file-cards";
-import type { FileRow } from "@lean/ui/files-table";
-import { toast } from "@lean/ui/toast";
+import { ErrorRetry } from "@lean/ui/components/feedback/error-retry";
+import { FileListCard, FileUploadCard } from "@lean/ui/components/files/file-cards";
+import type { FileRow } from "@lean/ui/components/files/files-table";
+import { toast } from "@lean/ui/lib/toast";
 
 export function FilesScreen() {
   const {
@@ -28,7 +28,7 @@ export function FilesScreen() {
   }
 
   return (
-    <main className="mx-auto w-full max-w-3xl space-y-6 p-6">
+    <div className="space-y-6">
       <div>
         <h1 className="text-2xl font-semibold">Files</h1>
         <p className="text-sm text-muted-foreground">{meta.total} uploaded.</p>
@@ -47,6 +47,6 @@ export function FilesScreen() {
         onDelete={(file) => void remove(file)}
         onPageChange={setPage}
       />
-    </main>
+    </div>
   );
 }

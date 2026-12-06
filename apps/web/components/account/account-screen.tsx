@@ -4,11 +4,11 @@ import { useRouter } from "next/navigation";
 import { changePassword, logout, updateProfile } from "@lean/next-bff/auth-actions";
 import { useCurrentUser } from "@lean/next-bff/use-current-user";
 
-import { ChangePasswordForm } from "@lean/ui/change-password-form";
-import { ErrorRetry } from "@lean/ui/error-retry";
+import { ChangePasswordForm } from "@lean/ui/components/auth/change-password-form";
+import { ErrorRetry } from "@lean/ui/components/feedback/error-retry";
 import { Button } from "@lean/ui/primitives/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@lean/ui/primitives/card";
-import { toast } from "@lean/ui/toast";
+import { toast } from "@lean/ui/lib/toast";
 import { ProfileForm } from "@/components/account/profile-form";
 
 export function AccountScreen() {
@@ -32,19 +32,15 @@ export function AccountScreen() {
   }
 
   if (error) {
-    return (
-      <main className="mx-auto max-w-3xl p-6">
-        <ErrorRetry message={error} onRetry={() => void reload()} />
-      </main>
-    );
+    return <ErrorRetry message={error} onRetry={() => void reload()} />;
   }
 
   if (!me) {
-    return <main className="mx-auto max-w-3xl p-6 text-muted-foreground">Loading…</main>;
+    return <p className="text-muted-foreground">Loading…</p>;
   }
 
   return (
-    <main className="mx-auto w-full max-w-3xl space-y-6 p-6">
+    <div className="space-y-6">
       <div className="flex items-center justify-between">
         <h1 className="text-2xl font-semibold tracking-tight">Your account</h1>
         <Button variant="outline" onClick={() => void signOut()}>
@@ -67,6 +63,6 @@ export function AccountScreen() {
           <ChangePasswordForm onSubmit={changePassword} />
         </CardContent>
       </Card>
-    </main>
+    </div>
   );
 }

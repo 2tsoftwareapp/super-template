@@ -23,20 +23,21 @@ shell hợp lệ nên `source .env.production` sẽ fail. Đọc một giá tr�
 
 ## API (`apps/api`)
 
-| Biến                 | Mặc định                | Ghi chú                                                        |
-| -------------------- | ----------------------- | -------------------------------------------------------------- |
-| `DATABASE_URL`       | bắt buộc                | connection string Postgres                                     |
-| `NODE_ENV`           | `development`           | `production` chuyển log sang JSON                              |
-| `API_PORT`           | `3001`                  |                                                                |
-| `JWT_ACCESS_SECRET`  | bắt buộc                | tối thiểu 32 ký tự, HS256. Tạo bằng `openssl rand -base64 48`  |
-| `JWT_ACCESS_TTL`     | `15m`                   | `<number><s\|m\|h\|d>`                                         |
-| `JWT_REFRESH_TTL`    | `30d`                   | cùng định dạng                                                 |
-| `TRUST_PROXY`        | `loopback`              | Express `trust proxy`: số hop được set `X-Forwarded-For`       |
-| `CORS_ORIGINS`       | rỗng (CORS tắt)         | origin, cách nhau bởi comma, được gọi API trực tiếp từ browser |
-| `WEB_URL`            | `http://localhost:3000` | mail reset trỏ tới `${WEB_URL}/reset-password`                 |
-| `ALLOW_REGISTRATION` | `true`                  | `false` tắt `POST /auth/register`; admin vẫn tạo user được     |
-| `STORAGE_DIR`        | `./storage`             | thư mục gốc upload, tương đối với working dir của API          |
-| `MAX_UPLOAD_BYTES`   | `5242880` (5 MB)        | kiểm tra trước khi buffer file                                 |
+| Biến                     | Mặc định                | Ghi chú                                                        |
+| ------------------------ | ----------------------- | -------------------------------------------------------------- |
+| `DATABASE_URL`           | bắt buộc                | connection string Postgres                                     |
+| `NODE_ENV`               | `development`           | `production` chuyển log sang JSON                              |
+| `API_PORT`               | `3001`                  |                                                                |
+| `JWT_ACCESS_SECRET`      | bắt buộc                | tối thiểu 32 ký tự, HS256. Tạo bằng `openssl rand -base64 48`  |
+| `JWT_ACCESS_TTL`         | `15m`                   | `<number><s\|m\|h\|d>`                                         |
+| `JWT_REFRESH_TTL`        | `30d`                   | cùng định dạng                                                 |
+| `TRUST_PROXY`            | `loopback`              | Express `trust proxy`: số hop được set `X-Forwarded-For`       |
+| `CORS_ORIGINS`           | rỗng (CORS tắt)         | origin, cách nhau bởi comma, được gọi API trực tiếp từ browser |
+| `WEB_URL`                | `http://localhost:3000` | mail reset trỏ tới `${WEB_URL}/reset-password`                 |
+| `ALLOW_REGISTRATION`     | `true`                  | `false` tắt `POST /auth/register`; admin vẫn tạo user được     |
+| `STORAGE_DIR`            | `./storage`             | thư mục gốc upload, tương đối với working dir của API          |
+| `MAX_UPLOAD_BYTES`       | `5242880` (5 MB)        | kiểm tra trước khi buffer file                                 |
+| `MAX_USER_STORAGE_BYTES` | `104857600` (100 MB)    | tổng byte một user được giữ trên mọi upload                    |
 
 API không bao giờ nói chuyện với SMTP: nó xếp hàng job `mail.send`, worker
 gửi với cấu hình dưới đây.
@@ -55,12 +56,12 @@ BFF của web và admin gọi API từ server nên không cần CORS. Chỉ set
 
 ## Script database (`packages/db`)
 
-| Biến             | Dùng bởi      | Mặc định                                                |
-| ---------------- | ------------- | ------------------------------------------------------- |
-| `DATABASE_URL`   | migrate, seed | bắt buộc                                                |
-| `MIGRATIONS_DIR` | migrate       | `packages/db/migrations`                                |
-| `ADMIN_EMAIL`    | seed          | `admin@example.local`                                   |
-| `ADMIN_PASSWORD` | seed          | `ChangeMe123!` — luôn đổi nó ngoài môi trường dev local |
+| Biến             | Dùng bởi      | Mặc định                                                                |
+| ---------------- | ------------- | ----------------------------------------------------------------------- |
+| `DATABASE_URL`   | migrate, seed | bắt buộc                                                                |
+| `MIGRATIONS_DIR` | migrate       | `packages/db/migrations`                                                |
+| `ADMIN_EMAIL`    | seed          | `admin@example.local`                                                   |
+| `ADMIN_PASSWORD` | seed          | `ChangeMe123!` ở local; bắt buộc và ≥12 ký tự khi `NODE_ENV=production` |
 
 ## Web và admin (`apps/web`, `apps/admin`)
 

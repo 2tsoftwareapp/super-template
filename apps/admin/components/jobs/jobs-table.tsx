@@ -25,7 +25,7 @@ import {
   TableHeader,
   TableRow,
 } from "@lean/ui/primitives/table";
-import { Time } from "@lean/ui/relative-time";
+import { Time } from "@lean/ui/components/layout/relative-time";
 import type { JobContract } from "@lean/next-bff/contracts";
 import { StatusBadge } from "@/components/status-badge";
 

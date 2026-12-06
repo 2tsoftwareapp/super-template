@@ -2,7 +2,7 @@
 
 ## Page file là route entry, không phải god file
 
-`app/<feature>/page.tsx` là entry point của framework. Nó nối route với screen.
+`app/(<surface-type>)/<feature>/page.tsx` là entry point của framework. Nó nối route với screen.
 Nó không phải chỗ để chứa table, form, mutation hay các nhánh render lặp lại.
 
 Một page đơn giản có thể compose static content trực tiếp. Một page interactive
@@ -35,7 +35,8 @@ page.tsx                  route entry
 
 Chỉ sở hữu:
 
-- metadata và route-level server concern khi nó là server component;
+- metadata, route params và route query value đã normalize khi nó là server
+  component;
 - chọn screen cho route;
 - static composition cho page thật sự static.
 
@@ -52,7 +53,7 @@ Không sở hữu:
 `<feature>-screen.tsx` là client-side orchestrator. Nó sở hữu:
 
 - search/filter/pagination UI state;
-- nối query params vào data hook;
+- nối interactive filter/pagination state vào data hook;
 - gọi mutation;
 - quyết định success toast, navigation và retry behavior;
 - compose toolbar, content, dialog và error state.

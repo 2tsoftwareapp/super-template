@@ -52,7 +52,12 @@ A frontend change is not ready when any of these are true:
 - raw environment access leaks into screens, forms or tables;
 - a helper is promoted globally before a second real consumer exists;
 - a filter sentinel such as `""` is mixed into a domain enum list;
-- a comment narrates code instead of explaining a why or invariant.
+- a comment narrates code instead of explaining a why or invariant;
+- a screen renders `<main>` when a group layout or shell already owns it;
+- chrome is hidden/shown through pathname conditionals instead of nested layouts;
+- a client component reads `useSearchParams()` when the server page can normalize
+  and pass the value;
+- route error boundaries swallow the error object instead of reporting it;
 
 ## Migration order
 

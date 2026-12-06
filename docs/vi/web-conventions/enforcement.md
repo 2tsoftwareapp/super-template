@@ -51,7 +51,12 @@ Một frontend change chưa ready nếu bất kỳ điều nào đúng:
 - raw environment access lọt vào screen, form hoặc table;
 - helper bị promote global trước khi có consumer thật thứ hai;
 - filter sentinel như `""` bị trộn vào domain enum list;
-- comment kể lại code thay vì giải thích why/invariant.
+- comment kể lại code thay vì giải thích why/invariant;
+- screen render `<main>` khi group layout hoặc shell đã sở hữu nó;
+- chrome bị hide/show bằng pathname conditional thay vì nested layout;
+- client component đọc `useSearchParams()` khi server page có thể normalize và
+  truyền value đó;
+- route error boundary swallow error object thay vì report nó.
 
 ## Thứ tự migration
 

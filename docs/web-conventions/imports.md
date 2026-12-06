@@ -6,17 +6,14 @@ App code must import exact `@lean/ui` subpaths:
 
 ```ts
 import { Button } from "@lean/ui/primitives/button";
-import { PageHeader } from "@lean/ui/page-header";
-import { toast } from "@lean/ui/toast";
+import { PageHeader } from "@lean/ui/components/layout/page-header";
+import { toast } from "@lean/ui/lib/toast";
+import { emailField } from "@lean/ui/lib/schemas";
 ```
 
-Do not import the root barrel in app code:
-
-```ts
-import { Button, PageHeader } from "@lean/ui"; // forbidden in apps
-```
-
-The root barrel is a compatibility surface only. Exact subpaths keep page
+There is no root barrel — every `@lean/ui` import is an exact subpath grouped
+by area: `primitives/*` (generated shadcn), `components/<area>/*` (hand-written
+composites), `lib/*` (utilities) and `hooks/*`. Exact subpaths keep page
 bundles small and make dependencies visible.
 
 Use exact `@lean/next-bff` entrypoints:
@@ -39,8 +36,8 @@ import { badOrigin, proxyWithSession } from "@lean/next-bff";
 Inside the package, use relative imports:
 
 ```ts
-import { Button } from "./ui/button";
-import { cn } from "./cn";
+import { Button } from "../../ui/button";
+import { cn } from "../../lib/cn";
 ```
 
 Do not import local utilities through an external package name. Do not use the

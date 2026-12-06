@@ -1,5 +1,5 @@
 import { Body, Controller, Get, HttpCode, Inject, Patch, Post, UseGuards } from "@nestjs/common";
-import { SkipThrottle, ThrottlerGuard } from "@nestjs/throttler";
+import { SkipThrottle, Throttle, ThrottlerGuard } from "@nestjs/throttler";
 
 import { CurrentUser, type RequestUser } from "../../shared/current-user.decorator";
 import { Public } from "../../shared/public.decorator";
@@ -17,6 +17,10 @@ import {
 } from "./auth.dto";
 import { AuthService } from "./auth.service";
 import { PasswordService } from "./password.service";
+
+const MINUTE_MS = 60_000;
+/** Refresh/logout carry no email, so only the per-IP bucket applies; looser than login. */
+const REFRESH_THROTTLE = { client: { ttl: MINUTE_MS, limit: 120 } } as const;
 
 @Controller("auth")
 export class AuthController {
@@ -46,6 +50,9 @@ export class AuthController {
   @Public()
   @Post("refresh")
   @HttpCode(200)
+  @UseGuards(ThrottlerGuard)
+  @Throttle(REFRESH_THROTTLE)
+  @SkipThrottle({ account: true })
   async refresh(@Body(validate(RefreshDto)) input: RefreshDto): Promise<{ data: SessionResponse }> {
     return { data: await this.auth.refresh(input.refreshToken) };
   }
@@ -53,6 +60,9 @@ export class AuthController {
   @Public()
   @Post("logout")
   @HttpCode(204)
+  @UseGuards(ThrottlerGuard)
+  @Throttle(REFRESH_THROTTLE)
+  @SkipThrottle({ account: true })
   async logout(@Body(validate(RefreshDto)) input: RefreshDto): Promise<void> {
     await this.auth.logout(input.refreshToken);
   }

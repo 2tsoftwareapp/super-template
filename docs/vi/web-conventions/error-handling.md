@@ -48,6 +48,13 @@ Expected HTTP failure được trả về như outcome hoặc error string; chú
 throw như unexpected exception. Caller phải xử lý outcome. Unexpected exception
 có thể propagate tới error boundary, nhưng không được catch rồi bỏ qua.
 
+### Route error boundary
+
+Render-error boundary là owner cuối cùng của unexpected render failure. Nó phải
+report error qua reporting path hiện tại của app (console trong template này cho
+tới khi có monitoring), offer `reset()`, và chỉ show chi tiết an toàn như error
+digest. Nó không render raw exception message.
+
 ### Screen và form
 
 Screen quyết định error thuộc đâu:

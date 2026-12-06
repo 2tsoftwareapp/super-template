@@ -11,7 +11,7 @@ import { Input } from "@lean/ui/primitives/input";
 import { Label } from "@lean/ui/primitives/label";
 import { NativeSelect } from "@lean/ui/primitives/native-select";
 import { Textarea } from "@lean/ui/primitives/textarea";
-import { TextField } from "@lean/ui/text-field";
+import { TextField } from "@lean/ui/components/forms/text-field";
 
 const schema = z.object({
   userId: z.string().uuid("Pick a user"),

@@ -2,12 +2,12 @@
 
 import { useNotifications } from "@lean/next-bff/use-notifications";
 
-import { ErrorRetry } from "@lean/ui/error-retry";
-import { NotificationsList } from "@lean/ui/notifications-list";
-import { Pager } from "@lean/ui/pager";
+import { ErrorRetry } from "@lean/ui/components/feedback/error-retry";
+import { NotificationsList } from "@lean/ui/components/notifications/notifications-list";
+import { Pager } from "@lean/ui/components/layout/pager";
 import { Button } from "@lean/ui/primitives/button";
-import { SkeletonRows } from "@lean/ui/skeleton-rows";
-import { toast } from "@lean/ui/toast";
+import { SkeletonRows } from "@lean/ui/components/feedback/skeleton-rows";
+import { toast } from "@lean/ui/lib/toast";
 
 export function NotificationsScreen() {
   const { items, meta, loading, error, reload, markRead, markAllRead, setPage } =
@@ -20,7 +20,7 @@ export function NotificationsScreen() {
   }
 
   return (
-    <main className="mx-auto w-full max-w-3xl space-y-6 p-6">
+    <div className="space-y-6">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <h1 className="text-2xl font-semibold">Notifications</h1>
@@ -39,6 +39,6 @@ export function NotificationsScreen() {
         <NotificationsList items={items} onMarkRead={(id) => void markRead(id)} />
       )}
       <Pager page={meta.page} totalPages={meta.totalPages} onPageChange={setPage} />
-    </main>
+    </div>
   );
 }

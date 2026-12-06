@@ -1,6 +1,7 @@
 import { expect, test } from "@playwright/test";
 
 import { uniqueEmail, WEB } from "./env";
+import { registerUser } from "./helpers";
 
 const PASSWORD = "Uat-Password-123!";
 
@@ -49,6 +50,25 @@ test.describe("web auth", () => {
     await expect(page.locator("text=/invalid|error|failed/i").first()).toBeVisible();
 
     await page.locator("#password").fill(PASSWORD);
+    await page.getByRole("button", { name: /sign in/i }).click();
+    await expect(page).toHaveURL(/\/account/);
+  });
+
+  test("login ignores an external backslash return path", async ({ page, request }) => {
+    const credentials = await registerUser(request);
+    const maliciousNext = encodeURIComponent("/\\evil.com");
+    await page.goto(`${WEB}/login?next=${maliciousNext}`);
+    await page.locator("#email").fill(credentials.email);
+    await page.locator("#password").fill(credentials.password);
+    await page.getByRole("button", { name: /sign in/i }).click();
+    await expect(page).toHaveURL(/\/account/);
+  });
+
+  test("login uses the first repeated return path without crashing", async ({ page, request }) => {
+    const credentials = await registerUser(request);
+    await page.goto(`${WEB}/login?next=/account&next=/files`);
+    await page.locator("#email").fill(credentials.email);
+    await page.locator("#password").fill(credentials.password);
     await page.getByRole("button", { name: /sign in/i }).click();
     await expect(page).toHaveURL(/\/account/);
   });

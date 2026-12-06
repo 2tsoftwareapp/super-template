@@ -31,8 +31,14 @@ export const envSchema = z.object({
         .filter(Boolean),
     ),
   JWT_ACCESS_SECRET: z.string().min(32, "must be at least 32 characters"),
-  JWT_ACCESS_TTL: z.string().default("15m"),
-  JWT_REFRESH_TTL: z.string().default("30d"),
+  JWT_ACCESS_TTL: z
+    .string()
+    .regex(/^\d+[smhd]$/, "expected <number><s|m|h|d>")
+    .default("15m"),
+  JWT_REFRESH_TTL: z
+    .string()
+    .regex(/^\d+[smhd]$/, "expected <number><s|m|h|d>")
+    .default("30d"),
   /** Public URL of apps/web: the password-reset mail links to `${WEB_URL}/reset-password`. */
   WEB_URL: z.string().url().default("http://localhost:3000"),
   /** `false` turns off `POST /auth/register`; admins still create users. */
@@ -46,6 +52,12 @@ export const envSchema = z.object({
     .int()
     .positive()
     .default(5 * 1024 * 1024),
+  /** Total bytes one user may keep in storage across all uploads. */
+  MAX_USER_STORAGE_BYTES: z.coerce
+    .number()
+    .int()
+    .positive()
+    .default(100 * 1024 * 1024),
 });
 
 /** The worker needs the database and mail settings, not the API's JWT secret. */

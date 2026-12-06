@@ -13,9 +13,10 @@ import { describe, expect, it, vi } from "vitest";
 import { AppExceptionFilter } from "../app-exception.filter";
 import { AppError, ERROR_CODES } from "../errors";
 
-function respond(exception: unknown): { status: number; body: unknown } {
+function respond(exception: unknown, path = "/api/v1/files"): { status: number; body: unknown } {
   const captured = { status: 0, body: undefined as unknown };
   const response = {
+    getHeader: () => undefined,
     status(code: number) {
       captured.status = code;
       return response;
@@ -25,7 +26,10 @@ function respond(exception: unknown): { status: number; body: unknown } {
     },
   };
   const host = {
-    switchToHttp: () => ({ getResponse: () => response }),
+    switchToHttp: () => ({
+      getResponse: () => response,
+      getRequest: () => ({ path }),
+    }),
   } as unknown as ArgumentsHost;
 
   new AppExceptionFilter().catch(exception, host);
@@ -55,6 +59,12 @@ describe("AppExceptionFilter", () => {
     [new HttpException("gone", HttpStatus.GONE), 410, "REQUEST_REJECTED"],
   ])("maps framework status %#", (exception, status, code) => {
     expect(respond(exception)).toMatchObject({ status, body: { error: { code } } });
+  });
+
+  it("does not call a JSON body limit a file error", () => {
+    expect(
+      respond(new PayloadTooLargeException("request entity too large"), "/api/v1/auth/login"),
+    ).toMatchObject({ status: 413, body: { error: { code: "REQUEST_REJECTED" } } });
   });
 
   it("replaces the throttler's message with a user-facing one", () => {

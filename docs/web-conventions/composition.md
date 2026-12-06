@@ -2,7 +2,7 @@
 
 ## Page files are route entries, not god files
 
-`app/<feature>/page.tsx` is the framework entry point. It wires the route to a
+`app/(<surface-type>)/<feature>/page.tsx` is the framework entry point. It wires the route to a
 screen. It is not the place for tables, forms, mutations or repeated conditional
 rendering.
 
@@ -37,7 +37,8 @@ page.tsx                  route entry
 
 Owns only:
 
-- metadata and route-level server concerns when it is a server component;
+- metadata, route params and normalized route query values when it is a server
+  component;
 - choosing the screen for the route;
 - static composition for truly static pages.
 
@@ -54,7 +55,7 @@ Must not own:
 `<feature>-screen.tsx` is the client-side orchestrator. It owns:
 
 - search/filter/pagination UI state;
-- wiring query params into a data hook;
+- wiring interactive filter/pagination state into a data hook;
 - invoking mutations;
 - deciding success toast, navigation and retry behavior;
 - composing toolbar, content, dialog and error states.

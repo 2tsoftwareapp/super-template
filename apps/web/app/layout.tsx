@@ -16,7 +16,10 @@ const fontSans = Be_Vietnam_Pro({
 });
 
 export const metadata: Metadata = {
-  title: "Lean Template",
+  title: {
+    default: "Lean Template",
+    template: "%s · Lean Template",
+  },
   description: "A lean full-stack starter with auth, files, jobs and notifications.",
   openGraph: {
     title: "Lean Template",

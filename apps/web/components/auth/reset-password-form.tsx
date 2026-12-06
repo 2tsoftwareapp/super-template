@@ -6,9 +6,9 @@ import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 
-import { AuthCard } from "@lean/ui/auth-card";
-import { passwordField } from "@lean/ui/schemas";
-import { TextField } from "@lean/ui/text-field";
+import { AuthCard } from "@lean/ui/components/auth/auth-card";
+import { passwordField } from "@lean/ui/lib/schemas";
+import { TextField } from "@lean/ui/components/forms/text-field";
 
 const schema = z
   .object({

@@ -12,7 +12,7 @@ Public/user-facing Next.js surface plus its cookie-authenticated BFF routes.
 
 ## Shape
 
-- `app/` contains route entries and thin BFF route handlers.
+- `app/` contains route entries grouped by surface type plus thin BFF route handlers.
 - `components/<feature>/` contains screens, forms and feature containers.
 - `lib/` contains concept-named server config/utilities such as origin checks.
 

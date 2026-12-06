@@ -4,7 +4,7 @@ import { randomUUID } from "node:crypto";
 
 import { Logger } from "@nestjs/common";
 
-const REQUEST_ID_HEADER = "x-request-id";
+export const REQUEST_ID_HEADER = "x-request-id";
 const SAFE_REQUEST_ID = /^[\w-]{1,128}$/;
 const logger = new Logger("HTTP");
 

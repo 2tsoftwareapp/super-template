@@ -9,11 +9,6 @@ import { NotificationsService } from "../src/modules/notifications/notifications
 import { UsersService } from "../src/modules/users/users.service";
 import { ADMIN_ID, MEMBER_ID, createTestApp, signToken } from "./support";
 
-const page = (total: number) => ({
-  data: [],
-  meta: { page: 1, limit: 1, total, totalPages: total },
-});
-
 describe("stats (e2e)", () => {
   let app: INestApplication;
 
@@ -21,16 +16,14 @@ describe("stats (e2e)", () => {
     app = await createTestApp((builder) =>
       builder
         .overrideProvider(UsersService)
-        .useValue({ list: async () => page(7) })
+        .useValue({ count: async () => 7 })
         .overrideProvider(FilesService)
-        .useValue({ list: async () => page(3) })
+        .useValue({ count: async () => 3 })
         .overrideProvider(NotificationsService)
-        .useValue({
-          listForUser: async () => ({ ...page(4), meta: { ...page(4).meta, unread: 2 } }),
-        })
+        .useValue({ unreadCountForUser: async () => 2 })
         .overrideProvider(JobsService)
         .useValue({
-          list: async (input: { status?: string }) => page(input.status === "PENDING" ? 5 : 6),
+          countByStatus: async (status: string) => (status === "PENDING" ? 5 : 6),
         }),
     );
   });

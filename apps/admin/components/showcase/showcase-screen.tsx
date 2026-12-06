@@ -1,6 +1,6 @@
 "use client";
 
-import { PageHeader } from "@lean/ui/page-header";
+import { PageHeader } from "@lean/ui/components/layout/page-header";
 import {
   Accordion,
   AccordionContent,
@@ -50,7 +50,7 @@ import { Slider } from "@lean/ui/primitives/slider";
 import { Switch } from "@lean/ui/primitives/switch";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@lean/ui/primitives/tabs";
 import { Textarea } from "@lean/ui/primitives/textarea";
-import { toast } from "@lean/ui/toast";
+import { toast } from "@lean/ui/lib/toast";
 
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
@@ -212,7 +212,7 @@ function DisclosureAndFeedback() {
 
 export function ShowcaseScreen() {
   return (
-    <main className="space-y-8">
+    <div className="space-y-8">
       <PageHeader
         title="Component showcase"
         description="Everything below comes from @lean/ui — the registry-generated kit plus composites."
@@ -233,6 +233,6 @@ export function ShowcaseScreen() {
         <Overlays />
       </Section>
       <DisclosureAndFeedback />
-    </main>
+    </div>
   );
 }

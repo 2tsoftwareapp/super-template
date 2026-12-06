@@ -12,7 +12,8 @@ wire contracts and browser resource hooks.
 
 ## Shape
 
-- Server modules: `backend`, `session`, `routes`, `cookies`, `security`.
+- Server modules: `backend`, `session`, `routes`, `cookies`, `security`,
+  `return-path` and search-param normalization.
 - Client modules: `client`, `use-api-resource`, resource hooks and actions.
 - `*-config.ts` modules are the only place this package reads server env.
 
@@ -27,4 +28,5 @@ wire contracts and browser resource hooks.
 
 ## Verification
 
-`bun run --filter @lean/next-bff typecheck` plus web/admin build and UAT.
+`bun run --filter @lean/next-bff typecheck` and
+`bun run --filter @lean/next-bff test`, plus web/admin build and UAT.

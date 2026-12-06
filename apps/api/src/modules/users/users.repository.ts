@@ -39,6 +39,12 @@ export class UsersRepository {
     return { rows, total: Number(totalRow?.value ?? 0) };
   }
 
+  async count(): Promise<number> {
+    const [row] = await this.database.db.select({ value: count() }).from(users);
+
+    return Number(row?.value ?? 0);
+  }
+
   async findById(userId: string): Promise<UserRow | null> {
     const [user] = await this.database.db.select().from(users).where(eq(users.id, userId)).limit(1);
 

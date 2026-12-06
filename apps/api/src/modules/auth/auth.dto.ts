@@ -1,3 +1,4 @@
+import { Transform } from "class-transformer";
 import { IsEmail, IsString, MaxLength, MinLength } from "class-validator";
 
 const PASSWORD_MIN = 8;
@@ -23,6 +24,7 @@ export class RegisterDto {
   password!: string;
 
   @IsString()
+  @Transform(({ value }) => (typeof value === "string" ? value.trim() : value))
   @MinLength(1)
   @MaxLength(NAME_MAX)
   displayName!: string;
@@ -63,6 +65,7 @@ export class ChangePasswordDto {
 
 export class UpdateProfileDto {
   @IsString()
+  @Transform(({ value }) => (typeof value === "string" ? value.trim() : value))
   @MinLength(1)
   @MaxLength(NAME_MAX)
   displayName!: string;

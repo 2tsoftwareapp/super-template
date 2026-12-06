@@ -14,7 +14,7 @@ import {
 } from "@lean/ui/primitives/breadcrumb";
 import { Separator } from "@lean/ui/primitives/separator";
 import { SidebarTrigger } from "@lean/ui/primitives/sidebar";
-import { ThemeToggle } from "@lean/ui/theme-toggle";
+import { ThemeToggle } from "@lean/ui/components/layout/theme-toggle";
 
 const LABELS: Record<string, string> = {
   users: "Users",

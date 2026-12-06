@@ -7,8 +7,6 @@ import { NotificationsService } from "../notifications/notifications.service";
 import { UsersService } from "../users/users.service";
 import type { OverviewStats } from "./stats.dto";
 
-const FIRST_PAGE = { page: 1, limit: 1 };
-
 @Injectable()
 export class StatsService {
   constructor(
@@ -19,20 +17,20 @@ export class StatsService {
   ) {}
 
   async overview(user: RequestUser): Promise<OverviewStats> {
-    const [users, files, notifications, pending, failed] = await Promise.all([
-      this.users.list(FIRST_PAGE),
-      this.files.list(user, FIRST_PAGE),
-      this.notifications.listForUser(user.userId, FIRST_PAGE.page, FIRST_PAGE.limit),
-      this.jobs.list({ ...FIRST_PAGE, status: "PENDING" }),
-      this.jobs.list({ ...FIRST_PAGE, status: "FAILED" }),
+    const [users, files, unread, jobsPending, jobsFailed] = await Promise.all([
+      this.users.count(),
+      this.files.count(user),
+      this.notifications.unreadCountForUser(user.userId),
+      this.jobs.countByStatus("PENDING"),
+      this.jobs.countByStatus("FAILED"),
     ]);
 
     return {
-      users: users.meta.total,
-      files: files.meta.total,
-      unread: notifications.meta.unread,
-      jobsPending: pending.meta.total,
-      jobsFailed: failed.meta.total,
+      users,
+      files,
+      unread,
+      jobsPending,
+      jobsFailed,
     };
   }
 }

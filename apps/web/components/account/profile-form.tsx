@@ -5,10 +5,10 @@ import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 
-import { FormError } from "@lean/ui/form-error";
+import { FormError } from "@lean/ui/components/feedback/form-error";
 import { Button } from "@lean/ui/primitives/button";
-import { nameField } from "@lean/ui/schemas";
-import { TextField } from "@lean/ui/text-field";
+import { nameField } from "@lean/ui/lib/schemas";
+import { TextField } from "@lean/ui/components/forms/text-field";
 
 const schema = z.object({ displayName: nameField });
 

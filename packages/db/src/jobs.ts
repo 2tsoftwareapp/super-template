@@ -62,8 +62,14 @@ export async function enqueueJob(db: Executor, input: EnqueueJobInput): Promise<
  * on each other. PROCESSING rows are invisible to the next claim until the
  * worker marks them done/failed, or until JOB_LOCK_TIMEOUT_SECONDS passes.
  */
-export async function claimJobs(db: Executor, limit: number): Promise<ClaimedJob[]> {
-  await failAbandonedJobs(db);
+export async function claimJobs(
+  db: Executor,
+  limit: number,
+  options: { sweepAbandoned?: boolean } = {},
+): Promise<ClaimedJob[]> {
+  if (options.sweepAbandoned !== false) {
+    await failAbandonedJobs(db);
+  }
 
   const result = await db.execute<{
     id: string;
@@ -164,13 +170,19 @@ export async function listJobs(
       .select()
       .from(jobs)
       .where(where)
-      .orderBy(desc(jobs.createdAt))
+      .orderBy(desc(jobs.createdAt), desc(jobs.id))
       .limit(input.limit)
       .offset((input.page - 1) * input.limit),
     db.select({ value: count() }).from(jobs).where(where),
   ]);
 
   return { rows, total: Number(totalRow?.value ?? 0) };
+}
+
+export async function countJobsByStatus(db: Executor, status: JobStatus): Promise<number> {
+  const [row] = await db.select({ value: count() }).from(jobs).where(eq(jobs.status, status));
+
+  return Number(row?.value ?? 0);
 }
 
 export async function findJob(db: Executor, id: string): Promise<JobRow | null> {

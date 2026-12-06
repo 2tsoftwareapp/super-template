@@ -1,5 +1,5 @@
 import { HttpStatus, Inject, Injectable } from "@nestjs/common";
-import { hashPassword, type UserRow } from "@lean/db";
+import { hashPasswordAsync, type UserRow } from "@lean/db";
 
 import { isUniqueViolation } from "../../shared/database-errors";
 import { DatabaseService } from "../../shared/database.service";
@@ -19,11 +19,11 @@ const toUserDto = (user: UserRow): UserDto => ({
   createdAt: user.createdAt.toISOString(),
 });
 
-const userNotFound = (): AppError =>
+export const userNotFound = (): AppError =>
   new AppError(ERROR_CODES.USER_NOT_FOUND, "User not found", HttpStatus.NOT_FOUND);
 
 /** An admin cannot lock themselves out: no self-block, self-delete or self-demotion. */
-function assertNotSelf(actorId: string, userId: string, action: string): void {
+export function assertNotSelf(actorId: string, userId: string, action: string): void {
   // ParseUUIDPipe accepts upper-case hex; Postgres compares the value, so must we.
   if (actorId.toLowerCase() === userId.toLowerCase()) {
     throw new AppError(
@@ -42,6 +42,10 @@ export class UsersService {
     @Inject(AuthService) private readonly auth: AuthService,
     @Inject(DatabaseService) private readonly database: DatabaseService,
   ) {}
+
+  async count(): Promise<number> {
+    return this.users.count();
+  }
 
   async list(input: ListUsersInput): Promise<{ data: UserDto[]; meta: PageMeta }> {
     const { rows, total } = await this.users.list(input);
@@ -64,7 +68,7 @@ export class UsersService {
 
   /** The unique index on `users.email` is the check: a pre-read would race. */
   async create(input: CreateUserDto): Promise<UserDto> {
-    const passwordHash = hashPassword(input.password);
+    const passwordHash = await hashPasswordAsync(input.password);
 
     try {
       return await this.database.transaction(async () => {
@@ -126,13 +130,5 @@ export class UsersService {
     }
 
     return toUserDto(user);
-  }
-
-  async remove(actorId: string, userId: string): Promise<void> {
-    assertNotSelf(actorId, userId, "delete");
-
-    if (!(await this.users.remove(userId))) {
-      throw userNotFound();
-    }
   }
 }

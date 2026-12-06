@@ -12,6 +12,7 @@ tests/uat/
   files.spec.ts
   jobs.spec.ts
   notifications.spec.ts
+  routing.spec.ts
   users.spec.ts
 ```
 

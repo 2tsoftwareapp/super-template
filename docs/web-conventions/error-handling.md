@@ -50,6 +50,13 @@ thrown as unexpected exceptions. The caller must handle the outcome. Unexpected
 exceptions may propagate to an error boundary, but they must not be caught and
 ignored.
 
+### Route error boundary
+
+A render-error boundary is the final owner of an unexpected render failure. It
+must report the error through the app's current reporting path (console in this
+template until monitoring exists), offer `reset()`, and show only safe details
+such as the error digest. It must not render raw exception messages.
+
 ### Screen and form
 
 The screen decides where the error belongs:

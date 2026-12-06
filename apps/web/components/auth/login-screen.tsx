@@ -1,22 +1,21 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useRouter } from "next/navigation";
 import { login } from "@lean/next-bff/auth-actions";
 import { resolveReturnPath } from "@lean/next-bff/return-path";
 
-import { LoginForm } from "@lean/ui/login-form";
+import { LoginForm } from "@lean/ui/components/auth/login-form";
 
-export function LoginScreen() {
+export function LoginScreen({ next }: { next: string | null }) {
   const router = useRouter();
-  const searchParams = useSearchParams();
 
   return (
     <LoginForm
       onSubmit={login}
       description="Welcome back."
       onSuccess={() => {
-        router.push(resolveReturnPath(searchParams.get("next"), "/account"));
+        router.push(resolveReturnPath(next, "/account"));
         router.refresh();
       }}
       footer={

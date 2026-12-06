@@ -12,6 +12,11 @@ test.describe("admin console", () => {
     for (const stat of [/^users$/i, /pending jobs/i, /failed jobs/i, /unread/i]) {
       await expect(page.getByText(stat).first()).toBeVisible();
     }
+
+    await page.goto(`${ADMIN}/definitely-not-a-page`);
+    await expect(page.getByText("Page not found").first()).toBeVisible();
+    await expect(page.getByRole("link", { name: /users/i }).first()).toBeVisible();
+    await expect(page.locator("main")).toHaveCount(1);
   });
 
   test("a regular account is refused", async ({ page, request }) => {

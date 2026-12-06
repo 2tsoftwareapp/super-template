@@ -6,18 +6,15 @@ App code phải import exact `@lean/ui` subpath:
 
 ```ts
 import { Button } from "@lean/ui/primitives/button";
-import { PageHeader } from "@lean/ui/page-header";
-import { toast } from "@lean/ui/toast";
+import { PageHeader } from "@lean/ui/components/layout/page-header";
+import { toast } from "@lean/ui/lib/toast";
+import { emailField } from "@lean/ui/lib/schemas";
 ```
 
-Không import root barrel trong app code:
-
-```ts
-import { Button, PageHeader } from "@lean/ui"; // bị cấm trong apps
-```
-
-Root barrel chỉ là compatibility surface. Exact subpath giữ bundle nhỏ và làm
-dependency hiện rõ.
+Không có root barrel — mọi import `@lean/ui` là exact subpath theo area:
+`primitives/*` (shadcn generated), `components/<area>/*` (composite viết tay),
+`lib/*` (utility) và `hooks/*`. Exact subpath giữ bundle nhỏ và làm dependency
+hiện rõ.
 
 Dùng exact `@lean/next-bff` entrypoint:
 
@@ -39,8 +36,8 @@ import { badOrigin, proxyWithSession } from "@lean/next-bff";
 Trong package, dùng relative import:
 
 ```ts
-import { Button } from "./ui/button";
-import { cn } from "./cn";
+import { Button } from "../../ui/button";
+import { cn } from "../../lib/cn";
 ```
 
 Không import local utility qua external package name. Không dùng alias `@/` của

@@ -4,7 +4,7 @@ import type { SessionResponse } from "./auth.dto";
 
 import { HttpStatus, Inject, Injectable } from "@nestjs/common";
 import { loadEnv } from "@lean/config";
-import { hashPassword, verifyPassword } from "@lean/db";
+import { hashPasswordAsync, verifyPasswordAsync } from "@lean/db";
 
 import { DatabaseService } from "../../shared/database.service";
 import { AppError, ERROR_CODES } from "../../shared/errors";
@@ -15,6 +15,10 @@ import { hashToken } from "./hash-token";
 
 const RESET_TOKEN_BYTES = 32;
 const RESET_TTL_MS = 60 * 60 * 1000;
+/** Floor for the forgot-password response so account existence is not readable from timing. */
+const MIN_RESPONSE_MS = 150;
+
+const sleep = (ms: number): Promise<void> => new Promise((resolve) => setTimeout(resolve, ms));
 
 /** Forgot / reset / change password. Every path that sets a password revokes all sessions. */
 @Injectable()
@@ -33,31 +37,35 @@ export class PasswordService {
    * have accounts. Only an active account gets a mail.
    */
   async requestReset(email: string): Promise<void> {
+    const startedAt = Date.now();
     const user = await this.users.findByEmail(email.trim().toLowerCase());
 
-    if (!user || user.status !== "ACTIVE") {
-      return;
+    if (user && user.status === "ACTIVE") {
+      const token = randomBytes(RESET_TOKEN_BYTES).toString("base64url");
+      const link = `${this.env.WEB_URL}/reset-password?token=${token}`;
+
+      await this.database.transaction(async () => {
+        await this.users.createPasswordReset({
+          userId: user.id,
+          tokenHash: hashToken(token),
+          expiresAt: new Date(Date.now() + RESET_TTL_MS),
+        });
+        await this.mail.send({
+          to: user.email,
+          subject: "Reset your password",
+          text: `Open this link within one hour to choose a new password:\n\n${link}\n\nIf you did not ask for this, ignore this mail.`,
+        });
+      });
     }
 
-    const token = randomBytes(RESET_TOKEN_BYTES).toString("base64url");
-    const link = `${this.env.WEB_URL}/reset-password?token=${token}`;
-
-    await this.database.transaction(async () => {
-      await this.users.createPasswordReset({
-        userId: user.id,
-        tokenHash: hashToken(token),
-        expiresAt: new Date(Date.now() + RESET_TTL_MS),
-      });
-      await this.mail.send({
-        to: user.email,
-        subject: "Reset your password",
-        text: `Open this link within one hour to choose a new password:\n\n${link}\n\nIf you did not ask for this, ignore this mail.`,
-      });
-    });
+    const remaining = MIN_RESPONSE_MS - (Date.now() - startedAt);
+    if (remaining > 0) {
+      await sleep(remaining);
+    }
   }
 
   async reset(token: string, password: string): Promise<void> {
-    const passwordHash = hashPassword(password);
+    const passwordHash = await hashPasswordAsync(password);
 
     await this.database.transaction(async () => {
       const userId = await this.users.consumePasswordReset(hashToken(token));
@@ -84,7 +92,7 @@ export class PasswordService {
     const user = await this.users.findById(userId);
 
     // 400, not 401: a 401 would make clients refresh and retry, then sign the user out.
-    if (!user || !verifyPassword(currentPassword, user.passwordHash)) {
+    if (!user || !(await verifyPasswordAsync(currentPassword, user.passwordHash))) {
       throw new AppError(
         ERROR_CODES.AUTH_INVALID_CREDENTIALS,
         "Current password is incorrect",
@@ -94,9 +102,13 @@ export class PasswordService {
 
     const updated = await this.database.transaction(async () => {
       await this.users.revokeAllForUser(userId);
-      return this.users.updateUser(userId, { passwordHash: hashPassword(newPassword) });
+      return this.users.updateUser(userId, { passwordHash: await hashPasswordAsync(newPassword) });
     });
 
-    return this.auth.startSession(updated ?? user);
+    if (!updated) {
+      throw new AppError(ERROR_CODES.USER_NOT_FOUND, "User not found", HttpStatus.NOT_FOUND);
+    }
+
+    return this.auth.startSession(updated);
   }
 }

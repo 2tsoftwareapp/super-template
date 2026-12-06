@@ -11,8 +11,14 @@ Server-only config and utilities shared by admin routes/proxy.
 
 ## Shape
 
-- `admin-origin-config.ts` owns the exact accepted browser origin.
-- `is-same-origin.ts` applies that origin to mutation requests.
+One concept-named module per file; no index barrel is required.
+
+## Current modules
+
+| Module                   | Use it for                                         |
+| ------------------------ | -------------------------------------------------- |
+| `admin-origin-config.ts` | the exact browser origin accepted for admin writes |
+| `is-same-origin.ts`      | same-origin mutation checks in routes/proxy        |
 
 ## Invariants and gotchas
 

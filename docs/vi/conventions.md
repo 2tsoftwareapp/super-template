@@ -52,6 +52,21 @@ Dùng `Does not own` khi boundary đó dễ bị vi phạm. Khi một change mov
 ownership hoặc thêm invariant cục bộ không hiển nhiên, cập nhật README trong
 cùng change đó.
 
+## Documentation cho utility
+
+Không tạo README riêng cho từng file helper. Documentation nên nằm đúng nơi
+người đọc đã ở đó:
+
+- một JSDoc module/export header ngắn trong chính helper khi ownership,
+  input, edge case hoặc usage boundary chưa hiển nhiên;
+- một dòng catalog trong `README.md` của folder khi folder có nhiều module
+  concept-named;
+- focused test làm executable usage example cho branching behavior.
+
+Document riêng chỉ hợp lý khi unit đó là một mini-module có workflow mà nhiều
+consumer phải follow; lúc đó hãy tạo feature-shaped folder với README riêng
+thay vì `foo.ts` cộng `foo.README.md`.
+
 ## Comment
 
 Comment giải thích vì sao một quyết định không hiển nhiên lại đúng. Tên, type

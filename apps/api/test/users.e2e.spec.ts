@@ -4,6 +4,7 @@ import type { UserRow } from "@lean/db";
 import request from "supertest";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
+import { FilesService } from "../src/modules/files/files.service";
 import { NotificationsService } from "../src/modules/notifications/notifications.service";
 import { UsersRepository } from "../src/modules/users/users.repository";
 import {
@@ -73,7 +74,13 @@ describe("users (e2e)", () => {
           .useValue(new InMemoryUsersRepository(auth.users))
           // Creating a user also writes a welcome notification; keep the test off the DB.
           .overrideProvider(NotificationsService)
-          .useValue({ create: async () => ({ id: "notification-1" }) }),
+          .useValue({ create: async () => ({ id: "notification-1" }) })
+          // Deleting a user cleans up file rows and bytes; this suite has none.
+          .overrideProvider(FilesService)
+          .useValue({
+            deleteMetadataForUser: async () => [],
+            removeStoredObjects: async () => undefined,
+          }),
       auth,
     );
   });

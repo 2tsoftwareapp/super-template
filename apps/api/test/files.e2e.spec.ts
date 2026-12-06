@@ -66,6 +66,25 @@ class InMemoryFilesRepository {
     const index = this.rows.findIndex((row) => row.id === id);
     if (index >= 0) this.rows.splice(index, 1);
   }
+
+  async count(uploaderId?: string) {
+    return this.rows.filter((row) => !uploaderId || row.uploaderId === uploaderId).length;
+  }
+
+  async totalSizeByUploader(uploaderId: string) {
+    return this.rows
+      .filter((row) => row.uploaderId === uploaderId)
+      .reduce((sum, row) => sum + row.sizeBytes, 0);
+  }
+
+  async deleteByUploader(uploaderId: string) {
+    const removed = this.rows.filter((row) => row.uploaderId === uploaderId);
+    for (const row of removed) {
+      this.rows.splice(this.rows.indexOf(row), 1);
+    }
+
+    return removed.map((row) => ({ storageKey: row.storageKey }));
+  }
 }
 
 describe("files (e2e)", () => {

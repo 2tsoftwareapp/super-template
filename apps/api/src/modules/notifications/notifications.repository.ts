@@ -31,7 +31,7 @@ export class NotificationsRepository {
         .select()
         .from(notifications)
         .where(eq(notifications.userId, userId))
-        .orderBy(desc(notifications.createdAt))
+        .orderBy(desc(notifications.createdAt), desc(notifications.id))
         .limit(limit)
         .offset((page - 1) * limit),
       this.database.db
@@ -51,6 +51,15 @@ export class NotificationsRepository {
     };
   }
 
+  async unreadCountForUser(userId: string): Promise<number> {
+    const [row] = await this.database.db
+      .select({ value: count() })
+      .from(notifications)
+      .where(and(eq(notifications.userId, userId), isNull(notifications.readAt)));
+
+    return Number(row?.value ?? 0);
+  }
+
   async markAllRead(userId: string): Promise<void> {
     await this.database.db
       .update(notifications)
@@ -62,9 +71,26 @@ export class NotificationsRepository {
     const [row] = await this.database.db
       .update(notifications)
       .set({ readAt: new Date() })
-      .where(and(eq(notifications.id, id), eq(notifications.userId, userId)))
+      .where(
+        and(
+          eq(notifications.id, id),
+          eq(notifications.userId, userId),
+          isNull(notifications.readAt),
+        ),
+      )
       .returning();
 
-    return row ?? null;
+    // Already read: return the row untouched so the first read timestamp survives.
+    if (row) {
+      return row;
+    }
+
+    const [existing] = await this.database.db
+      .select()
+      .from(notifications)
+      .where(and(eq(notifications.id, id), eq(notifications.userId, userId)))
+      .limit(1);
+
+    return existing ?? null;
   }
 }

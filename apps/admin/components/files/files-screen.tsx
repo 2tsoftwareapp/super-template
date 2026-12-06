@@ -2,11 +2,11 @@
 
 import { useFileList } from "@lean/next-bff/use-file-list";
 
-import { ErrorRetry } from "@lean/ui/error-retry";
-import { FileListCard, FileUploadCard } from "@lean/ui/file-cards";
-import type { FileRow } from "@lean/ui/files-table";
-import { PageHeader } from "@lean/ui/page-header";
-import { toast } from "@lean/ui/toast";
+import { ErrorRetry } from "@lean/ui/components/feedback/error-retry";
+import { FileListCard, FileUploadCard } from "@lean/ui/components/files/file-cards";
+import type { FileRow } from "@lean/ui/components/files/files-table";
+import { PageHeader } from "@lean/ui/components/layout/page-header";
+import { toast } from "@lean/ui/lib/toast";
 
 export function FilesScreen() {
   const {
@@ -29,7 +29,7 @@ export function FilesScreen() {
   }
 
   return (
-    <main className="space-y-4">
+    <div className="space-y-4">
       <PageHeader
         title={`Files (${meta.total})`}
         description="Every upload stored by the API; admins see uploads from all users."
@@ -48,6 +48,6 @@ export function FilesScreen() {
         onDelete={(file) => void remove(file)}
         onPageChange={setPage}
       />
-    </main>
+    </div>
   );
 }

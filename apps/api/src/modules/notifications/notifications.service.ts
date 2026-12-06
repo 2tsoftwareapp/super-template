@@ -47,6 +47,10 @@ export class NotificationsService {
     };
   }
 
+  async unreadCountForUser(userId: string): Promise<number> {
+    return this.notifications.unreadCountForUser(userId);
+  }
+
   async markAllRead(userId: string): Promise<void> {
     await this.notifications.markAllRead(userId);
   }

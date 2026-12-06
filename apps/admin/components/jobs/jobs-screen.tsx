@@ -4,9 +4,9 @@ import { Plus, RefreshCw } from "lucide-react";
 import { useState } from "react";
 import type { JobContract } from "@lean/next-bff/contracts";
 
-import { ErrorRetry } from "@lean/ui/error-retry";
-import { PageHeader } from "@lean/ui/page-header";
-import { Pager } from "@lean/ui/pager";
+import { ErrorRetry } from "@lean/ui/components/feedback/error-retry";
+import { PageHeader } from "@lean/ui/components/layout/page-header";
+import { Pager } from "@lean/ui/components/layout/pager";
 import { Button } from "@lean/ui/primitives/button";
 import {
   Dialog,
@@ -17,8 +17,8 @@ import {
   DialogTrigger,
 } from "@lean/ui/primitives/dialog";
 import { Tabs, TabsList, TabsTrigger } from "@lean/ui/primitives/tabs";
-import { SkeletonRows } from "@lean/ui/skeleton-rows";
-import { toast } from "@lean/ui/toast";
+import { SkeletonRows } from "@lean/ui/components/feedback/skeleton-rows";
+import { toast } from "@lean/ui/lib/toast";
 import { enqueueJob, retryJob, type EnqueueJobInput } from "./job-actions";
 import { EnqueueJobForm } from "./enqueue-job-form";
 import { JobsTable } from "./jobs-table";
@@ -88,7 +88,7 @@ export function JobsScreen({ initialStatus }: { initialStatus: string }) {
   }
 
   return (
-    <main className="space-y-4">
+    <div className="space-y-4">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <PageHeader
           title={`Jobs (${meta.total})`}
@@ -124,6 +124,6 @@ export function JobsScreen({ initialStatus }: { initialStatus: string }) {
           </div>
         </div>
       </div>
-    </main>
+    </div>
   );
 }

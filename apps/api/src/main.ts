@@ -21,8 +21,11 @@ async function bootstrap(): Promise<void> {
   app.set("trust proxy", env.TRUST_PROXY);
   configureApp(app, { corsOrigins: env.CORS_ORIGINS, requestLog: true });
 
-  const spec = new DocumentBuilder().setTitle("Lean API").setVersion("1").addBearerAuth().build();
-  SwaggerModule.setup("api/docs", app, SwaggerModule.createDocument(app, spec));
+  // Swagger exposes the whole route map; keep it out of production builds.
+  if (env.NODE_ENV !== "production") {
+    const spec = new DocumentBuilder().setTitle("Lean API").setVersion("1").addBearerAuth().build();
+    SwaggerModule.setup("api/docs", app, SwaggerModule.createDocument(app, spec));
+  }
 
   app.enableShutdownHooks();
   await app.listen(env.API_PORT);

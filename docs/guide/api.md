@@ -74,6 +74,7 @@ Admins cannot block, delete or demote themselves (`USER_SELF_ACTION_FORBIDDEN`).
 
 Allowed types: PNG, JPEG, WebP, PDF, plain text, CSV. Someone else's file
 answers `404 FILE_NOT_FOUND`, never 403, so its existence is not revealed.
+Each file counts toward the uploader's `MAX_USER_STORAGE_BYTES` quota.
 
 ### Notifications, jobs, mail
 
@@ -87,12 +88,19 @@ answers `404 FILE_NOT_FOUND`, never 403, so its existence is not revealed.
 | POST   | `/jobs`                   | admin  | `{ type, payload }`: `demo.echo`, `demo.fail`, `mail.send` |
 | POST   | `/mail/send`              | admin  | `{ to, subject, text }` → 202, queues `mail.send`          |
 
+`mail.send` payloads are validated at enqueue: a malformed `to`/`subject`/`text`
+answers `400 JOB_PAYLOAD_INVALID` instead of burning worker retries. The worker
+backs off on database errors, times out a handler after 60s, re-queues
+abandoned claims and hourly deletes expired sessions, resets, finished jobs and
+old read notifications.
+
 ## Interactive reference
 
 The API self-documents with Swagger UI at
 [`http://localhost:3001/api/docs`](http://localhost:3001/api/docs)
 (raw spec: `/api/docs-json`). It is generated from the same Nest controllers
-and DTOs, so it never drifts from the code.
+and DTOs, so it never drifts from the code. The docs are not mounted when
+`NODE_ENV=production`.
 
 ## Try it with curl
 
@@ -147,6 +155,7 @@ Defined in `apps/api/src/shared/errors.ts`.
 | `NOTIFICATION_NOT_FOUND`     | 404    |                                                                     |
 | `ROUTE_NOT_FOUND`            | 404    | unknown path                                                        |
 | `JOB_NOT_RETRYABLE`          | 409    | job is not FAILED — only failures can retry                         |
+| `JOB_PAYLOAD_INVALID`        | 400    | `mail.send` payload missing a valid `to`/`subject`/`text`           |
 | `USER_EMAIL_TAKEN`           | 409    | duplicate email, including concurrent sign-ups                      |
 | `FILE_TOO_LARGE`             | 413    | over `MAX_UPLOAD_BYTES`                                             |
 | `FILE_TYPE_NOT_ALLOWED`      | 415    | MIME type not in the allow-list                                     |
