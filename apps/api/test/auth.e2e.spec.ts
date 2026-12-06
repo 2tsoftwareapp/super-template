@@ -19,7 +19,7 @@ describe("auth (e2e)", () => {
 
   beforeAll(async () => {
     app = await createTestApp(undefined, auth);
-    // As in main.ts behind the admin BFF: X-Forwarded-For decides request.ip.
+    // As in main.ts behind a BFF: X-Forwarded-For decides request.ip.
     (app as NestExpressApplication).set("trust proxy", true);
   });
 

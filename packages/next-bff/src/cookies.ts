@@ -1,20 +1,23 @@
 import type { NextResponse } from "next/server";
 
-import { ttlToSeconds } from "@lean/config";
+import {
+  accessCookieTtlSeconds,
+  refreshCookieTtlSeconds,
+  secureSessionCookies,
+  sessionCookiePrefix,
+} from "./session-config";
 
 /**
  * Cookie names carry a per-app prefix (`SESSION_COOKIE_PREFIX`) so two apps on
  * the same host — web and admin both on localhost in dev — never share a session.
  */
-const PREFIX = process.env.SESSION_COOKIE_PREFIX ?? "";
+export const ACCESS_COOKIE = `${sessionCookiePrefix}access_token`;
+export const REFRESH_COOKIE = `${sessionCookiePrefix}refresh_token`;
 
-export const ACCESS_COOKIE = `${PREFIX}access_token`;
-export const REFRESH_COOKIE = `${PREFIX}refresh_token`;
-
-const BASE = {
+const BASE_COOKIE_OPTIONS = {
   httpOnly: true,
   sameSite: "lax" as const,
-  secure: process.env.NODE_ENV === "production",
+  secure: secureSessionCookies,
   path: "/",
 };
 
@@ -23,17 +26,17 @@ export function setSessionCookies(
   tokens: { accessToken: string; refreshToken: string },
 ): void {
   response.cookies.set(ACCESS_COOKIE, tokens.accessToken, {
-    ...BASE,
-    maxAge: ttlToSeconds(process.env.JWT_ACCESS_TTL, "15m"),
+    ...BASE_COOKIE_OPTIONS,
+    maxAge: accessCookieTtlSeconds,
   });
   response.cookies.set(REFRESH_COOKIE, tokens.refreshToken, {
-    ...BASE,
-    maxAge: ttlToSeconds(process.env.JWT_REFRESH_TTL, "30d"),
+    ...BASE_COOKIE_OPTIONS,
+    maxAge: refreshCookieTtlSeconds,
   });
 }
 
 export function clearSessionCookies(response: NextResponse): void {
   for (const name of [ACCESS_COOKIE, REFRESH_COOKIE]) {
-    response.cookies.set(name, "", { ...BASE, maxAge: 0 });
+    response.cookies.set(name, "", { ...BASE_COOKIE_OPTIONS, maxAge: 0 });
   }
 }

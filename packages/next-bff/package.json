@@ -5,8 +5,14 @@
     ".": "./src/index.ts",
     "./client": "./src/client.ts",
     "./contracts": "./src/contracts.ts",
+    "./page-meta": "./src/page-meta.ts",
     "./resource": "./src/use-api-resource.ts",
-    "./security": "./src/security.ts"
+    "./security": "./src/security.ts",
+    "./auth-actions": "./src/auth-actions.ts",
+    "./use-file-list": "./src/use-file-list.ts",
+    "./use-notifications": "./src/use-notifications.ts",
+    "./use-current-user": "./src/use-current-user.ts",
+    "./return-path": "./src/return-path.ts"
   },
   "scripts": {
     "typecheck": "tsc -p tsconfig.json --noEmit"

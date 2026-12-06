@@ -4,16 +4,18 @@ import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
-import { errorMessage, sendJson } from "@lean/next-bff/client";
+import { jsonValueSchema, type JsonValue } from "@lean/next-bff/contracts";
 
+import { FormError } from "@lean/ui/form-error";
 import { Button } from "@lean/ui/primitives/button";
 import { Label } from "@lean/ui/primitives/label";
 import { NativeSelect } from "@lean/ui/primitives/native-select";
 import { Textarea } from "@lean/ui/primitives/textarea";
-import { toast } from "@lean/ui/toast";
+
+const ENQUEUEABLE_JOB_TYPES = ["demo.echo", "demo.fail"] as const;
 
 const schema = z.object({
-  type: z.enum(["demo.echo", "demo.fail"]),
+  type: z.enum(ENQUEUEABLE_JOB_TYPES),
   payload: z
     .string()
     .refine((value) => value.trim() === "" || isJsonObject(value), "Must be a JSON object"),
@@ -28,13 +30,18 @@ function isJsonObject(value: string): boolean {
   }
 }
 
+function parsePayload(value: string): JsonValue {
+  if (value.trim() === "") return {};
+  return jsonValueSchema.parse(JSON.parse(value));
+}
+
 type Values = z.infer<typeof schema>;
 
 interface EnqueueJobFormProps {
-  onEnqueued: () => void;
+  onSubmit: (values: { type: Values["type"]; payload: JsonValue }) => Promise<string | null>;
 }
 
-export function EnqueueJobForm({ onEnqueued }: EnqueueJobFormProps) {
+export function EnqueueJobForm({ onSubmit }: EnqueueJobFormProps) {
   const [error, setError] = useState<string | null>(null);
   const form = useForm<Values>({
     resolver: zodResolver(schema),
@@ -43,17 +50,12 @@ export function EnqueueJobForm({ onEnqueued }: EnqueueJobFormProps) {
 
   async function submit(values: Values): Promise<void> {
     setError(null);
-    const payload = values.payload.trim() === "" ? {} : (JSON.parse(values.payload) as object);
-    const response = await sendJson("/api/jobs", "POST", { type: values.type, payload });
-
-    if (!response.ok) {
-      setError(await errorMessage(response, "Could not enqueue the job"));
+    const failure = await onSubmit({ type: values.type, payload: parsePayload(values.payload) });
+    if (failure) {
+      setError(failure);
       return;
     }
-
-    toast.success(`Enqueued ${values.type}`);
     form.reset({ type: values.type, payload: "" });
-    onEnqueued();
   }
 
   return (
@@ -62,8 +64,11 @@ export function EnqueueJobForm({ onEnqueued }: EnqueueJobFormProps) {
         <div className="grid gap-2">
           <Label htmlFor="job-type">Type</Label>
           <NativeSelect id="job-type" {...form.register("type")}>
-            <option value="demo.echo">demo.echo</option>
-            <option value="demo.fail">demo.fail</option>
+            {ENQUEUEABLE_JOB_TYPES.map((type) => (
+              <option key={type} value={type}>
+                {type}
+              </option>
+            ))}
           </NativeSelect>
         </div>
         <div className="grid gap-2">
@@ -86,11 +91,7 @@ export function EnqueueJobForm({ onEnqueued }: EnqueueJobFormProps) {
           {form.formState.errors.payload.message}
         </p>
       ) : null}
-      {error ? (
-        <p role="alert" className="text-sm text-destructive">
-          {error}
-        </p>
-      ) : null}
+      <FormError message={error} />
     </form>
   );
 }

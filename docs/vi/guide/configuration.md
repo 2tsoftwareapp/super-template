@@ -66,15 +66,26 @@ BFF của web và admin gọi API từ server nên không cần CORS. Chỉ set
 
 Chỉ đọc trên server; không gì ở đây chạm tới browser.
 
-| Biến               | App    | Mặc định                | Ghi chú                                                  |
-| ------------------ | ------ | ----------------------- | -------------------------------------------------------- |
-| `API_INTERNAL_URL` | cả hai | `http://localhost:3001` | nơi BFF gọi API (không kèm `/api/v1`)                    |
-| `JWT_ACCESS_TTL`   | cả hai | `15m`                   | thời hạn cookie `access_token`                           |
-| `JWT_REFRESH_TTL`  | cả hai | `30d`                   | thời hạn cookie `refresh_token`                          |
-| `WEB_ORIGIN`       | web    | `http://localhost:3000` | `Origin` chính xác được chấp nhận trên write bằng cookie |
-| `ADMIN_ORIGIN`     | admin  | `http://localhost:3002` | tương tự, cho admin                                      |
-| `ADMIN_URL`        | web    | `http://localhost:3002` | link tới admin trên landing page                         |
-| `NODE_ENV`         | cả hai | Next set                | `production` đánh dấu cookie `Secure` (chỉ HTTPS)        |
+| Biến                    | App    | Mặc định                | Ghi chú                                                  |
+| ----------------------- | ------ | ----------------------- | -------------------------------------------------------- |
+| `API_INTERNAL_URL`      | cả hai | `http://localhost:3001` | nơi BFF gọi API (không kèm `/api/v1`)                    |
+| `JWT_ACCESS_TTL`        | cả hai | `15m`                   | thời hạn cookie `access_token`                           |
+| `JWT_REFRESH_TTL`       | cả hai | `30d`                   | thời hạn cookie `refresh_token`                          |
+| `WEB_ORIGIN`            | web    | `http://localhost:3000` | `Origin` chính xác được chấp nhận trên write bằng cookie |
+| `ADMIN_ORIGIN`          | admin  | `http://localhost:3002` | tương tự, cho admin                                      |
+| `ADMIN_URL`             | web    | `http://localhost:3002` | link tới admin trên landing page                         |
+| `SESSION_COOKIE_PREFIX` | cả hai | `web_` / `admin_`       | prefix cookie riêng, set trong từng `next.config.ts`     |
+| `NODE_ENV`              | cả hai | Next set                | `production` đánh dấu cookie `Secure` (chỉ HTTPS)        |
+
+`SESSION_COOKIE_PREFIX` khác nhau giữa web và admin vì cookie bỏ qua port trên
+cùng host. Mỗi app set giá trị trong `next.config.ts` (`web_` và `admin_`);
+nó không đọc từ `.env.example` vì đây là một phần của app surface, không phải
+deployment configuration.
+
+Khi thêm biến mới, xác định classification trước: secret, server config,
+deployment URL, browser public value (`NEXT_PUBLIC_*`) hoặc test-only value.
+Sau đó thêm validation/default ở owning module, placeholder vào `.env.example`,
+và một dòng vào đúng bảng trong file này.
 
 Origin phải khớp chính xác với cái browser hiển thị: `http://127.0.0.1:3000`
 không phải `http://localhost:3000`. Lệch thì trả `403 Bad origin`.

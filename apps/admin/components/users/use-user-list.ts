@@ -2,13 +2,13 @@
 
 import { useEffect, useState } from "react";
 import { usersResponseSchema } from "@lean/next-bff/contracts";
+import { createEmptyPageMeta } from "@lean/next-bff/page-meta";
 import { useApiResource } from "@lean/next-bff/resource";
 
 const SEARCH_DELAY_MS = 250;
 const PAGE_SIZE = 20;
-const EMPTY_META = { total: 0, page: 1, totalPages: 1 };
 
-function listPath(search: string, status: string, page: number): string {
+function buildUserListPath(search: string, status: string, page: number): string {
   const query = new URLSearchParams({ page: String(page), limit: String(PAGE_SIZE) });
   if (search.trim()) query.set("search", search.trim());
   if (status) query.set("status", status);
@@ -20,13 +20,9 @@ function errorForStatus(status: number): string {
 }
 
 /** Paged users matching `search` + `status`; reloads 250 ms after the last change. */
-export function useUserList(
-  search: string,
-  status: string,
-  onError: (message: string | null) => void,
-) {
+export function useUserList(search: string, status: string) {
   const [page, setPage] = useState(1);
-  const [path, setPath] = useState(() => listPath(search, status, 1));
+  const [path, setPath] = useState(() => buildUserListPath(search, status, 1));
   const { data, error, loading, reload } = useApiResource(
     path,
     usersResponseSchema,
@@ -34,7 +30,10 @@ export function useUserList(
   );
 
   useEffect(() => {
-    const timer = setTimeout(() => setPath(listPath(search, status, page)), SEARCH_DELAY_MS);
+    const timer = setTimeout(
+      () => setPath(buildUserListPath(search, status, page)),
+      SEARCH_DELAY_MS,
+    );
     return () => clearTimeout(timer);
   }, [search, status, page]);
 
@@ -42,15 +41,12 @@ export function useUserList(
     setPage(1);
   }, [search, status]);
 
-  useEffect(() => {
-    onError(error);
-  }, [error, onError]);
-
   return {
     users: data?.data ?? [],
-    meta: data?.meta ?? { ...EMPTY_META, page },
+    meta: data?.meta ?? createEmptyPageMeta(page),
     loading,
-    load: reload,
-    changePage: setPage,
+    error,
+    reload,
+    setPage,
   };
 }

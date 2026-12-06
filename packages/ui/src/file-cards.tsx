@@ -4,17 +4,24 @@ import type { ReactNode } from "react";
 
 import { Card, CardContent, CardHeader, CardTitle } from "./ui/card";
 import { FileUploadForm } from "./file-upload-form";
-import { FilesTable, type StoredFile } from "./files-table";
+import { FilesTable, type FileRow } from "./files-table";
 import { Pager } from "./pager";
 import { SkeletonRows } from "./skeleton-rows";
-import type { FileListMeta } from "./use-file-list";
+
+interface FileListMeta {
+  page: number;
+  total: number;
+  totalPages: number;
+}
 
 export function FileUploadCard({
+  onUpload,
   onUploaded,
-  onError,
+  onErrorChange,
 }: {
+  onUpload: (file: File) => Promise<boolean>;
   onUploaded: () => void;
-  onError: (message: string | null) => void;
+  onErrorChange: (message: string | null) => void;
 }) {
   return (
     <Card>
@@ -22,7 +29,7 @@ export function FileUploadCard({
         <CardTitle>Upload</CardTitle>
       </CardHeader>
       <CardContent>
-        <FileUploadForm onUploaded={onUploaded} onError={onError} />
+        <FileUploadForm onUpload={onUpload} onUploaded={onUploaded} onErrorChange={onErrorChange} />
       </CardContent>
     </Card>
   );
@@ -32,15 +39,17 @@ export function FileListCard({
   files,
   meta,
   loading,
+  downloadHref,
   onDelete,
-  onPage,
+  onPageChange,
   footer,
 }: {
-  files: StoredFile[];
+  files: FileRow[];
   meta: FileListMeta;
   loading: boolean;
-  onDelete: (file: StoredFile) => void;
-  onPage: (page: number) => void;
+  downloadHref: (file: FileRow) => string;
+  onDelete: (file: FileRow) => void;
+  onPageChange: (page: number) => void;
   footer?: ReactNode;
 }) {
   return (
@@ -49,9 +58,9 @@ export function FileListCard({
         {loading && files.length === 0 ? (
           <SkeletonRows rows={4} columns={4} />
         ) : (
-          <FilesTable files={files} onDelete={onDelete} />
+          <FilesTable files={files} downloadHref={downloadHref} onDelete={onDelete} />
         )}
-        <Pager page={meta.page} totalPages={meta.totalPages} onChange={onPage} />
+        <Pager page={meta.page} totalPages={meta.totalPages} onPageChange={onPageChange} />
         {footer}
       </CardContent>
     </Card>

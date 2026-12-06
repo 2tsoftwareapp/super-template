@@ -7,36 +7,23 @@ import { EmptyState } from "./empty-state";
 import { Time } from "./relative-time";
 import { ConfirmButton } from "./confirm-button";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "./ui/table";
+import { formatFileSize } from "./format-file-size";
 
-export interface StoredFile {
+export interface FileRow {
   id: string;
   originalName: string;
   mimeType: string;
   sizeBytes: number;
-  uploaderId: string;
   createdAt: string;
 }
 
-const UNITS = ["B", "KB", "MB", "GB"];
-
-export function formatBytes(bytes: number): string {
-  let value = bytes;
-  let unit = 0;
-
-  while (value >= 1024 && unit < UNITS.length - 1) {
-    value /= 1024;
-    unit += 1;
-  }
-
-  return `${unit === 0 ? value : value.toFixed(1)} ${UNITS[unit]}`;
-}
-
 interface FilesTableProps {
-  files: StoredFile[];
-  onDelete: (file: StoredFile) => void;
+  files: FileRow[];
+  downloadHref: (file: FileRow) => string;
+  onDelete: (file: FileRow) => void;
 }
 
-export function FilesTable({ files, onDelete }: FilesTableProps) {
+export function FilesTable({ files, downloadHref, onDelete }: FilesTableProps) {
   if (files.length === 0) {
     return (
       <EmptyState
@@ -70,14 +57,14 @@ export function FilesTable({ files, onDelete }: FilesTableProps) {
             <TableCell className="hidden text-muted-foreground md:table-cell">
               {file.mimeType}
             </TableCell>
-            <TableCell>{formatBytes(file.sizeBytes)}</TableCell>
+            <TableCell>{formatFileSize(file.sizeBytes)}</TableCell>
             <TableCell className="hidden lg:table-cell">
               <Time iso={file.createdAt} />
             </TableCell>
             <TableCell>
               <div className="flex justify-end gap-2">
                 <Button asChild variant="outline" size="sm">
-                  <a href={`/api/files/${file.id}/download`}>Download</a>
+                  <a href={downloadHref(file)}>Download</a>
                 </Button>
                 <ConfirmButton
                   label="Delete"

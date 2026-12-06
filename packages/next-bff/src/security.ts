@@ -2,13 +2,15 @@ import type { NextRequest } from "next/server";
 
 import { NextResponse } from "next/server";
 
+import { allowUnsafeEval } from "./security-config";
+
 export interface SecurityContext {
   csp: string;
   requestHeaders: Headers;
 }
 
 function contentSecurityPolicy(nonce: string): string {
-  const devEval = process.env.NODE_ENV === "development" ? " 'unsafe-eval'" : "";
+  const devEval = allowUnsafeEval ? " 'unsafe-eval'" : "";
 
   return [
     "default-src 'self'",

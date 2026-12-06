@@ -28,6 +28,104 @@ Chỉ thêm layer khi nó chứa thứ mà các layer khác không được ch�
 - Đặt tên theo khái niệm và đơn vị: `timeoutMs`, `mustChangePassword`, `retryBudget`.
 - Cấm `data`, `info`, `result`, `helper`, `manager`, `tmp`.
 
+## Comment
+
+Comment giải thích vì sao một quyết định không hiển nhiên lại đúng. Tên, type
+và test đã nói phần code làm gì. Không kể lại dòng kế tiếp, không nhắc lại
+type, không giữ code bị comment-out.
+
+- Hook/action/utility exported ở package chỉ cần một câu JSDoc ngắn khi
+  contract chưa rõ từ type.
+- React component thường không cần comment. Container/boundary có thể có một
+  câu khi ownership không hiển nhiên.
+- Comment prop chỉ dành cho semantics mà type không diễn đạt được, ví dụ
+  contract `string | null` của error.
+- Inline comment giải thích invariant, quyết định security, protocol quirk,
+  race và workaround cố ý. Đặt phía trên statement.
+- Section comment chỉ dùng trong barrel/generated catalog khi section đó thật
+  sự có nghĩa.
+- Không merge TODO/FIXME/HACK. Ghi limitation vào docs hoặc issue.
+- Generated file giữ nguyên comment upstream; không restyle chúng.
+
+Tốt:
+
+```ts
+// 204 responses have no body; wrapping them as JSON breaks the client contract.
+```
+
+Không tốt:
+
+```ts
+// increment the page
+setPage(page + 1);
+```
+
+## Biến môi trường
+
+Mỗi biến có một owner và đúng một classification: secret, server config,
+deployment URL, browser public value hoặc test-only value.
+
+- Tên dùng `SCREAMING_SNAKE_CASE`. Giá trị expose ra browser bắt đầu bằng
+  `NEXT_PUBLIC_` và không bao giờ là secret.
+- Suffix phải mang nghĩa: `_URL` cho full URL, `_ORIGIN` cho origin,
+  `_SECRET`/`_KEY`/`_TOKEN` cho credential, `_BYTES` cho byte size, `_MS` hoặc
+  `_SECONDS` cho thời gian, `_TTL` cho duration như `15m`.
+- Biến của API/worker validate một lần khi boot trong `@lean/config`. Giá trị
+  server-only của Next/BFF được đọc trong concept-named config module, không
+  đọc trong React module, screen, form hoặc table.
+- `NEXT_PUBLIC_*` chỉ cho giá trị không-secret mà browser component thật sự
+  cần. Link được server-render không cần public prefix.
+- Mọi biến mới phải cập nhật `.env.example` bằng placeholder và, nếu nó là
+  operational config, cập nhật `docs/guide/configuration.md`. Secret production
+  không bao giờ có giá trị thật trong git.
+- Boolean string parse explicit (`"true"`/`"false"` hoặc schema transform),
+  không dựa vào truthiness.
+- Không log env value. Không reuse một biến cho hai nghĩa khác nhau giữa các
+  surface.
+
+Một biến mới chưa done nếu chưa có classification, owner, validation/default,
+entry trong `.env.example`, operational docs và quyết định browser exposure.
+
+## Constant
+
+- Primitive, tuple, list và lookup map immutable dùng `UPPER_SNAKE_CASE`:
+  `PAGE_SIZE`, `POLL_MS`, `USER_ROLES`, `STATUS_CLASSES`.
+- Constant có đơn vị phải mang đơn vị: `SEARCH_DELAY_MS`, `MAX_UPLOAD_BYTES`.
+- Default form state là `DEFAULT_VALUES` hoặc `DEFAULT_FORM_VALUES`, không
+  phải `EMPTY`.
+- Runtime value derive từ env là config value, không phải constant: dùng camel
+  case có nghĩa như `adminUrl` hoặc `securityConfig`.
+- React component, context và type vẫn dùng `PascalCase`.
+- Constant nằm ở owning module gần nhất. Chỉ promote khi có consumer thật thứ
+  hai. Không tạo `constants.ts` catch-all.
+- Dùng `as const` cho tuple và lookup map immutable. `Object.freeze` không bắt
+  buộc cho internal constant thông thường.
+- Chỉ extract literal khi nó có domain meaning, bị lặp, phải sync với nơi khác,
+  hoặc có unit dễ đọc sai.
+
+## Enum và choice list
+
+Không dùng TypeScript `enum`. Dùng `as const` tuple cộng union type, và dùng
+`z.enum` ở runtime boundary:
+
+```ts
+export const USER_ROLES = ["USER", "ADMIN"] as const;
+export type UserRole = (typeof USER_ROLES)[number];
+```
+
+Tách ba khái niệm:
+
+1. Domain/wire value do backend sở hữu: `USER_ROLES`, `JOB_STATUSES`.
+2. UI filter option, có thể chứa sentinel như `""`: `USER_STATUS_FILTERS`,
+   `JOB_STATUS_FILTERS`.
+3. Client input choice, có thể hẹp hơn toàn bộ giá trị backend:
+   `ENQUEUEABLE_JOB_TYPES`.
+
+Không bao giờ đưa filter sentinel vào domain list. Label là lookup map, không
+phải wire value. Duplicate nhỏ qua process boundary API/frontend là chấp nhận
+được, nhưng tên và giá trị phải cùng nghĩa; trong cùng một frontend surface,
+literal choice bị lặp phải derive từ một exported list.
+
 ## Response và lỗi
 
 - Controller trả `{ data }` (list: `{ data, meta }`); `AppExceptionFilter`
@@ -50,13 +148,16 @@ Chỉ thêm layer khi nó chứa thứ mà các layer khác không được ch�
 
 ## Package UI
 
+Hợp đồng frontend chi tiết nằm ở
+[Web conventions](./web-conventions/). Các rule tóm tắt ở đây vẫn áp dụng:
+
 - `packages/ui/src/ui/` do shadcn CLI sinh
   (`cd packages/ui && bunx shadcn@latest add <name>`). Không sửa tay;
   ESLint bỏ qua nó.
 - `packages/ui/src/*.tsx` (root) là composite viết tay — quy tắc kích thước vẫn
   áp dụng. Import primitive dạng `./ui/<name>`, không dùng alias `@/`.
-- `src/index.ts` là surface public duy nhất: `export * from "./ui/<name>"` cho
-  primitive, named export cho composite.
+- App code import exact subpath như `@lean/ui/primitives/button` hoặc
+  `@lean/ui/page-header`; `src/index.ts` chỉ là compatibility barrel.
 - Design token định nghĩa một lần trong `src/globals.css`; app chỉ
   `@import "@lean/ui/globals.css"` và `@source` package.
 - Widget chỉ một app dùng để trong `apps/*/components/`; promote lên

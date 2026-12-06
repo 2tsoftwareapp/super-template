@@ -2,7 +2,7 @@ import { index, integer, jsonb, pgTable, text, timestamp, uuid } from "drizzle-o
 
 /**
  * Users own a session (refresh rotation) and a role. A role is a column, not a
- * table: this template has three fixed roles and no custom permissions. Add the
+ * table: this template has two fixed roles and no custom permissions. Add the
  * tables when a real second tenant of the concept appears.
  */
 export const users = pgTable("users", {

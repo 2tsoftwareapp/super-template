@@ -9,7 +9,6 @@ import { z } from "zod";
 import { AuthCard } from "@lean/ui/auth-card";
 import { passwordField } from "@lean/ui/schemas";
 import { TextField } from "@lean/ui/text-field";
-import { postJson } from "@lean/next-bff/client";
 
 const schema = z
   .object({
@@ -23,18 +22,20 @@ const schema = z
 
 type Values = z.infer<typeof schema>;
 
-export function ResetPasswordForm({ token }: { token: string }) {
+interface ResetPasswordFormProps {
+  token: string;
+  onSubmit: (values: { token: string; password: string }) => Promise<string | null>;
+}
+
+export function ResetPasswordForm({ token, onSubmit }: ResetPasswordFormProps) {
   const [done, setDone] = useState(false);
   const form = useForm<Values>({
     resolver: zodResolver(schema),
     defaultValues: { password: "", confirm: "" },
   });
 
-  const onSubmit = form.handleSubmit(async (values) => {
-    const failure = await postJson("/api/auth/reset-password", {
-      token,
-      password: values.password,
-    });
+  const submit = form.handleSubmit(async (values) => {
+    const failure = await onSubmit({ token, password: values.password });
     if (failure) {
       form.setError("root", { message: failure });
       return;
@@ -49,7 +50,7 @@ export function ResetPasswordForm({ token }: { token: string }) {
       submitLabel="Set password"
       pending={form.formState.isSubmitting}
       error={form.formState.errors.root?.message ?? null}
-      onSubmit={onSubmit}
+      onSubmit={submit}
       footer={
         <Link href="/login" className="underline-offset-4 hover:underline">
           Back to sign in

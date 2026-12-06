@@ -2,11 +2,11 @@
 
 import { useEffect, useState } from "react";
 import { jobsResponseSchema } from "@lean/next-bff/contracts";
+import { createEmptyPageMeta } from "@lean/next-bff/page-meta";
 import { useApiResource } from "@lean/next-bff/resource";
 
 const PAGE_SIZE = 20;
 const POLL_MS = 5000;
-const EMPTY_META = { page: 1, total: 0, totalPages: 1 };
 
 function errorForStatus(status: number): string {
   return status === 403 ? "Your role cannot inspect the queue" : "Could not load jobs";
@@ -26,10 +26,10 @@ export function useJobList(status: string) {
 
   return {
     jobs: data?.data ?? [],
-    meta: data?.meta ?? { ...EMPTY_META, page },
+    meta: data?.meta ?? createEmptyPageMeta(page),
     loading,
     error,
-    load: reload,
+    reload,
     page,
     setPage,
   };

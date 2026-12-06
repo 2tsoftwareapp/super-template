@@ -19,6 +19,10 @@ export const jsonValueSchema: z.ZodType<JsonValue> = z.lazy(() =>
   ]),
 );
 
+export const USER_ROLES = ["USER", "ADMIN"] as const;
+export const USER_STATUSES = ["ACTIVE", "BLOCKED"] as const;
+export const JOB_STATUSES = ["PENDING", "PROCESSING", "DONE", "FAILED"] as const;
+
 const pageMetaSchema = z.object({
   page: z.number(),
   total: z.number(),
@@ -29,11 +33,11 @@ export const publicUserSchema = z.object({
   id: z.string(),
   email: z.string(),
   displayName: z.string(),
-  role: z.string(),
+  role: z.enum(USER_ROLES),
 });
 
 export const userSchema = publicUserSchema.extend({
-  status: z.string(),
+  status: z.enum(USER_STATUSES),
   createdAt: z.string(),
 });
 
@@ -44,13 +48,12 @@ export const fileSchema = z.object({
   sizeBytes: z.number(),
   uploaderId: z.string(),
   createdAt: z.string(),
-  downloadUrl: z.string(),
 });
 
 export const jobSchema = z.object({
   id: z.string(),
   type: z.string(),
-  status: z.string(),
+  status: z.enum(JOB_STATUSES),
   attempts: z.number(),
   maxAttempts: z.number(),
   lastError: z.string().nullable(),

@@ -3,7 +3,9 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
+import { USER_ROLES } from "@lean/next-bff/contracts";
 
+import { FormError } from "@lean/ui/form-error";
 import { Button } from "@lean/ui/primitives/button";
 import { Label } from "@lean/ui/primitives/label";
 import { NativeSelect } from "@lean/ui/primitives/native-select";
@@ -14,27 +16,34 @@ const schema = z.object({
   email: emailField,
   displayName: nameField,
   password: passwordField,
-  role: z.enum(["USER", "ADMIN"]),
+  role: z.enum(USER_ROLES),
 });
 
 export type NewUser = z.infer<typeof schema>;
 
-const EMPTY: NewUser = { email: "", displayName: "", password: "", role: "USER" };
+const DEFAULT_VALUES: NewUser = { email: "", displayName: "", password: "", role: "USER" };
 
-export function UserCreateForm({ onCreate }: { onCreate: (user: NewUser) => Promise<boolean> }) {
+interface UserCreateFormProps {
+  onSubmit: (values: NewUser) => Promise<string | null>;
+}
+
+export function UserCreateForm({ onSubmit }: UserCreateFormProps) {
   const form = useForm<NewUser>({
     resolver: zodResolver(schema),
-    defaultValues: EMPTY,
+    defaultValues: DEFAULT_VALUES,
   });
 
-  const onSubmit = form.handleSubmit(async (values) => {
-    if (await onCreate(values)) {
-      form.reset(EMPTY);
+  const submit = form.handleSubmit(async (values) => {
+    const failure = await onSubmit(values);
+    if (failure) {
+      form.setError("root", { message: failure });
+      return;
     }
+    form.reset(DEFAULT_VALUES);
   });
 
   return (
-    <form onSubmit={onSubmit} className="grid gap-4">
+    <form onSubmit={submit} className="grid gap-4">
       <TextField
         id="new-email"
         label="Email"
@@ -59,10 +68,14 @@ export function UserCreateForm({ onCreate }: { onCreate: (user: NewUser) => Prom
       <div className="grid gap-2">
         <Label htmlFor="new-role">Role</Label>
         <NativeSelect id="new-role" {...form.register("role")}>
-          <option value="USER">USER</option>
-          <option value="ADMIN">ADMIN</option>
+          {USER_ROLES.map((role) => (
+            <option key={role} value={role}>
+              {role}
+            </option>
+          ))}
         </NativeSelect>
       </div>
+      <FormError message={form.formState.errors.root?.message ?? null} />
       <Button type="submit" disabled={form.formState.isSubmitting}>
         Create user
       </Button>

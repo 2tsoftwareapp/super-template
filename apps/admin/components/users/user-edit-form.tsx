@@ -1,63 +1,53 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
-import { errorMessage, sendJson } from "@lean/next-bff/client";
+import { USER_ROLES } from "@lean/next-bff/contracts";
+import type { UserContract } from "@lean/next-bff/contracts";
 
+import { FormError } from "@lean/ui/form-error";
 import { Button } from "@lean/ui/primitives/button";
 import { Label } from "@lean/ui/primitives/label";
 import { NativeSelect } from "@lean/ui/primitives/native-select";
 import { nameField } from "@lean/ui/schemas";
 import { TextField } from "@lean/ui/text-field";
-import { useState } from "react";
-
-export interface UserDetail {
-  id: string;
-  email: string;
-  displayName: string;
-  role: string;
-  status: string;
-}
 
 const schema = z.object({
   displayName: nameField,
-  role: z.enum(["USER", "ADMIN"]),
+  role: z.enum(USER_ROLES),
 });
 
-type Values = z.infer<typeof schema>;
+export type UserEditValues = z.infer<typeof schema>;
 
 interface UserEditFormProps {
-  user: UserDetail;
-  onSaved: () => void;
+  user: UserContract;
+  onSubmit: (values: UserEditValues) => Promise<string | null>;
   onBack: () => void;
 }
 
-export function UserEditForm({ user, onSaved, onBack }: UserEditFormProps) {
+export function UserEditForm({ user, onSubmit, onBack }: UserEditFormProps) {
   const [error, setError] = useState<string | null>(null);
   const [saved, setSaved] = useState(false);
-  const form = useForm<Values>({
+  const form = useForm<UserEditValues>({
     resolver: zodResolver(schema),
-    defaultValues: { displayName: user.displayName, role: user.role as Values["role"] },
+    defaultValues: { displayName: user.displayName, role: user.role },
   });
 
   useEffect(() => {
-    form.reset({ displayName: user.displayName, role: user.role as Values["role"] });
+    form.reset({ displayName: user.displayName, role: user.role });
   }, [user, form]);
 
-  async function submit(values: Values): Promise<void> {
+  async function submit(values: UserEditValues): Promise<void> {
     setError(null);
     setSaved(false);
-    const response = await sendJson(`/api/users/${user.id}`, "PATCH", values);
-
-    if (!response.ok) {
-      setError(await errorMessage(response, "Could not save the user"));
+    const failure = await onSubmit(values);
+    if (failure) {
+      setError(failure);
       return;
     }
-
     setSaved(true);
-    onSaved();
   }
 
   return (
@@ -71,15 +61,14 @@ export function UserEditForm({ user, onSaved, onBack }: UserEditFormProps) {
       <div className="grid gap-2">
         <Label htmlFor="role">Role</Label>
         <NativeSelect id="role" {...form.register("role")}>
-          <option value="USER">USER</option>
-          <option value="ADMIN">ADMIN</option>
+          {USER_ROLES.map((role) => (
+            <option key={role} value={role}>
+              {role}
+            </option>
+          ))}
         </NativeSelect>
       </div>
-      {error ? (
-        <p role="alert" className="text-sm text-destructive">
-          {error}
-        </p>
-      ) : null}
+      <FormError message={error} />
       {saved ? <p className="text-sm text-muted-foreground">Saved.</p> : null}
       <div className="flex gap-2">
         <Button type="submit" disabled={form.formState.isSubmitting}>

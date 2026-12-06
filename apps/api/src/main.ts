@@ -17,7 +17,7 @@ async function bootstrap(): Promise<void> {
     logger: new ConsoleLogger({ json: env.NODE_ENV === "production" }),
   });
 
-  // Login throttling keys on the client IP the admin BFF forwards.
+  // Login throttling keys on the client IP a BFF forwards.
   app.set("trust proxy", env.TRUST_PROXY);
   configureApp(app, { corsOrigins: env.CORS_ORIGINS, requestLog: true });
 

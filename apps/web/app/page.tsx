@@ -7,8 +7,7 @@ import { ACCESS_COOKIE, REFRESH_COOKIE } from "@lean/next-bff";
 import { Badge } from "@lean/ui/primitives/badge";
 import { Button } from "@lean/ui/primitives/button";
 import { Card, CardDescription, CardHeader, CardTitle } from "@lean/ui/primitives/card";
-
-const adminUrl = process.env.ADMIN_URL ?? "http://localhost:3002";
+import { adminUrl } from "@/lib/admin-url-config";
 
 const SURFACES = [
   {

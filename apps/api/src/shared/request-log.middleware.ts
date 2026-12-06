@@ -8,7 +8,7 @@ const REQUEST_ID_HEADER = "x-request-id";
 const SAFE_REQUEST_ID = /^[\w-]{1,128}$/;
 const logger = new Logger("HTTP");
 
-/** Reuses a well-formed incoming id (from a proxy or the admin BFF) or mints one. */
+/** Reuses a well-formed incoming id (from a proxy or a BFF) or mints one. */
 export function resolveRequestId(incoming: string | undefined): string {
   return incoming && SAFE_REQUEST_ID.test(incoming) ? incoming : randomUUID();
 }

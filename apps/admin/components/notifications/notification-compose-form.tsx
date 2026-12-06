@@ -1,12 +1,10 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { useForm, type UseFormReturn } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
-import { errorMessage, sendJson } from "@lean/next-bff/client";
-import { usersResponseSchema, type UserContract } from "@lean/next-bff/contracts";
-import { useApiResource } from "@lean/next-bff/resource";
+import type { UserContract } from "@lean/next-bff/contracts";
 
 import { Button } from "@lean/ui/primitives/button";
 import { Input } from "@lean/ui/primitives/input";
@@ -14,7 +12,6 @@ import { Label } from "@lean/ui/primitives/label";
 import { NativeSelect } from "@lean/ui/primitives/native-select";
 import { Textarea } from "@lean/ui/primitives/textarea";
 import { TextField } from "@lean/ui/text-field";
-import { toast } from "@lean/ui/toast";
 
 const schema = z.object({
   userId: z.string().uuid("Pick a user"),
@@ -23,41 +20,14 @@ const schema = z.object({
   body: z.string().min(1, "Required"),
 });
 
-type Values = z.infer<typeof schema>;
+export type NotificationComposeValues = z.infer<typeof schema>;
 
-const DEFAULT_VALUES: Values = { userId: "", type: "announcement", title: "", body: "" };
-const RECIPIENT_LIMIT = 20;
-const SEARCH_DELAY_MS = 250;
-
-function recipientPath(search: string): string {
-  const query = new URLSearchParams({ page: "1", limit: String(RECIPIENT_LIMIT) });
-  if (search.trim()) query.set("search", search.trim());
-  return `/api/users?${query}`;
-}
-
-function useRecipientUsers() {
-  const [search, setSearch] = useState("");
-  const [path, setPath] = useState(() => recipientPath(""));
-  const { data, error, loading } = useApiResource(
-    path,
-    usersResponseSchema,
-    "Could not load users",
-  );
-
-  useEffect(() => {
-    const timer = setTimeout(() => setPath(recipientPath(search)), SEARCH_DELAY_MS);
-    return () => clearTimeout(timer);
-  }, [search]);
-
-  return {
-    users: data?.data ?? [],
-    search,
-    setSearch,
-    resetSearch: () => setSearch(""),
-    error,
-    loading,
-  };
-}
+const DEFAULT_VALUES: NotificationComposeValues = {
+  userId: "",
+  type: "announcement",
+  title: "",
+  body: "",
+};
 
 function FieldError({ id, message }: { id?: string; message?: string }) {
   return message ? (
@@ -87,18 +57,18 @@ function RecipientStatus({
 }
 
 interface RecipientSelectProps {
-  form: UseFormReturn<Values>;
+  form: UseFormReturn<NotificationComposeValues>;
   users: UserContract[];
   selected: UserContract | null;
   search: string;
   loading: boolean;
   loadError: string | null;
-  onSearch: (value: string) => void;
+  onSearchChange: (value: string) => void;
   onSelect: (user: UserContract | null) => void;
 }
 
 function RecipientSelect(props: RecipientSelectProps) {
-  const { form, users, selected, search, loading, loadError, onSearch, onSelect } = props;
+  const { form, users, selected, search, loading, loadError, onSearchChange, onSelect } = props;
   const { onChange, ...registration } = form.register("userId");
   const options = recipientOptions(users, selected);
   const error = form.formState.errors.userId?.message;
@@ -112,7 +82,7 @@ function RecipientSelect(props: RecipientSelectProps) {
           type="search"
           placeholder="Email or name"
           value={search}
-          onChange={(event) => onSearch(event.target.value)}
+          onChange={(event) => onSearchChange(event.target.value)}
         />
       </div>
       <Label htmlFor="userId">Recipient</Label>
@@ -140,7 +110,7 @@ function RecipientSelect(props: RecipientSelectProps) {
   );
 }
 
-function BodyField({ form }: { form: UseFormReturn<Values> }) {
+function BodyField({ form }: { form: UseFormReturn<NotificationComposeValues> }) {
   const error = form.formState.errors.body?.message;
 
   return (
@@ -158,26 +128,36 @@ function BodyField({ form }: { form: UseFormReturn<Values> }) {
   );
 }
 
-export function NotificationComposeForm({ onSent }: { onSent: () => void }) {
-  const recipients = useRecipientUsers();
+interface RecipientControls {
+  users: UserContract[];
+  search: string;
+  loading: boolean;
+  error: string | null;
+  onSearchChange: (value: string) => void;
+}
+
+interface NotificationComposeFormProps {
+  recipients: RecipientControls;
+  onSubmit: (values: NotificationComposeValues) => Promise<string | null>;
+}
+
+export function NotificationComposeForm({ recipients, onSubmit }: NotificationComposeFormProps) {
   const [selected, setSelected] = useState<UserContract | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const form = useForm<Values>({ resolver: zodResolver(schema), defaultValues: DEFAULT_VALUES });
+  const form = useForm<NotificationComposeValues>({
+    resolver: zodResolver(schema),
+    defaultValues: DEFAULT_VALUES,
+  });
 
-  async function submit(values: Values): Promise<void> {
+  async function submit(values: NotificationComposeValues): Promise<void> {
     setError(null);
-    const response = await sendJson("/api/notifications", "POST", values);
-
-    if (!response.ok) {
-      setError(await errorMessage(response, "Could not send the notification"));
+    const failure = await onSubmit(values);
+    if (failure) {
+      setError(failure);
       return;
     }
-
-    toast.success(`Sent to ${selected?.email ?? "user"}`);
     form.reset(DEFAULT_VALUES);
     setSelected(null);
-    recipients.resetSearch();
-    onSent();
   }
 
   return (
@@ -189,7 +169,7 @@ export function NotificationComposeForm({ onSent }: { onSent: () => void }) {
         search={recipients.search}
         loading={recipients.loading}
         loadError={recipients.error}
-        onSearch={recipients.setSearch}
+        onSearchChange={recipients.onSearchChange}
         onSelect={setSelected}
       />
       <TextField

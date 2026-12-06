@@ -3,27 +3,27 @@
 import { useRef, useState } from "react";
 import { Upload } from "lucide-react";
 
-import { errorMessage, sessionFetch } from "@lean/next-bff/client";
-
 import { Button } from "./ui/button";
 
 const ACCEPTED = "image/png,image/jpeg,image/webp,application/pdf,text/plain,text/csv";
 
 interface FileUploadFormProps {
   maxBytes?: number;
+  onUpload: (file: File) => Promise<boolean>;
   onUploaded: () => void;
-  onError: (message: string | null) => void;
+  onErrorChange: (message: string | null) => void;
 }
 
 function formatLimit(bytes: number): string {
   return `${Math.round(bytes / 1024 / 1024)} MB`;
 }
 
-/** Multipart upload to the app's own BFF `/api/files`; the API enforces type and size limits. */
+/** File selection and upload progression; transport belongs to the caller. */
 export function FileUploadForm({
   maxBytes = 5 * 1024 * 1024,
+  onUpload,
   onUploaded,
-  onError,
+  onErrorChange,
 }: FileUploadFormProps) {
   const inputRef = useRef<HTMLInputElement>(null);
   const [fileName, setFileName] = useState<string | null>(null);
@@ -37,16 +37,12 @@ export function FileUploadForm({
     }
 
     setUploading(true);
-    onError(null);
-
-    const form = new FormData();
-    form.append("file", file);
+    onErrorChange(null);
 
     try {
-      const response = await sessionFetch("/api/files", { method: "POST", body: form });
+      const uploaded = await onUpload(file);
 
-      if (!response.ok) {
-        onError(await errorMessage(response, "Could not upload the file"));
+      if (!uploaded) {
         return;
       }
 
@@ -56,8 +52,6 @@ export function FileUploadForm({
 
       setFileName(null);
       onUploaded();
-    } catch {
-      onError("Could not reach the server");
     } finally {
       setUploading(false);
     }

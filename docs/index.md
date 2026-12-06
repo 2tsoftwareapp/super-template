@@ -46,6 +46,7 @@ features:
 | run it on my machine in ten minutes         | [Getting started](./guide/getting-started) |
 | understand how the pieces fit               | [Architecture](./guide/architecture)       |
 | build my first feature, API to every client | [Add a feature](./guide/add-a-feature)     |
+| work on the web frontend                    | [Web conventions](./web-conventions/)      |
 | turn the template into my product           | [Make it yours](./guide/customizing)       |
 | put it on a server                          | [Deployment](./guide/deployment)           |
 | fix something that does not work            | [Troubleshooting](./guide/troubleshooting) |

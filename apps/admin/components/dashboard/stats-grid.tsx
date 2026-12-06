@@ -2,55 +2,55 @@
 
 import { AlertTriangle, Bell, FolderOpen, ListChecks, Users } from "lucide-react";
 
-import { StatCard } from "@/components/stat-card";
+import type { OverviewStatsContract } from "@lean/next-bff/contracts";
+import { StatCard } from "./stat-card";
 
-export interface Stats {
-  users: number | null;
-  files: number | null;
-  unread: number | null;
-  jobsPending: number | null;
-  jobsFailed: number | null;
+function readStatValue(
+  stats: OverviewStatsContract | null,
+  key: keyof OverviewStatsContract,
+): number | null {
+  return stats ? stats[key] : null;
 }
 
-export function StatsGrid({ stats }: { stats: Stats }) {
+export function StatsGrid({ stats }: { stats: OverviewStatsContract | null }) {
   return (
     <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
       <StatCard
         href="/users"
         icon={Users}
         title="Users"
-        value={stats.users}
+        value={readStatValue(stats, "users")}
         hint="Registered accounts"
       />
       <StatCard
         href="/jobs?status=PENDING"
         icon={ListChecks}
         title="Pending jobs"
-        value={stats.jobsPending}
+        value={readStatValue(stats, "jobsPending")}
         hint="Waiting in the queue"
       />
       <StatCard
         href="/jobs?status=FAILED"
         icon={AlertTriangle}
         title="Failed jobs"
-        value={stats.jobsFailed}
+        value={readStatValue(stats, "jobsFailed")}
         hint="Need a retry or fix"
-        tone={stats.jobsFailed ? "danger" : "default"}
+        tone={readStatValue(stats, "jobsFailed") ? "danger" : "default"}
       />
       <StatCard
         href="/files"
         icon={FolderOpen}
         title="Files"
-        value={stats.files}
+        value={readStatValue(stats, "files")}
         hint="Stored uploads"
       />
       <StatCard
         href="/notifications"
         icon={Bell}
         title="Unread"
-        value={stats.unread}
+        value={readStatValue(stats, "unread")}
         hint="Notifications in your inbox"
-        tone={stats.unread ? "warning" : "default"}
+        tone={readStatValue(stats, "unread") ? "warning" : "default"}
       />
     </div>
   );

@@ -5,10 +5,10 @@ import { Button } from "./ui/button";
 interface PagerProps {
   page: number;
   totalPages: number;
-  onChange: (page: number) => void;
+  onPageChange: (page: number) => void;
 }
 
-export function Pager({ page, totalPages, onChange }: PagerProps) {
+export function Pager({ page, totalPages, onPageChange }: PagerProps) {
   if (totalPages <= 1) {
     return null;
   }
@@ -18,14 +18,19 @@ export function Pager({ page, totalPages, onChange }: PagerProps) {
       <span className="text-muted-foreground">
         Page {page} of {totalPages}
       </span>
-      <Button variant="outline" size="sm" disabled={page <= 1} onClick={() => onChange(page - 1)}>
+      <Button
+        variant="outline"
+        size="sm"
+        disabled={page <= 1}
+        onClick={() => onPageChange(page - 1)}
+      >
         Previous
       </Button>
       <Button
         variant="outline"
         size="sm"
         disabled={page >= totalPages}
-        onClick={() => onChange(page + 1)}
+        onClick={() => onPageChange(page + 1)}
       >
         Next
       </Button>

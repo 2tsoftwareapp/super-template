@@ -47,5 +47,6 @@ features:
 | hiểu các mảnh ghép lắp vào nhau thế nào         | [Kiến trúc](./guide/architecture)           |
 | build tính năng đầu tiên, từ API tới mọi client | [Thêm một tính năng](./guide/add-a-feature) |
 | xem bộ component và token                       | [Design system](./design-system/)           |
+| làm việc trên web frontend                      | [Web conventions](./web-conventions/)       |
 | biến template thành sản phẩm của mình           | [Biến thành của bạn](./guide/customizing)   |
 | đưa lên server                                  | [Triển khai](./guide/deployment)            |

@@ -5,8 +5,6 @@ import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 
-import { postJson } from "@lean/next-bff/client";
-
 import { Button } from "./ui/button";
 import { FormError } from "./form-error";
 import { passwordField } from "./schemas";
@@ -23,30 +21,35 @@ const schema = z
     path: ["confirm"],
   });
 
-type Values = z.infer<typeof schema>;
+export type ChangePasswordValues = z.infer<typeof schema>;
+export type ChangePasswordInput = Pick<ChangePasswordValues, "currentPassword" | "newPassword">;
 
-const EMPTY: Values = { currentPassword: "", newPassword: "", confirm: "" };
+const DEFAULT_VALUES: ChangePasswordValues = { currentPassword: "", newPassword: "", confirm: "" };
 
-export function ChangePasswordForm() {
+interface ChangePasswordFormProps {
+  onSubmit: (values: ChangePasswordInput) => Promise<string | null>;
+}
+
+export function ChangePasswordForm({ onSubmit }: ChangePasswordFormProps) {
   const [done, setDone] = useState(false);
-  const form = useForm<Values>({
+  const form = useForm<ChangePasswordValues>({
     resolver: zodResolver(schema),
-    defaultValues: EMPTY,
+    defaultValues: DEFAULT_VALUES,
   });
 
-  const onSubmit = form.handleSubmit(async (values) => {
+  const submit = form.handleSubmit(async (values) => {
     const { currentPassword, newPassword } = values;
-    const failure = await postJson("/api/auth/change-password", { currentPassword, newPassword });
+    const failure = await onSubmit({ currentPassword, newPassword });
     if (failure) {
       form.setError("root", { message: failure });
       return;
     }
-    form.reset(EMPTY);
+    form.reset(DEFAULT_VALUES);
     setDone(true);
   });
 
   return (
-    <form onSubmit={onSubmit} className="grid max-w-sm gap-4">
+    <form onSubmit={submit} className="grid max-w-sm gap-4">
       <TextField
         id="current-password"
         label="Current password"

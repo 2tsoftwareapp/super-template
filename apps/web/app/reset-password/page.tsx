@@ -1,4 +1,4 @@
-import { ResetPasswordForm } from "@/components/auth/reset-password-form";
+import { ResetPasswordScreen } from "@/components/auth/reset-password-screen";
 
 interface Props {
   searchParams: Promise<{ token?: string }>;
@@ -7,5 +7,5 @@ interface Props {
 export default async function ResetPasswordPage({ searchParams }: Props) {
   const { token } = await searchParams;
 
-  return <ResetPasswordForm token={token ?? ""} />;
+  return <ResetPasswordScreen token={token ?? ""} />;
 }

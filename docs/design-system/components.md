@@ -70,24 +70,24 @@ which behaves like a plain `<select>`.
 
 ## Composites (`src/` root — hand-written)
 
-Feature-shaped widgets the starter ships with. They compose primitives and
-carry product logic — edit these freely.
+Feature-shaped presentational widgets the starter ships with. They compose
+primitives and receive transport/data behavior through props — edit these freely.
 
-| Export                                                                                         | Use                                                           |
-| ---------------------------------------------------------------------------------------------- | ------------------------------------------------------------- |
-| `AuthCard`                                                                                     | centred card wrapper for auth screens                         |
-| `LoginForm`, `ChangePasswordForm`                                                              | ready auth forms (RHF + zod)                                  |
-| `TextField`, `FormError`                                                                       | labelled input + error message                                |
-| `emailField`, `nameField`, `passwordField`                                                     | shared zod schemas                                            |
-| `FilesTable`, `FileUploadForm`, `FileListCard`, `FileUploadCard`, `formatBytes`, `useFileList` | the whole files feature UI                                    |
-| `NotificationsList`, `NotificationItem`                                                        | inbox list with unread state                                  |
-| `ConfirmButton`                                                                                | button armed with an `AlertDialog` confirm                    |
-| `PageHeader`                                                                                   | page title + description block                                |
-| `Pager`                                                                                        | prev/next pagination bar (uses `Button`)                      |
-| `EmptyState`, `ErrorRetry`, `SkeletonRows`                                                     | list states                                                   |
-| `Time`, `relativeTime`                                                                         | locale-aware timestamps                                       |
-| `ThemeToggle`                                                                                  | the `.dark` toggle                                            |
-| `cn`                                                                                           | `clsx` + `tailwind-merge` (re-exported from the `cn` package) |
+| Export                                                                             | Use                                                           |
+| ---------------------------------------------------------------------------------- | ------------------------------------------------------------- |
+| `AuthCard`                                                                         | centred card wrapper for auth screens                         |
+| `LoginForm`, `ChangePasswordForm`                                                  | ready auth forms (RHF + zod)                                  |
+| `TextField`, `FormError`                                                           | labelled input + error message                                |
+| `emailField`, `nameField`, `passwordField`                                         | shared zod schemas                                            |
+| `FilesTable`, `FileUploadForm`, `FileListCard`, `FileUploadCard`, `formatFileSize` | the whole presentational files feature UI                     |
+| `NotificationsList`, `NotificationItem`                                            | inbox list with unread state                                  |
+| `ConfirmButton`                                                                    | button armed with an `AlertDialog` confirm                    |
+| `PageHeader`                                                                       | page title + description block                                |
+| `Pager`                                                                            | prev/next pagination bar (uses `Button`)                      |
+| `EmptyState`, `ErrorRetry`, `SkeletonRows`                                         | list states                                                   |
+| `Time`, `relativeTime`                                                             | locale-aware timestamps                                       |
+| `ThemeToggle`                                                                      | the `.dark` toggle                                            |
+| `cn`                                                                               | `clsx` + `tailwind-merge` (re-exported from the `cn` package) |
 
 ## Choosing where new UI goes
 

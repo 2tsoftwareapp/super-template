@@ -18,7 +18,7 @@ export const envSchema = z.object({
   ...databaseShape,
   ...mailShape,
   API_PORT: z.coerce.number().int().positive().default(3001),
-  /** Express `trust proxy`: which hops may set X-Forwarded-For (the admin BFF). */
+  /** Express `trust proxy`: which hops may set X-Forwarded-For (a BFF). */
   TRUST_PROXY: z.string().default("loopback"),
   /** Comma-separated browser origins allowed to call the API directly; empty disables CORS. */
   CORS_ORIGINS: z

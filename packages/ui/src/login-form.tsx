@@ -5,8 +5,6 @@ import type { ReactNode } from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 
-import { postJson } from "@lean/next-bff/client";
-
 import { AuthCard } from "./auth-card";
 import { emailField } from "./schemas";
 import { TextField } from "./text-field";
@@ -16,24 +14,26 @@ const schema = z.object({
   password: z.string().min(8, "At least 8 characters"),
 });
 
-type Values = z.infer<typeof schema>;
+export type LoginValues = z.infer<typeof schema>;
 
 interface LoginFormProps {
   description: string;
+  /** Performs sign-in transport; resolves to an error message or null on success. */
+  onSubmit: (values: LoginValues) => Promise<string | null>;
   /** Called after the BFF has set the session cookies; the page redirects. */
   onSuccess: () => void;
   footer?: ReactNode;
 }
 
 /** The one email+password sign-in form, shared by web and admin. */
-export function LoginForm({ description, onSuccess, footer }: LoginFormProps) {
-  const form = useForm<Values>({
+export function LoginForm({ description, onSubmit, onSuccess, footer }: LoginFormProps) {
+  const form = useForm<LoginValues>({
     resolver: zodResolver(schema),
     defaultValues: { email: "", password: "" },
   });
 
-  const onSubmit = form.handleSubmit(async (values) => {
-    const failure = await postJson("/api/auth/login", values);
+  const submit = form.handleSubmit(async (values) => {
+    const failure = await onSubmit(values);
     if (failure) {
       form.setError("root", { message: failure });
       return;
@@ -48,7 +48,7 @@ export function LoginForm({ description, onSuccess, footer }: LoginFormProps) {
       submitLabel="Sign in"
       pending={form.formState.isSubmitting}
       error={form.formState.errors.root?.message ?? null}
-      onSubmit={onSubmit}
+      onSubmit={submit}
       footer={footer}
     >
       <TextField

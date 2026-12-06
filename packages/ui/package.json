@@ -9,16 +9,14 @@
     "./cn": "./src/cn.ts",
     "./toast": "./src/toast.ts",
     "./schemas": "./src/schemas.ts",
-    "./use-file-list": "./src/use-file-list.ts",
     "./*": "./src/*.tsx",
-    "./use-notifications": "./src/use-notifications.ts"
+    "./format-file-size": "./src/format-file-size.ts"
   },
   "scripts": {
     "typecheck": "tsc -p tsconfig.json --noEmit"
   },
   "dependencies": {
     "@hookform/resolvers": "^7.0.10",
-    "@lean/next-bff": "workspace:*",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
     "cmdk": "^1.1.1",

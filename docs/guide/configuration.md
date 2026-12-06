@@ -66,15 +66,26 @@ Set `CORS_ORIGINS` only for a browser app that calls the API itself.
 
 Read on the server only; nothing here reaches the browser.
 
-| Variable           | App   | Default                 | Notes                                                  |
-| ------------------ | ----- | ----------------------- | ------------------------------------------------------ |
-| `API_INTERNAL_URL` | both  | `http://localhost:3001` | where the BFF reaches the API (without `/api/v1`)      |
-| `JWT_ACCESS_TTL`   | both  | `15m`                   | lifetime of the `access_token` cookie                  |
-| `JWT_REFRESH_TTL`  | both  | `30d`                   | lifetime of the `refresh_token` cookie                 |
-| `WEB_ORIGIN`       | web   | `http://localhost:3000` | exact `Origin` accepted on cookie-authenticated writes |
-| `ADMIN_ORIGIN`     | admin | `http://localhost:3002` | same, for the admin                                    |
-| `ADMIN_URL`        | web   | `http://localhost:3002` | link to the admin on the landing page                  |
-| `NODE_ENV`         | both  | set by Next             | `production` marks cookies `Secure` (HTTPS only)       |
+| Variable                | App   | Default                 | Notes                                                  |
+| ----------------------- | ----- | ----------------------- | ------------------------------------------------------ |
+| `API_INTERNAL_URL`      | both  | `http://localhost:3001` | where the BFF reaches the API (without `/api/v1`)      |
+| `JWT_ACCESS_TTL`        | both  | `15m`                   | lifetime of the `access_token` cookie                  |
+| `JWT_REFRESH_TTL`       | both  | `30d`                   | lifetime of the `refresh_token` cookie                 |
+| `WEB_ORIGIN`            | web   | `http://localhost:3000` | exact `Origin` accepted on cookie-authenticated writes |
+| `ADMIN_ORIGIN`          | admin | `http://localhost:3002` | same, for the admin                                    |
+| `ADMIN_URL`             | web   | `http://localhost:3002` | link to the admin on the landing page                  |
+| `SESSION_COOKIE_PREFIX` | both  | `web_` / `admin_`       | per-app cookie prefix, set in each `next.config.ts`    |
+| `NODE_ENV`              | both  | set by Next             | `production` marks cookies `Secure` (HTTPS only)       |
+
+`SESSION_COOKIE_PREFIX` differs between web and admin because cookies ignore
+the port on one host. Each app sets its value in `next.config.ts` (`web_` and
+`admin_`); it is not read from `.env.example` because the value is part of the
+app surface, not deployment configuration.
+
+When adding a variable, classify it first: secret, server config, deployment
+URL, browser public value (`NEXT_PUBLIC_*`) or test-only value. Then add its
+validation/default in the owning module, a placeholder in `.env.example`, and
+one row in the correct table in this file.
 
 The origin must match what the browser shows exactly: `http://127.0.0.1:3000`
 is not `http://localhost:3000`. A mismatch answers `403 Bad origin`.

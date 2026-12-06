@@ -9,6 +9,7 @@ const enNav = [
   { text: "API", link: "/guide/api" },
   { text: "Deploy", link: "/guide/deployment" },
   { text: "Conventions", link: "/CONVENTIONS" },
+  { text: "Web conventions", link: "/web-conventions/" },
 ];
 
 const viNav = [
@@ -17,6 +18,7 @@ const viNav = [
   { text: "API", link: "/vi/guide/api" },
   { text: "Triển khai", link: "/vi/guide/deployment" },
   { text: "Quy ước", link: "/vi/conventions" },
+  { text: "Web conventions", link: "/vi/web-conventions/" },
 ];
 
 const enSidebar = [
@@ -65,6 +67,26 @@ const enSidebar = [
     items: [
       { text: "Deployment", link: "/guide/deployment" },
       { text: "Troubleshooting", link: "/guide/troubleshooting" },
+    ],
+  },
+  {
+    text: "Web conventions",
+    items: [
+      { text: "Overview", link: "/web-conventions/" },
+      { text: "Project structure", link: "/web-conventions/project-structure" },
+      { text: "Module boundaries", link: "/web-conventions/module-boundaries" },
+      { text: "Naming", link: "/web-conventions/naming" },
+      { text: "Config and utilities", link: "/web-conventions/config-and-utilities" },
+      { text: "Composition", link: "/web-conventions/composition" },
+      { text: "Logic layers", link: "/web-conventions/logic-layers" },
+      { text: "State and effects", link: "/web-conventions/state-and-effects" },
+      { text: "Error handling", link: "/web-conventions/error-handling" },
+      { text: "Imports", link: "/web-conventions/imports" },
+      { text: "BFF routes", link: "/web-conventions/bff-routes" },
+      { text: "Data fetching", link: "/web-conventions/data-fetching" },
+      { text: "Styling", link: "/web-conventions/styling" },
+      { text: "Testing", link: "/web-conventions/testing" },
+      { text: "Enforcement", link: "/web-conventions/enforcement" },
     ],
   },
   {
@@ -122,6 +144,26 @@ const viSidebar = [
     items: [
       { text: "Triển khai", link: "/vi/guide/deployment" },
       { text: "Xử lý sự cố", link: "/vi/guide/troubleshooting" },
+    ],
+  },
+  {
+    text: "Web conventions",
+    items: [
+      { text: "Tổng quan", link: "/vi/web-conventions/" },
+      { text: "Project structure", link: "/vi/web-conventions/project-structure" },
+      { text: "Module boundaries", link: "/vi/web-conventions/module-boundaries" },
+      { text: "Naming", link: "/vi/web-conventions/naming" },
+      { text: "Config và utilities", link: "/vi/web-conventions/config-and-utilities" },
+      { text: "Composition", link: "/vi/web-conventions/composition" },
+      { text: "Logic layers", link: "/vi/web-conventions/logic-layers" },
+      { text: "State và effects", link: "/vi/web-conventions/state-and-effects" },
+      { text: "Error handling", link: "/vi/web-conventions/error-handling" },
+      { text: "Imports", link: "/vi/web-conventions/imports" },
+      { text: "BFF routes", link: "/vi/web-conventions/bff-routes" },
+      { text: "Data fetching", link: "/vi/web-conventions/data-fetching" },
+      { text: "Styling", link: "/vi/web-conventions/styling" },
+      { text: "Testing", link: "/vi/web-conventions/testing" },
+      { text: "Enforcement", link: "/vi/web-conventions/enforcement" },
     ],
   },
   {

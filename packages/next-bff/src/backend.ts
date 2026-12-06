@@ -1,4 +1,4 @@
-const API_INTERNAL_URL = process.env.API_INTERNAL_URL ?? "http://localhost:3001";
+import { apiInternalUrl } from "./backend-config";
 
 export interface ApiResult<T> {
   status: number;
@@ -14,7 +14,7 @@ const BAD_GATEWAY = {
   },
 };
 
-/** Raw call to `${API_INTERNAL_URL}/api/v1${path}`; used directly for binary downloads. */
+/** Raw call to `${apiInternalUrl}/api/v1${path}`; used directly for binary downloads. */
 export async function fetchApi(path: string, init: ApiInit = {}): Promise<Response> {
   const { accessToken, ...rest } = init;
   const headers = new Headers(rest.headers);
@@ -27,7 +27,7 @@ export async function fetchApi(path: string, init: ApiInit = {}): Promise<Respon
     headers.set("authorization", `Bearer ${accessToken}`);
   }
 
-  return fetch(`${API_INTERNAL_URL}/api/v1${path}`, { ...rest, headers, cache: "no-store" });
+  return fetch(`${apiInternalUrl}/api/v1${path}`, { ...rest, headers, cache: "no-store" });
 }
 
 /** One place that knows how to reach the API and what its envelope looks like. */

@@ -35,24 +35,30 @@ export function sendJson(path: string, method: string, body?: unknown): Promise<
   });
 }
 
-export async function errorMessage(response: Response, fallback: string): Promise<string> {
+export async function readErrorMessage(response: Response, fallback: string): Promise<string> {
   const body = (await response.json().catch(() => ({}))) as { error?: { message?: string } };
 
   return body.error?.message ?? fallback;
 }
 
-/** POSTs (or PATCHes) JSON to a BFF route; resolves to the error message to show, or null on 2xx. */
+/** Resolves a mutation response to the error message to show; network failure is explicit. */
+export async function resolveMutationError(
+  request: Promise<Response>,
+  fallback: string,
+): Promise<string | null> {
+  try {
+    const response = await request;
+    return response.ok ? null : readErrorMessage(response, fallback);
+  } catch {
+    return "Could not reach the server";
+  }
+}
+
+/** Sends a JSON mutation to a BFF route; resolves to the error message to show, or null on 2xx. */
 export async function postJson(
   path: string,
   body: unknown,
   method = "POST",
 ): Promise<string | null> {
-  const response = await sendJson(path, method, body);
-
-  return response.ok ? null : errorMessage(response, "Something went wrong, try again");
-}
-
-/** Only same-origin absolute paths may be used as post-login destinations. */
-export function returnPath(value: string | null, fallback: string): string {
-  return value?.startsWith("/") && !value.startsWith("//") ? value : fallback;
+  return resolveMutationError(sendJson(path, method, body), "Something went wrong, try again");
 }

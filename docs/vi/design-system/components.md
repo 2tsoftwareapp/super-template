@@ -70,24 +70,24 @@ hoạt động như `<select>` thường.
 
 ## Composite (`src/` root — viết tay)
 
-Widget hình-feature mà starter ship. Chúng compose primitive và mang logic
-sản phẩm — sửa thoải mái.
+Widget presentational theo feature mà starter ship. Chúng compose primitive và
+nhận data/transport behavior qua props — sửa thoải mái.
 
-| Export                                                                                         | Dùng                                                  |
-| ---------------------------------------------------------------------------------------------- | ----------------------------------------------------- |
-| `AuthCard`                                                                                     | card căn giữa cho màn auth                            |
-| `LoginForm`, `ChangePasswordForm`                                                              | form auth sẵn dùng (RHF + zod)                        |
-| `TextField`, `FormError`                                                                       | input có label + message lỗi                          |
-| `emailField`, `nameField`, `passwordField`                                                     | schema zod dùng chung                                 |
-| `FilesTable`, `FileUploadForm`, `FileListCard`, `FileUploadCard`, `formatBytes`, `useFileList` | toàn bộ UI feature files                              |
-| `NotificationsList`, `NotificationItem`                                                        | list inbox kèm trạng thái chưa đọc                    |
-| `ConfirmButton`                                                                                | nút có `AlertDialog` confirm                          |
-| `PageHeader`                                                                                   | block title + description của trang                   |
-| `Pager`                                                                                        | thanh phân trang prev/next (dùng `Button`)            |
-| `EmptyState`, `ErrorRetry`, `SkeletonRows`                                                     | trạng thái của list                                   |
-| `Time`, `relativeTime`                                                                         | timestamp theo locale                                 |
-| `ThemeToggle`                                                                                  | nút toggle `.dark`                                    |
-| `cn`                                                                                           | `clsx` + `tailwind-merge` (re-export từ package `cn`) |
+| Export                                                                             | Dùng                                                  |
+| ---------------------------------------------------------------------------------- | ----------------------------------------------------- |
+| `AuthCard`                                                                         | card căn giữa cho màn auth                            |
+| `LoginForm`, `ChangePasswordForm`                                                  | form auth sẵn dùng (RHF + zod)                        |
+| `TextField`, `FormError`                                                           | input có label + message lỗi                          |
+| `emailField`, `nameField`, `passwordField`                                         | schema zod dùng chung                                 |
+| `FilesTable`, `FileUploadForm`, `FileListCard`, `FileUploadCard`, `formatFileSize` | toàn bộ UI presentational feature files               |
+| `NotificationsList`, `NotificationItem`                                            | list inbox kèm trạng thái chưa đọc                    |
+| `ConfirmButton`                                                                    | nút có `AlertDialog` confirm                          |
+| `PageHeader`                                                                       | block title + description của trang                   |
+| `Pager`                                                                            | thanh phân trang prev/next (dùng `Button`)            |
+| `EmptyState`, `ErrorRetry`, `SkeletonRows`                                         | trạng thái của list                                   |
+| `Time`, `relativeTime`                                                             | timestamp theo locale                                 |
+| `ThemeToggle`                                                                      | nút toggle `.dark`                                    |
+| `cn`                                                                               | `clsx` + `tailwind-merge` (re-export từ package `cn`) |
 
 ## Chọn chỗ cho UI mới
 

@@ -26,20 +26,10 @@ import {
   TableRow,
 } from "@lean/ui/primitives/table";
 import { Time } from "@lean/ui/relative-time";
+import type { JobContract } from "@lean/next-bff/contracts";
 import { StatusBadge } from "@/components/status-badge";
 
-export interface Job {
-  id: string;
-  type: string;
-  status: string;
-  attempts: number;
-  maxAttempts: number;
-  lastError: string | null;
-  payload: unknown;
-  result: unknown;
-  runAt: string;
-  createdAt: string;
-}
+type Job = JobContract;
 
 function JsonBlock({ label, value }: { label: string; value: unknown }) {
   return (

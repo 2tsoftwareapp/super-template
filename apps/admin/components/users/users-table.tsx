@@ -31,15 +31,10 @@ import {
   TableHeader,
   TableRow,
 } from "@lean/ui/primitives/table";
+import type { UserContract } from "@lean/next-bff/contracts";
 import { StatusBadge } from "@/components/status-badge";
 
-export interface User {
-  id: string;
-  email: string;
-  displayName: string;
-  role: string;
-  status: string;
-}
+type User = UserContract;
 
 interface UsersTableProps {
   users: User[];

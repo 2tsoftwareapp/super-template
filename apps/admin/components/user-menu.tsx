@@ -2,8 +2,8 @@
 
 import { ChevronsUpDown, LogOut, UserRound } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { meResponseSchema } from "@lean/next-bff/contracts";
-import { useApiResource } from "@lean/next-bff/resource";
+import { logout } from "@lean/next-bff/auth-actions";
+import { useCurrentUser } from "@lean/next-bff/use-current-user";
 
 import { Avatar, AvatarFallback } from "@lean/ui/primitives/avatar";
 import {
@@ -16,13 +16,9 @@ import {
 } from "@lean/ui/primitives/dropdown-menu";
 import { SidebarMenu, SidebarMenuButton, SidebarMenuItem } from "@lean/ui/primitives/sidebar";
 import { Skeleton } from "@lean/ui/primitives/skeleton";
+import { toast } from "@lean/ui/toast";
 
-interface Me {
-  email: string;
-  displayName: string;
-}
-
-function initials(name: string, email: string): string {
+function userInitials(name: string, email: string): string {
   const source = name || email;
   return source
     .split(/[\s@]+/)
@@ -54,15 +50,14 @@ function MenuError({ onRetry }: { onRetry: () => void }) {
 
 export function UserMenu() {
   const router = useRouter();
-  const { data, error, reload } = useApiResource(
-    "/api/auth/me",
-    meResponseSchema,
-    "Account unavailable",
-  );
-  const me: Me | null = data?.data ?? null;
+  const { user: me, error, reload } = useCurrentUser();
 
   async function signOut(): Promise<void> {
-    await fetch("/api/auth/logout", { method: "POST" });
+    const failure = await logout();
+    if (failure) {
+      toast.error(failure);
+      return;
+    }
     router.push("/login");
     router.refresh();
   }
@@ -78,7 +73,7 @@ export function UserMenu() {
             <SidebarMenuButton size="lg" aria-label="Account menu">
               <Avatar className="size-8">
                 <AvatarFallback>
-                  {initials(me.displayName, me.email) || <UserRound className="size-4" />}
+                  {userInitials(me.displayName, me.email) || <UserRound className="size-4" />}
                 </AvatarFallback>
               </Avatar>
               <span className="grid flex-1 text-left text-sm leading-tight">

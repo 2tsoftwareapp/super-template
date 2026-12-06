@@ -9,21 +9,26 @@ import { FormError } from "@lean/ui/form-error";
 import { Button } from "@lean/ui/primitives/button";
 import { nameField } from "@lean/ui/schemas";
 import { TextField } from "@lean/ui/text-field";
-import { postJson } from "@lean/next-bff/client";
 
 const schema = z.object({ displayName: nameField });
 
 type Values = z.infer<typeof schema>;
 
-export function ProfileForm({ email, displayName }: { email: string; displayName: string }) {
+interface ProfileFormProps {
+  email: string;
+  displayName: string;
+  onSubmit: (values: Values) => Promise<string | null>;
+}
+
+export function ProfileForm({ email, displayName, onSubmit }: ProfileFormProps) {
   const [saved, setSaved] = useState(false);
   const form = useForm<Values>({
     resolver: zodResolver(schema),
     defaultValues: { displayName },
   });
 
-  const onSubmit = form.handleSubmit(async (values) => {
-    const failure = await postJson("/api/auth/me", values, "PATCH");
+  const submit = form.handleSubmit(async (values) => {
+    const failure = await onSubmit(values);
     if (failure) {
       form.setError("root", { message: failure });
       return;
@@ -32,7 +37,7 @@ export function ProfileForm({ email, displayName }: { email: string; displayName
   });
 
   return (
-    <form onSubmit={onSubmit} className="grid max-w-sm gap-4">
+    <form onSubmit={submit} className="grid max-w-sm gap-4">
       <TextField id="email" label="Email" value={email} disabled readOnly />
       <TextField
         id="display-name"
