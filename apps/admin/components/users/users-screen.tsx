@@ -6,7 +6,7 @@ import type { UserContract } from "@lean/next-bff/contracts";
 
 import { ErrorRetry } from "@lean/ui/components/feedback/error-retry";
 import { PageHeader } from "@lean/ui/components/layout/page-header";
-import { Pager } from "@lean/ui/components/layout/pager";
+import { WorkspacePageHeader, WorkspacePagination } from "@/components/workspace-layout";
 import { Button } from "@lean/ui/primitives/button";
 import {
   Dialog,
@@ -45,12 +45,12 @@ function UsersToolbar({
 }: ToolbarProps) {
   const [open, setOpen] = useState(false);
   return (
-    <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+    <div className="flex flex-wrap items-center gap-3">
       <Input
         type="search"
         aria-label="Search users"
         placeholder="Search by email or name"
-        className="sm:max-w-xs"
+        className="basis-full sm:max-w-xs sm:basis-auto"
         value={search}
         onChange={(event) => onSearchChange(event.target.value)}
       />
@@ -73,7 +73,7 @@ function UsersToolbar({
       </div>
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogTrigger asChild>
-          <Button className="sm:ml-auto">
+          <Button className="ml-auto">
             <Plus />
             New user
           </Button>
@@ -115,9 +115,7 @@ function UserListCard(props: ListCardProps) {
         ) : (
           <UsersTable users={users} onToggleStatus={onToggleStatus} onDelete={onDelete} />
         )}
-        <div className="pt-4">
-          <Pager page={meta.page} totalPages={meta.totalPages} onPageChange={onPageChange} />
-        </div>
+        <WorkspacePagination meta={meta} loading={loading} onPageChange={onPageChange} />
       </div>
     </div>
   );
@@ -161,17 +159,19 @@ export function UsersScreen() {
 
   return (
     <div className="space-y-4">
-      <PageHeader
-        title={`Users (${meta.total})`}
-        description="Accounts that can sign in to the API."
-      />
-      <UsersToolbar
-        search={search}
-        status={status}
-        onSearchChange={setSearch}
-        onStatusChange={setStatus}
-        onCreateUser={submitCreate}
-      />
+      <WorkspacePageHeader>
+        <PageHeader
+          title={`Users (${meta.total})`}
+          description="Manage your people, roles and access to the workspace."
+        />
+        <UsersToolbar
+          search={search}
+          status={status}
+          onSearchChange={setSearch}
+          onStatusChange={setStatus}
+          onCreateUser={submitCreate}
+        />
+      </WorkspacePageHeader>
       {error ? <ErrorRetry message={error} onRetry={() => void reload()} /> : null}
       <UserListCard
         users={users}

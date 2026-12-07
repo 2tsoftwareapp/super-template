@@ -11,16 +11,16 @@ rm -rf .git && git init && git add . && git commit -m "Start from super-template
 
 ## 2. Tên
 
-| Cái gì             | Ở đâu                                                                    | Giá trị template              |
-| ------------------ | ------------------------------------------------------------------------ | ----------------------------- |
-| Package gốc        | `name` trong `package.json`                                              | `super-template-lean`         |
-| Workspace scope    | `name` trong mọi `package.json`, import `@lean/*`                        | `@lean/…`                     |
-| Compose project    | `name:` trong `compose.prod.yaml`                                        | `lean-prod`                   |
-| Database local     | `docker-compose.yml`, `DATABASE_URL` trong `.env.example`                | `lean`                        |
-| Title web và admin | `metadata` trong `apps/*/app/layout.tsx`, copy ở `apps/web/app/page.tsx` | "Lean Template", "Lean Admin" |
-| Người gửi mail     | `MAIL_FROM`                                                              | `no-reply@example.local`      |
-| Docs site          | `docs/.vitepress/config.mts` (`title`, `base`, repo link)                | `super-template`              |
-| Chủ sở hữu license | `LICENSE`                                                                |                               |
+| Cái gì             | Ở đâu                                                                    | Giá trị template                         |
+| ------------------ | ------------------------------------------------------------------------ | ---------------------------------------- |
+| Package gốc        | `name` trong `package.json`                                              | `super-template-lean`                    |
+| Workspace scope    | `name` trong mọi `package.json`, import `@lean/*`                        | `@lean/…`                                |
+| Compose project    | `name:` trong `compose.prod.yaml`                                        | `lean-prod`                              |
+| Database local     | `docker-compose.yml`, `DATABASE_URL` trong `.env.example`                | `lean`                                   |
+| Title web và admin | `metadata` trong `apps/*/app/layout.tsx`, copy ở `apps/web/app/page.tsx` | "Super Template", "Super Template Admin" |
+| Người gửi mail     | `MAIL_FROM`                                                              | `no-reply@example.local`                 |
+| Docs site          | `docs/.vitepress/config.mts` (`title`, `base`, repo link)                | `super-template`                         |
+| Chủ sở hữu license | `LICENSE`                                                                |                                          |
 
 Đổi scope `@lean` là tuỳ chọn. Nếu làm, thay tất cả một lượt rồi cài lại:
 
@@ -38,11 +38,11 @@ bun run check
 | Cái gì           | Ở đâu                                                                              | Giá trị template               |
 | ---------------- | ---------------------------------------------------------------------------------- | ------------------------------ |
 | Dart package     | `name` trong `apps/mobile/pubspec.yaml` (và import `package:`)                     | `lean_mobile`                  |
-| Title app        | `title` trong `lib/main.dart`                                                      | `Lean Template`                |
+| Title app        | `title` trong `lib/main.dart`                                                      | `Super Template`               |
 | Android id       | `namespace` và `applicationId` trong `android/app/build.gradle.kts`, folder Kotlin | `app.twotsoftware.lean_mobile` |
-| Android label    | `android:label` trong `android/app/src/main/AndroidManifest.xml`                   | `lean_mobile`                  |
+| Android label    | `android:label` trong `android/app/src/main/AndroidManifest.xml`                   | `Super Template`               |
 | iOS bundle id    | `PRODUCT_BUNDLE_IDENTIFIER` trong Xcode (target Runner)                            | `app.twotsoftware.leanMobile`  |
-| Tên hiển thị iOS | `CFBundleDisplayName` trong `ios/Runner/Info.plist`                                | `Lean Mobile`                  |
+| Tên hiển thị iOS | `CFBundleDisplayName` trong `ios/Runner/Info.plist`                                | `Super Template`               |
 
 Application id và bundle id không đổi được sau release store đầu tiên.
 Chạy `flutter analyze && flutter test` sau đó.

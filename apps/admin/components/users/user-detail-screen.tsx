@@ -6,6 +6,7 @@ import { FormError } from "@lean/ui/components/feedback/form-error";
 import { Card, CardContent, CardHeader, CardTitle } from "@lean/ui/primitives/card";
 import { PageHeader } from "@lean/ui/components/layout/page-header";
 import { toast } from "@lean/ui/lib/toast";
+import { WorkspacePageHeader } from "@/components/workspace-layout";
 import { updateUser } from "./user-actions";
 import { UserEditForm, type UserEditValues } from "./user-edit-form";
 import { useUserDetail } from "./use-user-detail";
@@ -29,7 +30,9 @@ export function UserDetailScreen({ id }: { id: string }) {
 
   return (
     <div className="space-y-4">
-      <PageHeader title={user?.email ?? "User"} description="Edit the display name and role." />
+      <WorkspacePageHeader>
+        <PageHeader title={user?.email ?? "User"} description="Edit the display name and role." />
+      </WorkspacePageHeader>
       <FormError message={error} />
       {user ? (
         <Card>

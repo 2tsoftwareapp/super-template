@@ -117,6 +117,37 @@ Migrations run before the new API starts. Write them so the previous API
 version keeps working while they apply (add columns before using them; drop
 them a release later).
 
+### Table naming migration 0007
+
+This upgrade is a coordinated rename, not a rolling-compatible change. Back up
+Postgres and verify the backup can be restored before starting. Put the web,
+admin and mobile entry points into maintenance mode; stop API and worker, then
+build the new images and run the migration before restarting either process.
+Do not use the ordinary rolling update procedure for this upgrade.
+
+```bash
+docker compose -f compose.prod.yaml --env-file .env.production stop api worker
+docker compose -f compose.prod.yaml --env-file .env.production build
+docker compose -f compose.prod.yaml --env-file .env.production run --rm migrate
+docker compose -f compose.prod.yaml --env-file .env.production up -d
+```
+
+Migration `0007_classified-table-names.sql` renames six tables plus their
+constraints/indexes in one transaction. No rows are rewritten or removed; no
+compatibility views are installed. The lock timeout is five seconds: if it cannot
+acquire the required locks, the transaction fails without a partial rename.
+Resolve long-running transactions before retrying. Check API health, sign-in,
+file listing, notifications and one queue claim before reopening traffic.
+
+If migration fails, keep the old images and retry only after resolving the
+cause; the failed transaction leaves old names intact. If the new application
+fails after the migration commits, keep traffic stopped and prefer a forward
+fix. To return to old binaries, a DBA must prepare a new reverse-rename migration
+(including constraints and indexes); do not edit `0007` or the migration journal.
+Restore the verified pre-upgrade backup into a separate database if a forward fix
+is not possible, and reconcile any post-upgrade writes before switching over.
+A binary-only rollback is not compatible with the renamed schema.
+
 ## Logs and health
 
 - `NODE_ENV=production` makes the API and worker log one JSON object per line,

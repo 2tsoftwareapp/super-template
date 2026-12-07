@@ -7,6 +7,7 @@ import { FileListCard, FileUploadCard } from "@lean/ui/components/files/file-car
 import type { FileRow } from "@lean/ui/components/files/files-table";
 import { PageHeader } from "@lean/ui/components/layout/page-header";
 import { toast } from "@lean/ui/lib/toast";
+import { WorkspacePageHeader, WorkspacePagination } from "@/components/workspace-layout";
 
 export function FilesScreen() {
   const {
@@ -30,10 +31,12 @@ export function FilesScreen() {
 
   return (
     <div className="space-y-4">
-      <PageHeader
-        title={`Files (${meta.total})`}
-        description="Every upload stored by the API; admins see uploads from all users."
-      />
+      <WorkspacePageHeader>
+        <PageHeader
+          title={`Files (${meta.total})`}
+          description="A shared view of uploaded documents and images. Manage files across all accounts."
+        />
+      </WorkspacePageHeader>
       <FileUploadCard
         onUpload={uploadFile}
         onUploaded={() => toast.success("File uploaded")}
@@ -47,6 +50,7 @@ export function FilesScreen() {
         downloadHref={(file) => downloadHref(file.id)}
         onDelete={(file) => void remove(file)}
         onPageChange={setPage}
+        pagination={<WorkspacePagination meta={meta} loading={loading} onPageChange={setPage} />}
       />
     </div>
   );

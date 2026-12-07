@@ -186,6 +186,53 @@ frontend surface, derive repeated literal choices from one exported list.
   `isUniqueViolation` / `isForeignKeyViolation`; a pre-read is not a check.
 - New column = new migration (`bun run --filter @lean/db generate`).
 
+### Physical names and table categories
+
+Physical objects use lower-case English `snake_case`, at most 63 bytes. Prefixes
+classify the data lifecycle; they do not appear in TypeScript exports or API paths.
+This project keeps plural entity names (`m_users`), including for new tables.
+
+| Prefix | Category                                   | Use when                                                      |
+| ------ | ------------------------------------------ | ------------------------------------------------------------- |
+| `m_`   | Master / マスタ                            | A maintained identity or reference used by other records      |
+| `t_`   | Transaction / トランザクション             | An event, request or durable operational state                |
+| `w_`   | Work / ワーク                              | Rebuildable intermediate data with an explicit cleanup policy |
+| `v_`   | View / ビュー                              | An actual SQL view, not a stored table                        |
+| `mv_`  | Materialized view / マテリアライズドビュー | A materialized query with an explicit refresh policy          |
+
+Classify by purpose, not update frequency. Master rows may change; a short-lived
+session is still an authoritative security record, not disposable work data.
+Jobs retain retries, results and failure history, so the queue is transactional.
+Do not create unused work tables or views to fill out the prefix list. Summary,
+history and relation tables use `t_` unless a documented lifecycle justifies a
+different category; `s_`, `h_` and `r_` are not additional conventions here.
+
+| Logical name                      | Physical table      | Drizzle export   |
+| --------------------------------- | ------------------- | ---------------- |
+| User / 利用者                     | `m_users`           | `users`          |
+| Session / セッション              | `t_sessions`        | `sessions`       |
+| Password reset / パスワード再設定 | `t_password_resets` | `passwordResets` |
+| Upload / アップロード             | `t_files`           | `files`          |
+| Notification / 通知               | `t_notifications`   | `notifications`  |
+| Job / ジョブ                      | `t_jobs`            | `jobs`           |
+
+- Keep common columns consistent: `id`, `<entity>_id`, `created_at`, `updated_at`;
+  timestamps use `_at`, byte counts `_bytes`, booleans `is_`/`has_` where applicable.
+- Keep existing meaningful `role`, `status` and `type` values. Do not translate
+  columns into romaji or introduce numeric `kbn`/`cd` codes without a domain need.
+- Indexes and constraints include the physical table name, with `_idx`, `_key`,
+  `_unique`, `_pkey` or `_fk` suffixes. Follow Drizzle's generated constraint names;
+  do not mix in a second `i_`/`k_` scheme.
+- Drizzle's internal migration journal is tool-owned and exempt from these prefixes.
+- Raw SQL interpolates the Drizzle table object (`sql\`UPDATE ${jobs} ...\``),
+  rather than repeating the physical name. Operational SQL uses the physical name.
+- `src/__tests__/schema.spec.ts` in `packages/db` checks the table catalog.
+
+These are project choices informed by [GiXo's naming guidance](https://www.gixo.jp/blog/12383/)
+and [Future Architect's PostgreSQL guidelines](https://future-architect.github.io/arch-guidelines/documents/forDB/postgresql_guidelines.html),
+not a universal Japanese standard. Both distinguish master, transaction and work
+by purpose. GiXo also documents view/materialized-view prefixes.
+
 ## UI package
 
 The detailed frontend contract lives in

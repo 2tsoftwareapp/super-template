@@ -177,7 +177,7 @@ const viSidebar = [
 
 export default withMermaid({
   ...defineConfig({
-    title: "super-template",
+    title: "Super Template",
     description:
       "Lean four-surface starter: NestJS API, Next.js web and admin, Flutter mobile, Postgres worker.",
     base: "/super-template/",

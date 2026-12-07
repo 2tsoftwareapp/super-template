@@ -85,7 +85,10 @@ void main() {
 
     await api.login('a@example.local', 'password1');
 
-    await expectLater(api.logout(), throwsA(isA<http.ClientException>()));
+    await expectLater(
+        api.logout(),
+        throwsA(isA<ApiException>()
+            .having((error) => error.code, 'code', 'network_error')));
     expect(api.session, isNull);
     expect(
         await const FlutterSecureStorage().read(key: 'refresh_token'), isNull);

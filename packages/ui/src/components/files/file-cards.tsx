@@ -42,6 +42,7 @@ export function FileListCard({
   downloadHref,
   onDelete,
   onPageChange,
+  pagination,
   footer,
 }: {
   files: FileRow[];
@@ -50,6 +51,7 @@ export function FileListCard({
   downloadHref: (file: FileRow) => string;
   onDelete: (file: FileRow) => void;
   onPageChange: (page: number) => void;
+  pagination?: ReactNode;
   footer?: ReactNode;
 }) {
   return (
@@ -60,7 +62,9 @@ export function FileListCard({
         ) : (
           <FilesTable files={files} downloadHref={downloadHref} onDelete={onDelete} />
         )}
-        <Pager page={meta.page} totalPages={meta.totalPages} onPageChange={onPageChange} />
+        {pagination ?? (
+          <Pager page={meta.page} totalPages={meta.totalPages} onPageChange={onPageChange} />
+        )}
         {footer}
       </CardContent>
     </Card>

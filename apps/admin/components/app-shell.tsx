@@ -1,18 +1,15 @@
 "use client";
 
-import { SidebarInset, SidebarProvider } from "@lean/ui/primitives/sidebar";
+import { SidebarProvider } from "@lean/ui/primitives/sidebar";
 import { AppSidebar } from "@/components/app-sidebar";
-import { SiteHeader } from "@/components/site-header";
+import { WorkspaceLayout } from "@/components/workspace-layout";
 
 /** Sidebar chrome for authenticated console routes; auth routes stay outside this layout. */
 export function AppShell({ children }: { children: React.ReactNode }) {
   return (
-    <SidebarProvider>
+    <SidebarProvider className="h-dvh min-h-0 overflow-hidden [--workspace-footer-height:4rem] [--workspace-header-height:4rem]">
       <AppSidebar />
-      <SidebarInset>
-        <SiteHeader />
-        <div className="flex-1 p-4 md:p-6">{children}</div>
-      </SidebarInset>
+      <WorkspaceLayout>{children}</WorkspaceLayout>
     </SidebarProvider>
   );
 }

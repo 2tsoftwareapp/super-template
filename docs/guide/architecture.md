@@ -105,25 +105,25 @@ Schema: `packages/db/src/schema.ts`.
 
 ```mermaid
 erDiagram
-  users ||--o{ sessions : "refresh tokens"
-  users ||--o{ password_resets : "reset tokens"
-  users ||--o{ files : uploads
-  users ||--o{ notifications : receives
-  users {
+  m_users ||--o{ t_sessions : "refresh tokens"
+  m_users ||--o{ t_password_resets : "reset tokens"
+  m_users ||--o{ t_files : uploads
+  m_users ||--o{ t_notifications : receives
+  m_users {
     uuid id PK
     text email
     text role
     text status
     timestamptz tokens_valid_after
   }
-  sessions {
+  t_sessions {
     uuid id PK
     uuid user_id FK
     text refresh_token_hash
     timestamptz expires_at
     timestamptz revoked_at
   }
-  jobs {
+  t_jobs {
     uuid id PK
     text type
     jsonb payload
@@ -133,14 +133,19 @@ erDiagram
   }
 ```
 
-| Table             | Holds                                                             |
-| ----------------- | ----------------------------------------------------------------- |
-| `users`           | email, password hash, role, status, `tokens_valid_after`          |
-| `sessions`        | one row per refresh token (hash only), with expiry and revocation |
-| `password_resets` | hashed single-use reset tokens, one hour lifetime                 |
-| `jobs`            | the queue: type, payload, status, attempts, `run_at`, last error  |
-| `files`           | upload metadata; bytes live under `STORAGE_DIR`                   |
-| `notifications`   | per-user in-app messages with `read_at`                           |
+| Table               | Holds                                                             |
+| ------------------- | ----------------------------------------------------------------- |
+| `m_users`           | email, password hash, role, status, `tokens_valid_after`          |
+| `t_sessions`        | one row per refresh token (hash only), with expiry and revocation |
+| `t_password_resets` | hashed single-use reset tokens, one hour lifetime                 |
+| `t_jobs`            | queue type, payload, status, attempts, `run_at` and last error    |
+| `t_files`           | upload metadata; bytes live under `STORAGE_DIR`                   |
+| `t_notifications`   | per-user in-app messages with `read_at`                           |
+
+`m_` means master; `t_` means transactional/operational data. Work tables (`w_`),
+views (`v_`) and materialized views (`mv_`) are reserved for those object types.
+See [Database conventions](../CONVENTIONS#physical-names-and-table-categories)
+for the classification and naming rules.
 
 A schema change is a new migration:
 

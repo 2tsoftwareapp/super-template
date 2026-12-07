@@ -14,7 +14,8 @@ uploads with Bearer tokens.
 
 - `lib/api.dart` is the typed `/api/v1` client.
 - `lib/session_store.dart` persists tokens.
-- `lib/screens/` contains startup, login, home, files and notifications.
+- `lib/screens/` contains startup, login, workspace tabs, profile and security.
+- `lib/workspace_theme.dart` defines the shared light/dark Material 3 theme.
 - `test/` contains widget tests.
 
 ## Invariants and gotchas
@@ -34,4 +35,6 @@ flutter test
 dart format --set-exit-if-changed .
 ```
 
-Run with `flutter run`; sign in as the seeded admin or demo user.
+Use Flutter 3.44.6 to match CI. Run with `flutter run`.
+The live iOS capture test is `integration_test/screenshots_test.dart`; its driver
+writes PNGs for docs. Setup and capture commands: `docs/guide/mobile.md`.

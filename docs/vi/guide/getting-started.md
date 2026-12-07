@@ -10,7 +10,7 @@ và app mobile — kèm database, admin đã seed và hộp thư mail local.
 | Bun     | 1.3+    | package manager và script runner (`curl -fsSL bun.sh/install \| bash`) |
 | Node.js | 24      | runtime cho API, worker, Next.js và Vitest                             |
 | Docker  | bản mới | Postgres 18 và Mailpit cho dev local                                   |
-| Flutter | stable  | chỉ cho `apps/mobile`                                                  |
+| Flutter | 3.44.6  | chỉ cho `apps/mobile`                                                  |
 
 Bất kỳ Postgres nào truy cập được qua `DATABASE_URL` đều thay được Docker.
 

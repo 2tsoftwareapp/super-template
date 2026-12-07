@@ -46,7 +46,7 @@ function Hero({ signedIn }: { signedIn: boolean }) {
           NestJS · Next.js · Flutter · Postgres
         </Badge>
         <h1 className="text-4xl font-bold tracking-tight text-balance sm:text-5xl">
-          Lean full-stack template
+          Super Template
         </h1>
         <p className="max-w-xl text-lg leading-relaxed text-muted-foreground text-pretty">
           Four surfaces, one API: this landing page, an operations console, a Flutter app and the

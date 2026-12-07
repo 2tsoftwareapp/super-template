@@ -16,8 +16,8 @@ const fontSans = Be_Vietnam_Pro({
 
 export const metadata: Metadata = {
   title: {
-    default: "Lean Admin",
-    template: "%s · Lean Admin",
+    default: "Super Template Admin",
+    template: "%s · Super Template Admin",
   },
   description: "Operations console for the lean template.",
   robots: { index: false, follow: false },
@@ -27,7 +27,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   const nonce = (await headers()).get("x-nonce") ?? undefined;
 
   return (
-    <html lang="en" className={fontSans.variable}>
+    <html lang="en" className={fontSans.variable} suppressHydrationWarning>
       <body className="flex min-h-screen flex-col bg-muted/40">
         <script
           nonce={nonce}

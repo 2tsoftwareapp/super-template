@@ -54,6 +54,20 @@ for (const app of [
       expect(dark.htmlAlpha).toBe(1);
     });
 
+    test("restored dark mode does not produce hydration errors", async ({ page }) => {
+      const errors: string[] = [];
+      page.on("console", (message) => {
+        if (message.type() === "error" && /hydrat|server rendered/i.test(message.text())) {
+          errors.push(message.text());
+        }
+      });
+      await page.addInitScript(() => localStorage.setItem("theme", "dark"));
+      await page.reload();
+      await page.waitForLoadState("networkidle");
+      await expect(page.locator("html")).toHaveClass(/dark/);
+      expect(errors).toEqual([]);
+    });
+
     test("form controls are themed, not browser defaults", async ({ page }) => {
       const input = page.locator("input#email");
       await expect(input).toBeVisible();
@@ -65,6 +79,53 @@ for (const app of [
       const bg = await submit.evaluate((el) => getComputedStyle(el).backgroundColor);
       expect(bg).not.toBe("rgba(0, 0, 0, 0)");
     });
+  });
+}
+
+for (const theme of ["light", "dark"]) {
+  test(`admin uses the default neutral palette in ${theme} mode`, async ({ page }) => {
+    await page.goto(`${ADMIN}/login`);
+    await page.waitForLoadState("networkidle");
+    await page.evaluate(
+      (dark) => document.documentElement.classList.toggle("dark", dark),
+      theme === "dark",
+    );
+    const colors = await page.evaluate(() => {
+      const style = getComputedStyle(document.documentElement);
+      const canvas = document.createElement("canvas");
+      canvas.width = canvas.height = 1;
+      const context = canvas.getContext("2d");
+      if (!context) throw new Error("Canvas color sampling is unavailable");
+      return [
+        "background",
+        "foreground",
+        "card",
+        "popover",
+        "primary",
+        "primary-foreground",
+        "secondary",
+        "muted",
+        "muted-foreground",
+        "accent",
+        "border",
+        "input",
+        "ring",
+        "sidebar",
+        "sidebar-foreground",
+        "sidebar-accent",
+        "sidebar-accent-foreground",
+      ].map((token) => {
+        context.fillStyle = "#000";
+        context.fillRect(0, 0, 1, 1);
+        context.fillStyle = style.getPropertyValue(`--${token}`).trim();
+        context.fillRect(0, 0, 1, 1);
+        const channels = Array.from(context.getImageData(0, 0, 1, 1).data).slice(0, 3);
+        return { token, spread: Math.max(...channels) - Math.min(...channels) };
+      });
+    });
+    for (const { token, spread } of colors) {
+      expect(spread, `${theme} --${token} must be achromatic`).toBeLessThanOrEqual(1);
+    }
   });
 }
 

@@ -4,7 +4,7 @@
 
 - **Access token**: JWT, chỉ HS256, thời hạn `JWT_ACCESS_TTL` (15 phút mặc định).
 - **Refresh token**: giá trị random opaque; chỉ hash SHA-256 được lưu trong
-  `sessions`. Thời hạn `JWT_REFRESH_TTL` (30 ngày).
+  `t_sessions`. Thời hạn `JWT_REFRESH_TTL` (30 ngày).
 
 `JwtAuthGuard` load user từ database trên mọi request đã xác thực:
 

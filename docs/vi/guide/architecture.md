@@ -104,25 +104,25 @@ Schema: `packages/db/src/schema.ts`.
 
 ```mermaid
 erDiagram
-  users ||--o{ sessions : "refresh tokens"
-  users ||--o{ password_resets : "reset tokens"
-  users ||--o{ files : uploads
-  users ||--o{ notifications : receives
-  users {
+  m_users ||--o{ t_sessions : "refresh tokens"
+  m_users ||--o{ t_password_resets : "reset tokens"
+  m_users ||--o{ t_files : uploads
+  m_users ||--o{ t_notifications : receives
+  m_users {
     uuid id PK
     text email
     text role
     text status
     timestamptz tokens_valid_after
   }
-  sessions {
+  t_sessions {
     uuid id PK
     uuid user_id FK
     text refresh_token_hash
     timestamptz expires_at
     timestamptz revoked_at
   }
-  jobs {
+  t_jobs {
     uuid id PK
     text type
     jsonb payload
@@ -132,14 +132,18 @@ erDiagram
   }
 ```
 
-| Bảng              | Chứa                                                             |
-| ----------------- | ---------------------------------------------------------------- |
-| `users`           | email, password hash, role, status, `tokens_valid_after`         |
-| `sessions`        | một row cho một refresh token (chỉ hash), kèm hết hạn và thu hồi |
-| `password_resets` | reset token đã hash, dùng một lần, sống một giờ                  |
-| `jobs`            | queue: type, payload, status, attempts, `run_at`, lỗi cuối       |
-| `files`           | metadata upload; bytes nằm dưới `STORAGE_DIR`                    |
-| `notifications`   | tin nhắn in-app theo user, kèm `read_at`                         |
+| Bảng                | Chứa                                                        |
+| ------------------- | ----------------------------------------------------------- |
+| `m_users`           | email, password hash, role, status, `tokens_valid_after`    |
+| `t_sessions`        | refresh token đã hash, thời điểm hết hạn và thu hồi         |
+| `t_password_resets` | reset token đã hash, dùng một lần, sống một giờ             |
+| `t_jobs`            | loại job, payload, trạng thái, attempts, `run_at`, lỗi cuối |
+| `t_files`           | metadata upload; bytes nằm dưới `STORAGE_DIR`               |
+| `t_notifications`   | thông báo theo người dùng, kèm `read_at`                    |
+
+`m_` là master; `t_` là dữ liệu phát sinh/vận hành. `w_`, `v_`, `mv_` dành cho
+work table, SQL view và materialized view tương ứng. Xem
+[Quy ước database](../conventions#ten-vat-ly-va-phan-loai-bang) để phân loại bảng mới.
 
 Thay đổi schema là một migration mới:
 

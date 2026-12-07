@@ -17,19 +17,19 @@ const fontSans = Be_Vietnam_Pro({
 
 export const metadata: Metadata = {
   title: {
-    default: "Lean Template",
-    template: "%s · Lean Template",
+    default: "Super Template",
+    template: "%s · Super Template",
   },
   description: "A lean full-stack starter with auth, files, jobs and notifications.",
   openGraph: {
-    title: "Lean Template",
+    title: "Super Template",
     description: "A lean full-stack starter with auth, files, jobs and notifications.",
     type: "website",
-    siteName: "Lean Template",
+    siteName: "Super Template",
   },
   twitter: {
     card: "summary",
-    title: "Lean Template",
+    title: "Super Template",
     description: "A lean full-stack starter with auth, files, jobs and notifications.",
   },
 };
@@ -38,7 +38,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   const nonce = (await headers()).get("x-nonce") ?? undefined;
 
   return (
-    <html lang="en" className={fontSans.variable}>
+    <html lang="en" className={fontSans.variable} suppressHydrationWarning>
       <body className="flex min-h-screen flex-col">
         <script
           nonce={nonce}

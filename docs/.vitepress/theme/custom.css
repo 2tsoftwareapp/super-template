@@ -88,3 +88,36 @@
   margin: auto;
   user-select: none;
 }
+
+.mobile-gallery {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 24px;
+  margin: 24px 0;
+}
+
+.mobile-gallery figure {
+  margin: 0;
+  min-width: 0;
+}
+
+.mobile-gallery img {
+  width: 100%;
+  aspect-ratio: 1206 / 2622;
+  border: 1px solid var(--vp-c-divider);
+  border-radius: 12px;
+}
+
+.mobile-gallery figcaption {
+  margin-top: 12px;
+  color: var(--vp-c-text-2);
+  font-size: 14px;
+  text-align: center;
+}
+
+@media (max-width: 640px) {
+  .mobile-gallery {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+  }
+}

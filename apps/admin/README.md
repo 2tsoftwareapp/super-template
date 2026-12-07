@@ -20,6 +20,12 @@ Administration console Next.js surface plus its cookie-authenticated BFF routes.
 
 - The proxy is a UX gate only; it reads the JWT role without verifying it.
 - Browser code calls only this app's `/api/*` routes.
+- Admin inherits the shared neutral light/dark palette from `@lean/ui`; app CSS
+  adjusts layout and density without introducing a branded color palette.
+- Console pages share `WorkspaceLayout`: global header, `WorkspacePageHeader`
+  and footer stay in the viewport; only `workspace-content` scrolls.
+- List screens render `WorkspacePagination` into the shared footer. Keep page
+  titles, filters and primary actions inside `WorkspacePageHeader`.
 - Screens own mutation outcome placement; forms return `string | null` errors.
 - `ADMIN_ORIGIN` must exactly match the browser origin or writes fail with 403.
 

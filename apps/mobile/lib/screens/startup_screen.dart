@@ -36,11 +36,15 @@ class _StartupScreenState extends State<StartupScreen> {
               body: Center(child: CircularProgressIndicator()));
         }
 
-        final session = snapshot.data;
-
-        return session == null
-            ? LoginScreen(api: widget.api)
-            : HomeScreen(api: widget.api, session: session);
+        return ListenableBuilder(
+          listenable: widget.api,
+          builder: (context, _) {
+            final session = widget.api.session;
+            return session == null
+                ? LoginScreen(api: widget.api)
+                : HomeScreen(api: widget.api, session: session);
+          },
+        );
       },
     );
   }

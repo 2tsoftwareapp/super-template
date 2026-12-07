@@ -16,7 +16,8 @@ for the template.
 
 - `src/modules/<feature>/` is one backend feature.
 - `src/shared/` holds cross-feature primitives only.
-- `test/*.e2e.spec.ts` boots the real HTTP surface with in-memory repositories.
+- HTTP flow tests in `test/` boot the real HTTP surface with in-memory repositories.
+- `test/build.e2e.spec.ts` probes the compiled entry under Node before configuration I/O.
 
 ## Invariants and gotchas
 
@@ -24,6 +25,9 @@ for the template.
   own queries.
 - Multi-write flows run in `DatabaseService.transaction`.
 - Expected failures use `AppError`; never expose raw infrastructure errors.
+- Keep `@nestjs/swagger` external to the CommonJS bundle: its ESM helpers use
+  `import.meta.url` for `createRequire` and asset lookup. Load it only inside the
+  non-production docs guard so the bundle-only production image needs no Swagger dependency.
 - Registration can be disabled with `ALLOW_REGISTRATION`, but admin-created
   users still work.
 

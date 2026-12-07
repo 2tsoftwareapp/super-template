@@ -115,6 +115,34 @@ Migration chạy trước khi API mới start. Viết migration sao cho API vers
 trước vẫn chạy được trong lúc áp dụng (thêm cột trước khi dùng; xoá chúng ở
 release sau).
 
+### Migration đổi tên bảng 0007
+
+Đây là nâng cấp đồng bộ, không hỗ trợ chạy xen kẽ code cũ/mới. Backup PostgreSQL
+và kiểm tra khôi phục được trước khi bắt đầu. Bật chế độ bảo trì ở các điểm vào
+web/admin/mobile; dừng API và worker, build image mới, chạy migration rồi mới
+khởi động lại. Không dùng quy trình rolling update thông thường cho lần này.
+
+```bash
+docker compose -f compose.prod.yaml --env-file .env.production stop api worker
+docker compose -f compose.prod.yaml --env-file .env.production build
+docker compose -f compose.prod.yaml --env-file .env.production run --rm migrate
+docker compose -f compose.prod.yaml --env-file .env.production up -d
+```
+
+`0007_classified-table-names.sql` đổi tên sáu bảng cùng constraint/index trong
+một transaction; không ghi lại hoặc xóa row, không tạo compatibility view.
+Lock timeout là năm giây: nếu không lấy được lock, transaction thất bại và không
+đổi tên dở dang. Xử lý transaction chạy lâu trước khi thử lại. Kiểm tra health,
+đăng nhập, danh sách tệp, thông báo và claim một job trước khi mở lại traffic.
+
+Nếu migration thất bại, tên cũ vẫn còn nguyên; giữ image cũ và xử lý nguyên nhân
+trước khi thử lại. Nếu ứng dụng mới lỗi sau khi migration commit, tiếp tục bảo
+trì và ưu tiên sửa tiến. Muốn về binary cũ, DBA phải chuẩn bị migration mới đổi
+ngược cả bảng lẫn constraint/index; không sửa `0007` hay migration journal.
+Nếu không thể sửa tiến, khôi phục backup đã kiểm chứng vào database riêng và
+đối soát các write sau nâng cấp trước khi chuyển kết nối. Không rollback chỉ
+binary vì schema đã đổi tên.
+
 ## Log và health
 
 - `NODE_ENV=production` làm API và worker log một object JSON mỗi dòng, kèm

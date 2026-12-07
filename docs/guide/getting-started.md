@@ -10,7 +10,7 @@ the mobile app, with a database, a seeded admin and a local mail inbox.
 | Bun     | 1.3+       | package manager and script runner (`curl -fsSL bun.sh/install \| bash`) |
 | Node.js | 24         | runtime for the API, worker, Next.js and Vitest                         |
 | Docker  | any recent | Postgres 18 and Mailpit for local development                           |
-| Flutter | stable     | only for `apps/mobile`                                                  |
+| Flutter | 3.44.6     | only for `apps/mobile`                                                  |
 
 Any Postgres reachable through `DATABASE_URL` works instead of Docker.
 

@@ -7,7 +7,7 @@ import { useNotifications } from "@lean/next-bff/use-notifications";
 import { ErrorRetry } from "@lean/ui/components/feedback/error-retry";
 import { NotificationsList } from "@lean/ui/components/notifications/notifications-list";
 import { PageHeader } from "@lean/ui/components/layout/page-header";
-import { Pager } from "@lean/ui/components/layout/pager";
+import { WorkspacePageHeader, WorkspacePagination } from "@/components/workspace-layout";
 import { Button } from "@lean/ui/primitives/button";
 import {
   Dialog,
@@ -84,17 +84,22 @@ export function NotificationsScreen() {
 
   return (
     <div className="space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex items-center gap-3">
-          <PageHeader title="Notifications" description="Your in-app inbox." />
-          {meta.unread > 0 ? <StatusBadge status={`${meta.unread} UNREAD`} /> : null}
+      <WorkspacePageHeader>
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="flex items-center gap-3">
+            <PageHeader
+              title="Notifications"
+              description="Keep up with workspace updates and send a message to your team."
+            />
+            {meta.unread > 0 ? <StatusBadge status={`${meta.unread} UNREAD`} /> : null}
+          </div>
+          <NotificationsToolbar
+            unread={meta.unread}
+            onMarkAllRead={() => void markAll()}
+            onSendNotification={submitSend}
+          />
         </div>
-        <NotificationsToolbar
-          unread={meta.unread}
-          onMarkAllRead={() => void markAll()}
-          onSendNotification={submitSend}
-        />
-      </div>
+      </WorkspacePageHeader>
       {error ? <ErrorRetry message={error} onRetry={() => void reload()} /> : null}
       <div className="rounded-lg border bg-card">
         <div className="p-4">
@@ -103,9 +108,7 @@ export function NotificationsScreen() {
           ) : (
             <NotificationsList items={items} onMarkRead={(id) => void markRead(id)} />
           )}
-          <div className="pt-4">
-            <Pager page={meta.page} totalPages={meta.totalPages} onPageChange={setPage} />
-          </div>
+          <WorkspacePagination meta={meta} loading={loading} onPageChange={setPage} />
         </div>
       </div>
     </div>

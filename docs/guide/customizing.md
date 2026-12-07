@@ -11,16 +11,16 @@ rm -rf .git && git init && git add . && git commit -m "Start from super-template
 
 ## 2. Names
 
-| What                 | Where                                                                  | Template value                |
-| -------------------- | ---------------------------------------------------------------------- | ----------------------------- |
-| Root package         | `package.json` `name`                                                  | `super-template-lean`         |
-| Workspace scope      | `name` in every `package.json`, imports of `@lean/*`                   | `@lean/…`                     |
-| Compose project      | `name:` in `compose.prod.yaml`                                         | `lean-prod`                   |
-| Local database       | `docker-compose.yml`, `DATABASE_URL` in `.env.example`                 | `lean`                        |
-| Web and admin titles | `metadata` in `apps/*/app/layout.tsx`, copy in `apps/web/app/page.tsx` | "Lean Template", "Lean Admin" |
-| Mail sender          | `MAIL_FROM`                                                            | `no-reply@example.local`      |
-| Docs site            | `docs/.vitepress/config.mts` (`title`, `base`, repo link)              | `super-template`              |
-| License holder       | `LICENSE`                                                              |                               |
+| What                 | Where                                                                  | Template value                           |
+| -------------------- | ---------------------------------------------------------------------- | ---------------------------------------- |
+| Root package         | `package.json` `name`                                                  | `super-template-lean`                    |
+| Workspace scope      | `name` in every `package.json`, imports of `@lean/*`                   | `@lean/…`                                |
+| Compose project      | `name:` in `compose.prod.yaml`                                         | `lean-prod`                              |
+| Local database       | `docker-compose.yml`, `DATABASE_URL` in `.env.example`                 | `lean`                                   |
+| Web and admin titles | `metadata` in `apps/*/app/layout.tsx`, copy in `apps/web/app/page.tsx` | "Super Template", "Super Template Admin" |
+| Mail sender          | `MAIL_FROM`                                                            | `no-reply@example.local`                 |
+| Docs site            | `docs/.vitepress/config.mts` (`title`, `base`, repo link)              | `super-template`                         |
+| License holder       | `LICENSE`                                                              |                                          |
 
 Renaming the `@lean` scope is optional. If you do it, replace it everywhere at
 once and reinstall:
@@ -39,11 +39,11 @@ bun run check
 | What             | Where                                                                                    | Template value                 |
 | ---------------- | ---------------------------------------------------------------------------------------- | ------------------------------ |
 | Dart package     | `name` in `apps/mobile/pubspec.yaml` (and `package:` imports)                            | `lean_mobile`                  |
-| App title        | `title` in `lib/main.dart`                                                               | `Lean Template`                |
+| App title        | `title` in `lib/main.dart`                                                               | `Super Template`               |
 | Android id       | `namespace` and `applicationId` in `android/app/build.gradle.kts`, Kotlin package folder | `app.twotsoftware.lean_mobile` |
-| Android label    | `android:label` in `android/app/src/main/AndroidManifest.xml`                            | `lean_mobile`                  |
+| Android label    | `android:label` in `android/app/src/main/AndroidManifest.xml`                            | `Super Template`               |
 | iOS bundle id    | `PRODUCT_BUNDLE_IDENTIFIER` in Xcode (Runner target)                                     | `app.twotsoftware.leanMobile`  |
-| iOS display name | `CFBundleDisplayName` in `ios/Runner/Info.plist`                                         | `Lean Mobile`                  |
+| iOS display name | `CFBundleDisplayName` in `ios/Runner/Info.plist`                                         | `Super Template`               |
 
 The application id and bundle id cannot change after the first store release.
 Run `flutter analyze && flutter test` afterwards.

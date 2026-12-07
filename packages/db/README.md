@@ -22,6 +22,11 @@ Database schema, migrations, seed scripts and queue primitives.
 - Job claiming relies on `SKIP LOCKED` and claim timestamps; handlers must be
   idempotent.
 - Refresh/reset tokens are stored as hashes, never plaintext.
+- Physical names use master/transaction prefixes; see the catalog in
+  `docs/CONVENTIONS.md`. Queue SQL interpolates the Drizzle table object.
+- The migration regression spec requires `MIGRATION_TEST_DATABASE_URL` pointing
+  to an empty disposable database: it creates legacy fixtures and commits them.
+  CI supplies a dedicated Postgres service; never point it at an existing database.
 
 ## Verification
 

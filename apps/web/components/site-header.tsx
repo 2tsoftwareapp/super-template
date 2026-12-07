@@ -13,7 +13,7 @@ export async function SiteHeader() {
     <header className="border-b">
       <div className="mx-auto flex h-14 max-w-3xl items-center justify-between gap-3 px-4 sm:px-6">
         <Link href="/" className="shrink-0 font-semibold">
-          Lean Template
+          Super Template
         </Link>
         <nav className="flex items-center gap-2 overflow-x-auto whitespace-nowrap [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
           <ThemeToggle />

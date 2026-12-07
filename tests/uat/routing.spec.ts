@@ -5,7 +5,7 @@ import { ADMIN, WEB } from "./env";
 test.describe("route chrome", () => {
   test("web sign-in uses the metadata template and one semantic main", async ({ page }) => {
     await page.goto(`${WEB}/login`);
-    await expect(page).toHaveTitle("Sign in · Lean Template");
+    await expect(page).toHaveTitle("Sign in · Super Template");
     await expect(page.locator("main")).toHaveCount(1);
   });
 
@@ -18,7 +18,7 @@ test.describe("route chrome", () => {
 
   test("admin sign-in uses the metadata template and one semantic main", async ({ page }) => {
     await page.goto(`${ADMIN}/login`);
-    await expect(page).toHaveTitle("Sign in · Lean Admin");
+    await expect(page).toHaveTitle("Sign in · Super Template Admin");
     await expect(page.locator("main")).toHaveCount(1);
   });
 });

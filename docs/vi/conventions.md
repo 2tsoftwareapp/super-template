@@ -185,6 +185,51 @@ literal choice bị lặp phải derive từ một exported list.
   `isUniqueViolation` / `isForeignKeyViolation`; read trước không phải là check.
 - Cột mới = migration mới (`bun run --filter @lean/db generate`).
 
+### Tên vật lý và phân loại bảng
+
+Tên vật lý dùng tiếng Anh `snake_case`, chữ thường, tối đa 63 byte. Prefix chỉ
+xuất hiện trong database; không đưa vào Drizzle export hay đường dẫn API. Giữ
+danh từ số nhiều như `m_users` cho cả bảng mới.
+
+| Prefix | Loại                                       | Khi sử dụng                                                |
+| ------ | ------------------------------------------ | ---------------------------------------------------------- |
+| `m_`   | Master / マスタ                            | Danh tính hoặc dữ liệu tham chiếu được quản lý lâu dài     |
+| `t_`   | Transaction / トランザクション             | Sự kiện, yêu cầu hoặc trạng thái vận hành cần lưu          |
+| `w_`   | Work / ワーク                              | Dữ liệu trung gian tái tạo được, có chính sách dọn rõ ràng |
+| `v_`   | View / ビュー                              | SQL view thật, không phải bảng thường                      |
+| `mv_`  | Materialized view / マテリアライズドビュー | Kết quả truy vấn vật hóa, có chính sách refresh            |
+
+Phân loại theo mục đích, không theo tần suất cập nhật. Master vẫn có thể thay đổi.
+Session là bản ghi bảo mật có thẩm quyền dù có hạn dùng, không phải dữ liệu work.
+Queue giữ retry, kết quả và lịch sử lỗi nên dùng `t_`. Không tạo bảng work/view
+chỉ để đủ prefix. Bảng tổng hợp, lịch sử hoặc liên kết dùng `t_` trừ khi vòng đời
+được ghi rõ cho thấy cần loại khác; repo không bổ sung quy ước `s_`, `h_`, `r_`.
+
+| Tên logic                           | Bảng vật lý         | Drizzle export   |
+| ----------------------------------- | ------------------- | ---------------- |
+| Người dùng / 利用者                 | `m_users`           | `users`          |
+| Phiên / セッション                  | `t_sessions`        | `sessions`       |
+| Đặt lại mật khẩu / パスワード再設定 | `t_password_resets` | `passwordResets` |
+| Tệp tải lên / アップロード          | `t_files`           | `files`          |
+| Thông báo / 通知                    | `t_notifications`   | `notifications`  |
+| Tác vụ / ジョブ                     | `t_jobs`            | `jobs`           |
+
+- Cột chung thống nhất: `id`, `<entity>_id`, `created_at`, `updated_at`; thời điểm
+  dùng `_at`, số byte dùng `_bytes`, boolean dùng `is_`/`has_` khi phù hợp.
+- Giữ các cột có nghĩa như `role`, `status`, `type`; không đổi sang romaji hay mã
+  số `kbn`/`cd` nếu nghiệp vụ không yêu cầu.
+- Index/constraint chứa tên bảng vật lý và hậu tố `_idx`, `_key`, `_unique`,
+  `_pkey`, `_fk`. Theo tên constraint Drizzle sinh, không trộn thêm hệ `i_`/`k_`.
+- Migration journal nội bộ của Drizzle do công cụ quản lý, không áp prefix này.
+- Raw SQL nội bộ nội suy table object Drizzle (`sql\`UPDATE ${jobs} ...\``);
+  SQL vận hành dùng tên vật lý.
+- `packages/db/src/__tests__/schema.spec.ts` kiểm tra danh mục bảng.
+
+Quy ước dự án tham khảo [GiXo](https://www.gixo.jp/blog/12383/) và
+[Future Architect](https://future-architect.github.io/arch-guidelines/documents/forDB/postgresql_guidelines.html),
+không phải chuẩn bắt buộc chung cho mọi công ty Nhật. Hai nguồn phân loại master,
+transaction, work theo mục đích; GiXo còn nêu prefix view/materialized view.
+
 ## Package UI
 
 Hợp đồng frontend chi tiết nằm ở

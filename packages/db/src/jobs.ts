@@ -79,12 +79,12 @@ export async function claimJobs(
     max_attempts: number;
     updated_at: Date | string;
   }>(sql`
-    UPDATE jobs
+    UPDATE ${jobs}
     SET status = 'PROCESSING',
         attempts = CASE WHEN status = 'PROCESSING' THEN attempts + 1 ELSE attempts END,
         updated_at = date_trunc('milliseconds', now())
     WHERE id IN (
-      SELECT id FROM jobs
+      SELECT id FROM ${jobs}
       WHERE (status = 'PENDING' AND run_at <= now())
          OR (status = 'PROCESSING' AND ${isAbandoned} AND attempts + 1 < max_attempts)
       ORDER BY run_at ASC
@@ -109,7 +109,7 @@ const isAbandoned = sql`updated_at < now() - (${JOB_LOCK_TIMEOUT_SECONDS} * inte
 /** An abandoned job whose missed attempt was its last one fails instead of running again. */
 async function failAbandonedJobs(db: Executor): Promise<void> {
   await db.execute(sql`
-    UPDATE jobs
+    UPDATE ${jobs}
     SET status = 'FAILED',
         attempts = attempts + 1,
         last_error = 'Worker stopped before finishing the last attempt',
@@ -149,7 +149,7 @@ export async function failJob(
   const delaySeconds = exhausted ? 0 : retryDelaySeconds(job.attempts);
 
   await db.execute(sql`
-    UPDATE jobs
+    UPDATE ${jobs}
     SET attempts = attempts + 1,
         status = ${exhausted ? "FAILED" : "PENDING"},
         run_at = now() + (${delaySeconds} * interval '1 second'),

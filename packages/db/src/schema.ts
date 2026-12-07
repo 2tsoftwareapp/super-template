@@ -14,7 +14,7 @@ import {
  * table: this template has two fixed roles and no custom permissions. Add the
  * tables when a real second tenant of the concept appears.
  */
-export const users = pgTable("users", {
+export const users = pgTable("m_users", {
   id: uuid("id").primaryKey().defaultRandom(),
   email: text("email").notNull().unique(),
   passwordHash: text("password_hash").notNull(),
@@ -28,7 +28,7 @@ export const users = pgTable("users", {
 });
 
 export const sessions = pgTable(
-  "sessions",
+  "t_sessions",
   {
     id: uuid("id").primaryKey().defaultRandom(),
     userId: uuid("user_id")
@@ -40,14 +40,14 @@ export const sessions = pgTable(
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   },
   (table) => [
-    uniqueIndex("sessions_refresh_token_hash_key").on(table.refreshTokenHash),
-    index("sessions_user_idx").on(table.userId),
+    uniqueIndex("t_sessions_refresh_token_hash_key").on(table.refreshTokenHash),
+    index("t_sessions_user_idx").on(table.userId),
   ],
 );
 
 /** One row per "forgot password" mail; only the SHA-256 of the token is stored. */
 export const passwordResets = pgTable(
-  "password_resets",
+  "t_password_resets",
   {
     id: uuid("id").primaryKey().defaultRandom(),
     userId: uuid("user_id")
@@ -58,7 +58,7 @@ export const passwordResets = pgTable(
     usedAt: timestamp("used_at", { withTimezone: true }),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   },
-  (table) => [index("password_resets_user_idx").on(table.userId)],
+  (table) => [index("t_password_resets_user_idx").on(table.userId)],
 );
 
 /**
@@ -66,7 +66,7 @@ export const passwordResets = pgTable(
  * dependency for the basic path.
  */
 export const jobs = pgTable(
-  "jobs",
+  "t_jobs",
   {
     id: uuid("id").primaryKey().defaultRandom(),
     type: text("type").notNull(),
@@ -80,7 +80,7 @@ export const jobs = pgTable(
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
     updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
   },
-  (table) => [index("jobs_claim_idx").on(table.status, table.runAt)],
+  (table) => [index("t_jobs_claim_idx").on(table.status, table.runAt)],
 );
 
 export type UserRow = typeof users.$inferSelect;
@@ -91,7 +91,7 @@ export type JobRow = typeof jobs.$inferSelect;
  * the only source of truth for "what was uploaded by whom".
  */
 export const files = pgTable(
-  "files",
+  "t_files",
   {
     id: uuid("id").primaryKey().defaultRandom(),
     uploaderId: uuid("uploader_id")
@@ -103,7 +103,7 @@ export const files = pgTable(
     sizeBytes: integer("size_bytes").notNull(),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   },
-  (table) => [index("files_uploader_idx").on(table.uploaderId, table.createdAt)],
+  (table) => [index("t_files_uploader_idx").on(table.uploaderId, table.createdAt)],
 );
 
 export type FileRow = typeof files.$inferSelect;
@@ -113,7 +113,7 @@ export type FileRow = typeof files.$inferSelect;
  * writes one row per recipient in the same transaction as the event.
  */
 export const notifications = pgTable(
-  "notifications",
+  "t_notifications",
   {
     id: uuid("id").primaryKey().defaultRandom(),
     userId: uuid("user_id")
@@ -125,7 +125,7 @@ export const notifications = pgTable(
     readAt: timestamp("read_at", { withTimezone: true }),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   },
-  (table) => [index("notifications_user_idx").on(table.userId, table.createdAt)],
+  (table) => [index("t_notifications_user_idx").on(table.userId, table.createdAt)],
 );
 
 export type NotificationRow = typeof notifications.$inferSelect;

@@ -6,7 +6,7 @@ import type { JobContract } from "@lean/next-bff/contracts";
 
 import { ErrorRetry } from "@lean/ui/components/feedback/error-retry";
 import { PageHeader } from "@lean/ui/components/layout/page-header";
-import { Pager } from "@lean/ui/components/layout/pager";
+import { WorkspacePageHeader, WorkspacePagination } from "@/components/workspace-layout";
 import { Button } from "@lean/ui/primitives/button";
 import {
   Dialog,
@@ -89,28 +89,30 @@ export function JobsScreen({ initialStatus }: { initialStatus: string }) {
 
   return (
     <div className="space-y-4">
-      <div className="flex flex-wrap items-end justify-between gap-4">
-        <PageHeader
-          title={`Jobs (${meta.total})`}
-          description="The worker claims PENDING rows with SKIP LOCKED; refreshes every 5s."
-        />
-        <JobsToolbar onRefresh={() => void reload()} onEnqueueJob={submitEnqueue} />
-      </div>
-      <Tabs
-        value={status}
-        onValueChange={(next) => {
-          setPage(1);
-          setStatus(parseJobStatusFilter(next));
-        }}
-      >
-        <TabsList>
-          {JOB_STATUS_FILTERS.map((option) => (
-            <TabsTrigger key={option || "all"} value={option}>
-              {option || "All"}
-            </TabsTrigger>
-          ))}
-        </TabsList>
-      </Tabs>
+      <WorkspacePageHeader>
+        <div className="flex flex-wrap items-end justify-between gap-4">
+          <PageHeader
+            title={`Jobs (${meta.total})`}
+            description="Track background work, inspect failures and retry jobs. Updates every 5 seconds."
+          />
+          <JobsToolbar onRefresh={() => void reload()} onEnqueueJob={submitEnqueue} />
+        </div>
+        <Tabs
+          value={status}
+          onValueChange={(next) => {
+            setPage(1);
+            setStatus(parseJobStatusFilter(next));
+          }}
+        >
+          <TabsList className="h-auto max-w-full flex-wrap justify-start gap-1">
+            {JOB_STATUS_FILTERS.map((option) => (
+              <TabsTrigger key={option || "all"} value={option}>
+                {option || "All"}
+              </TabsTrigger>
+            ))}
+          </TabsList>
+        </Tabs>
+      </WorkspacePageHeader>
       {error ? <ErrorRetry message={error} onRetry={() => void reload()} /> : null}
       <div className="rounded-lg border bg-card">
         <div className="p-4">
@@ -119,9 +121,7 @@ export function JobsScreen({ initialStatus }: { initialStatus: string }) {
           ) : (
             <JobsTable jobs={jobs} onRetry={(job) => void retry(job)} />
           )}
-          <div className="pt-4">
-            <Pager page={meta.page} totalPages={meta.totalPages} onPageChange={setPage} />
-          </div>
+          <WorkspacePagination meta={meta} loading={loading} onPageChange={setPage} />
         </div>
       </div>
     </div>

@@ -4,7 +4,6 @@ import type { NestExpressApplication } from "@nestjs/platform-express";
 
 import { ConsoleLogger } from "@nestjs/common";
 import { NestFactory } from "@nestjs/core";
-import { DocumentBuilder, SwaggerModule } from "@nestjs/swagger";
 import { loadEnv } from "@lean/config";
 
 import { AppModule } from "./app.module";
@@ -23,7 +22,12 @@ async function bootstrap(): Promise<void> {
 
   // Swagger exposes the whole route map; keep it out of production builds.
   if (env.NODE_ENV !== "production") {
-    const spec = new DocumentBuilder().setTitle("Lean API").setVersion("1").addBearerAuth().build();
+    const { DocumentBuilder, SwaggerModule } = await import("@nestjs/swagger");
+    const spec = new DocumentBuilder()
+      .setTitle("Super Template API")
+      .setVersion("1")
+      .addBearerAuth()
+      .build();
     SwaggerModule.setup("api/docs", app, SwaggerModule.createDocument(app, spec));
   }
 

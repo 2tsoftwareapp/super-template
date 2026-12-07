@@ -1,6 +1,7 @@
 "use client";
 
 import { PageHeader } from "@lean/ui/components/layout/page-header";
+import { WorkspacePageHeader } from "@/components/workspace-layout";
 import {
   Accordion,
   AccordionContent,
@@ -213,10 +214,12 @@ function DisclosureAndFeedback() {
 export function ShowcaseScreen() {
   return (
     <div className="space-y-8">
-      <PageHeader
-        title="Component showcase"
-        description="Everything below comes from @lean/ui — the registry-generated kit plus composites."
-      />
+      <WorkspacePageHeader>
+        <PageHeader
+          title="Component showcase"
+          description="Everything below comes from @lean/ui — the registry-generated kit plus composites."
+        />
+      </WorkspacePageHeader>
       <Section title="Buttons and badges">
         <Buttons />
         <div className="flex gap-2">

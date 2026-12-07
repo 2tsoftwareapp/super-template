@@ -1,6 +1,6 @@
 # Jobs and worker
 
-Jobs are rows in the `jobs` table. The API inserts them; `apps/worker` claims
+Jobs are rows in the `t_jobs` table. The API inserts them; `apps/worker` claims
 them with `FOR UPDATE SKIP LOCKED`, so several workers can run side by side
 without Redis.
 
@@ -64,15 +64,15 @@ docker compose -f compose.prod.yaml --env-file .env.production up -d --scale wor
 Inspect the queue (the admin **Jobs** page shows the same data):
 
 ```sql
-SELECT status, count(*) FROM jobs GROUP BY status;
-SELECT id, type, attempts, last_error, updated_at FROM jobs
+SELECT status, count(*) FROM t_jobs GROUP BY status;
+SELECT id, type, attempts, last_error, updated_at FROM t_jobs
 WHERE status = 'FAILED' ORDER BY updated_at DESC LIMIT 20;
 ```
 
 Retry failed jobs after fixing the cause (for example a wrong `SMTP_URL`):
 
 ```sql
-UPDATE jobs SET status = 'PENDING', attempts = 0, run_at = now(), last_error = NULL
+UPDATE t_jobs SET status = 'PENDING', attempts = 0, run_at = now(), last_error = NULL
 WHERE status = 'FAILED' AND type = 'mail.send';
 ```
 
@@ -83,5 +83,5 @@ while a worker might still be running them.
 Old rows are not deleted automatically. Prune them on a schedule if the table grows:
 
 ```sql
-DELETE FROM jobs WHERE status = 'DONE' AND updated_at < now() - interval '30 days';
+DELETE FROM t_jobs WHERE status = 'DONE' AND updated_at < now() - interval '30 days';
 ```

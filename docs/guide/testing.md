@@ -1,99 +1,133 @@
 # Testing
 
-Everything runs locally; no CI minutes are needed. A change is done when these
-pass:
+Run the checks relevant to the changed surface. The root command does not run
+Flutter, browser UAT or the database migration integration test by default.
+
+## Required checks
 
 ```bash
-bun run check            # ESLint + typecheck (every package) + all Vitest suites
-bun run format:check     # Prettier
-bun run --filter @lean/admin build
-bun run --filter @lean/web build
-bun run docs:build           # when docs changed
-cd apps/mobile && dart format --output=none --set-exit-if-changed . && flutter analyze && flutter test
+bun run check
+bun run format:check
+bun run build
+bun run docs:build
 ```
 
-## What is tested where
-
-| Suite          | Location                      | Needs Postgres | Covers                                                    |
-| -------------- | ----------------------------- | -------------- | --------------------------------------------------------- |
-| API unit       | `apps/api/src/**/__tests__/`  | no             | service rules with fakes                                  |
-| API HTTP (e2e) | `apps/api/test/*.e2e.spec.ts` | no             | real Nest app, guards, validation, envelopes, error codes |
-| Worker         | `apps/worker/src/__tests__/`  | no             | handlers, payload validation, permanent failures          |
-| DB helpers     | `packages/db/src/__tests__/`  | no             | retry backoff                                             |
-| Mobile         | `apps/mobile/test/`           | no             | `ApiClient` with `MockClient`, login and feature screens  |
-| Browser UAT    | `tests/uat/`                  | **yes**        | Playwright against the real stack: theme, auth, admin     |
-
-The e2e suites boot the whole `AppModule` through `createTestApp()` in
-`apps/api/test/support.ts`. It replaces `AuthRepository` and `DatabaseService`
-with in-memory versions; override a feature's repository the same way:
-
-```ts
-app = await createTestApp(
-  (builder) => builder.overrideProvider(NotesRepository).useValue(new InMemoryNotesRepository()),
-  auth,
-);
-```
-
-`support.ts` also gives you `makeUser()`, `signToken(userId)`, the seeded
-`ADMIN_ID` / `MEMBER_ID`, and `constraintError("23505")` to simulate a unique or
-foreign-key violation from Postgres.
-
-The API output includes two expected stack traces, `Error: insert failed` and
-`connect ECONNREFUSED`: those tests check that a failed write and an
-unreachable database are handled. They are not failures.
-
-## Run one thing
+`check` runs ESLint, workspace type checks, the Remotion composition type check
+and Vitest suites. Run the docs build when documentation changes. Flutter uses
+SDK **3.44.6**, matching CI:
 
 ```bash
-bun run --filter @lean/api test                    # one package
-(cd apps/api && bunx vitest run test/auth.e2e.spec.ts)   # one file
-(cd apps/api && bunx vitest -t "rotates")                # by test name, watch mode
-bun run lint                                         # ESLint only
-bun run typecheck                                    # tsc only
-cd apps/mobile && flutter test test/screens_test.dart
+cd apps/mobile
+dart format --output=none --set-exit-if-changed .
+flutter analyze
+flutter test
 ```
 
-## Against a real stack
+## Coverage by suite
 
-The suites above use fakes. To exercise the real database, worker and mail,
-run the stack (`bun run bootstrap && bun run dev:all`) and walk the main flows:
+| Suite          | Location                                      | Dependencies                | Scope                                                     |
+| -------------- | --------------------------------------------- | --------------------------- | --------------------------------------------------------- |
+| API unit       | `apps/api/src/**/__tests__/`                  | None                        | Service rules and failure paths                           |
+| API HTTP       | `apps/api/test/*.e2e.spec.ts`                 | In-memory repositories      | Real Nest routing, guards, validation and error envelopes |
+| Worker         | `apps/worker/src/__tests__/`                  | Fakes                       | Payload validation, handlers and permanent failures       |
+| DB unit        | `packages/db/src/__tests__/`                  | None                        | Backoff and physical table naming                         |
+| Migration      | `packages/db/src/__tests__/migration.spec.ts` | Empty disposable PostgreSQL | Legacy data/index preservation and real queue SQL         |
+| Flutter        | `apps/mobile/test/`                           | Mock HTTP client            | API transport, sign-in and feature screens                |
+| Mobile capture | `apps/mobile/integration_test/`               | iOS simulator and live API  | Sign-in, account, notifications and files screenshots     |
+| Browser UAT    | `tests/uat/`                                  | Live stack and Chromium     | Theme, authentication and administration flows            |
+
+API HTTP suites boot `AppModule` through `createTestApp()` in
+`apps/api/test/support.ts`, replacing repositories and database access with
+in-memory implementations. They verify the HTTP contract but do not verify SQL.
+The expected `insert failed` and `connect ECONNREFUSED` stack traces exercise
+failure handling; a successful test summary is the pass/fail signal.
+
+## Run a focused suite
 
 ```bash
-API=http://localhost:3001/api/v1
-curl -s $API/health                                   # {"status":"ok","database":"ok"}
-curl -s -X POST $API/auth/register -H 'content-type: application/json' \
-  -d '{"email":"t1@example.com","password":"Sup3rSecret!","displayName":"T1"}'
-curl -s -X POST $API/auth/forgot-password -H 'content-type: application/json' \
-  -d '{"email":"t1@example.com"}'                     # mail appears in http://localhost:8025
+bun run --filter @lean/api test
+(cd apps/api && bunx vitest run test/auth.e2e.spec.ts)
+bun run lint
+bun run typecheck
+(cd apps/mobile && flutter test test/screens_test.dart)
 ```
 
-The production images can be checked the same way with
-`bun run prod:up` (see [Deployment](./deployment)).
+## Database migration regression
 
-## Browser UAT
-
-`tests/uat/` holds Playwright specs that drive the real stack: theme tokens
-and dark-mode rendering, register/login/guard flows on the web app, and the
-admin console. Browsers reuse a running `dev:all`; standalone, `webServer`
-entries boot the three servers themselves.
+Use an empty disposable database, never a developer's existing application DB.
+The integration spec creates the legacy schema, inserts a row in every table,
+applies migration `0007`, compares all rows and index OIDs, and exercises job
+enqueue, claim, retry and completion. It commits fixtures and intentionally
+requires a fresh database for each run. It skips when the variable is absent.
 
 ```bash
-bunx playwright install chromium   # once
-bun run uat                      # all specs, HTML report in playwright-report/
-bunx playwright test tests/uat/theme.spec.ts   # one file
+MIGRATION_TEST_DATABASE_URL=postgres://lean:lean@localhost:55432/migration_check \
+  bun run --filter @lean/db test
 ```
 
-The API rate-limits `/auth/login` per IP+email. If admin specs fail with a
-stuck `/login` right after several runs, that is the limiter working — the
-spec already waits out the ~60s window and resubmits, or just run again.
+CI provisions a dedicated PostgreSQL service for this test. The application's
+normal migration command remains `bun run db:migrate`; the regression spec is
+not an alternative migration runner. For deployment order and recovery, see
+[the migration procedure](./deployment#table-naming-migration-0007).
 
+## Browser acceptance tests
+
+Start the local database and apply migrations/seeds. Playwright can reuse
+running development servers or start the API, web and admin itself.
+
+```bash
+bun run bootstrap
+bunx playwright install chromium
+bun run uat
+bunx playwright test tests/uat/theme.spec.ts
 ```
+
+The HTML report is in `playwright-report/`. Investigate an authentication failure
+before retrying: repeated sign-ins may hit the per-IP/email rate limiter.
+
+## Documentation and demo assets
+
+With the local stack running, `bun run docs:shots` updates desktop captures and
+asserts the requested theme. The [mobile guide](./mobile#recapture-screenshots)
+contains the iOS capture command. Use seeded local accounts, never personal or
+production data.
+
+```bash
+bun run video:studio
+bun run video:poster
+bun run video:render
+```
+
+The Remotion composition is in `scripts/demo/`; output is a 1920×1080, 60 fps
+MP4 and a poster in `docs/public/`. Animations derive from frame numbers, so
+seeking and rendering use the same timing. The tour is silent and uses screenshots,
+not synthetic product states. On systems where the downloaded headless browser
+cannot launch, pass an installed Chromium-compatible executable:
+
+```bash
+bun run video:render --browser-executable="/path/to/chrome"
+bun run video:poster --browser-executable="/path/to/chrome"
+```
+
+Review the output before publishing. Check image legibility, scene transitions
+and the English/Vietnamese docs pages at desktop and mobile widths.
+
+## CI and secret scanning
+
+CI runs code checks, builds, Flutter checks, browser UAT, the migration regression
+and Gitleaks. The UAT signing key is generated per run, masked in logs and passed
+through `GITHUB_ENV`; it is not stored in the workflow.
+
+Gitleaks can report a removed test key from historical commits. Changing the
+current workflow does not clear that finding or make an old run pass. The
+repository maintainer must review the reported commit through the security
+process; do not suppress the rule, change scan coverage or rewrite history as a
+routine build fix.
 
 ## Writing tests
 
-- Put unit specs in `__tests__/<subject>.spec.ts` next to the code, HTTP specs
+- Put unit specs in `__tests__/<subject>.spec.ts` beside the subject and HTTP specs
   in `apps/api/test/<area>.e2e.spec.ts`.
-- Assert the error `code`, not just the status.
-- Cover the failure path: invalid input, missing token, someone else's data.
-- A test that re-implements the logic it checks is not a test.
-```
+- Assert observable behavior and error codes, including failure paths.
+- Exercise the real boundary: a mocked repository cannot verify a SQL migration.
+- Do not reimplement the production algorithm inside its test.

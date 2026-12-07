@@ -1,145 +1,161 @@
-<div align="center">
+# Super Template
 
-# super-template
+A full-stack starter with a NestJS API, Next.js web and admin apps, a Flutter
+client, and a PostgreSQL-backed worker.
 
-**A full-stack starter you can ship.**
-NestJS API · Next.js web and admin · Flutter mobile · Postgres-backed worker
+[Documentation](https://2tsoftwareapp.github.io/super-template/) ·
+[Quick start](#quick-start) · [Product preview](#product-preview) ·
+[Contributing](CONTRIBUTING.md) · [Security](SECURITY.md)
 
-[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
-![Bun](https://img.shields.io/badge/Bun-1.3+-000?logo=bun&logoColor=white)
-![Node](https://img.shields.io/badge/Node-24-5FA04E?logo=nodedotjs&logoColor=white)
-![NestJS](https://img.shields.io/badge/NestJS-11-E0234E?logo=nestjs&logoColor=white)
-![Next.js](https://img.shields.io/badge/Next.js-16-000?logo=nextdotjs&logoColor=white)
-![Flutter](https://img.shields.io/badge/Flutter-stable-02569B?logo=flutter&logoColor=white)
-![Postgres](https://img.shields.io/badge/Postgres-18-4169E1?logo=postgresql&logoColor=white)
+## Product preview
 
-[**Docs**](https://2tsoftwareapp.github.io/super-template/) ·
-[Getting started](https://2tsoftwareapp.github.io/super-template/guide/getting-started) ·
-[Add a feature](https://2tsoftwareapp.github.io/super-template/guide/add-a-feature) ·
-[Deploy](https://2tsoftwareapp.github.io/super-template/guide/deployment) ·
-[Make it yours](https://2tsoftwareapp.github.io/super-template/guide/customizing)
+<img src="docs/public/screenshots/admin-dashboard.png" alt="Admin dashboard with account and job metrics" width="49%" />
+<img src="docs/public/screenshots/web-home.png" alt="Public web application" width="49%" />
 
-<br />
+### Mobile
 
-<img src="docs/public/screenshots/admin-dashboard.png" alt="Admin dashboard" width="49%" />
-<img src="docs/public/screenshots/web-home.png" alt="Public web app" width="49%" />
+The current Flutter client on the iOS simulator, connected to the local API with
+the seeded demo account. These are app captures, not design mockups.
 
-</div>
+<img src="docs/public/screenshots/mobile-login.png" alt="Flutter email and password sign-in" width="23%" />
+<img src="docs/public/screenshots/mobile-home.png" alt="Flutter account home with notifications and files navigation" width="23%" />
+<img src="docs/public/screenshots/mobile-notifications.png" alt="Flutter notifications with a seeded welcome message" width="23%" />
+<img src="docs/public/screenshots/mobile-files.png" alt="Flutter files screen with the upload action" width="23%" />
 
-## Why this template
+[Watch the demo](https://2tsoftwareapp.github.io/super-template/#demo-video)
+or [open the MP4](docs/public/demo.mp4). The video is a Remotion walkthrough of
+the captured interfaces; it is not a continuous screen recording.
 
-| **Feature**                 | **What you get**                                                                                  |
-| --------------------------- | ------------------------------------------------------------------------------------------------- |
-| **Accounts out of the box** | Sign-up, sign-in, rotating refresh tokens, forgot/reset/change password by email, profile page.   |
-| **Secure by default**       | httpOnly cookies behind a BFF, blocking a user or changing a password kills live tokens at once.  |
-| **Four surfaces, one API**  | Web, admin and mobile all call the same `/api/v1` with the same `{ data }` / `{ error }` shapes.  |
-| **Jobs without Redis**      | Jobs are Postgres rows claimed with `SKIP LOCKED`: retries, backoff, stale-lock recovery.         |
-| **Production-shaped**       | One Dockerfile, a compose stack that migrates itself, helmet, CORS, JSON logs, DB-aware health.   |
-| **Small on purpose**        | One folder per backend feature, no ports with one implementation, no codegen. ESLint enforces it. |
+## Included
+
+| Area             | Implementation                                                                           |
+| ---------------- | ---------------------------------------------------------------------------------------- |
+| Accounts         | Registration, sign-in, rotating refresh tokens, password recovery and profile management |
+| Browser sessions | Next.js BFF with httpOnly cookies and separate web/admin cookie namespaces               |
+| Administration   | User management, upload metadata, notifications, job inspection and retry                |
+| Mobile           | Session restoration, sign-in, profile, notifications and file uploads                    |
+| Background work  | PostgreSQL queue with `SKIP LOCKED`, bounded retries and stale-claim recovery            |
+| Delivery         | Docker targets, Compose stack, database migrations, health checks and JSON logs          |
+| Quality          | ESLint, TypeScript, unit/API tests, Playwright UAT and Flutter tests                     |
+
+The `main` branch is a single-database starter. Multi-tenancy, SSO/MFA and the
+plugin-based enterprise variant are maintained separately on `max`.
+
+## Quick start
+
+Install Bun (the version is declared in `package.json`), Node.js 24 and Docker
+with Compose. Flutter **3.44.6** is required only for the mobile client and matches CI.
+
+```bash
+bun install
+cp .env.example .env
+bun run bootstrap
+bun run dev:all
+```
+
+`bootstrap` starts PostgreSQL and Mailpit, applies migrations and creates the
+admin account configured in `.env`. Keep the default credentials local; set your
+own credentials and signing keys before deployment.
+
+| Service    | Local address                       | Access                                       |
+| ---------- | ----------------------------------- | -------------------------------------------- |
+| Web        | http://localhost:3000               | Register an account                          |
+| Admin      | http://localhost:3002               | `ADMIN_EMAIL` / `ADMIN_PASSWORD` from `.env` |
+| API health | http://localhost:3001/api/v1/health | No authentication                            |
+| Mailpit    | http://localhost:8025               | Local email inbox                            |
+
+For sample users, notifications and job states, run `bun run db:seed:demo`.
+The local-only demo account is `demo@example.local` / `DemoUser123!`.
+
+### Run mobile
+
+```bash
+cd apps/mobile
+flutter pub get
+flutter run --dart-define=API_BASE_URL=http://10.0.2.2:3001
+```
+
+Use `http://localhost:3001` for the iOS simulator. Physical devices need the
+host's LAN address. Debug builds allow local HTTP; release builds require HTTPS.
+See the [mobile guide](docs/guide/mobile.md) for platform setup and screenshot capture.
 
 ## Architecture
 
 ```mermaid
 flowchart LR
-  browser([Browser])
-  phone([Flutter app])
-  subgraph next["Next.js"]
-    web["web :3000"]
-    admin["admin :3002"]
-  end
-  api["NestJS API :3001"]
-  db[("Postgres")]
-  worker["worker"]
-  smtp[["SMTP / Mailpit"]]
-
-  browser -- "httpOnly cookies" --> web & admin
-  web & admin -- "Bearer" --> api
-  phone -- "Bearer" --> api
-  api --> db
-  worker -- "SKIP LOCKED" --> db
-  worker --> smtp
+  browser([Browser]) --> web["Next.js web :3000"] & admin["Next.js admin :3002"]
+  web & admin -- "Bearer via BFF" --> api["NestJS API :3001"]
+  mobile["Flutter mobile"] -- Bearer --> api
+  api --> db[(PostgreSQL)]
+  worker[Worker] -- "SKIP LOCKED" --> db
+  worker --> smtp[SMTP]
 ```
 
-More diagrams (request pipeline, auth flows, job lifecycle, deployment) are in the
-[architecture guide](https://2tsoftwareapp.github.io/super-template/guide/architecture).
+Backend features are folders under `apps/api/src/modules/`, with controller,
+service, repository and DTO files. Queries belong to the feature repository;
+cross-feature access goes through exported services.
 
-## Quick start
+Physical database names use lifecycle prefixes: `m_users` for master data,
+`t_sessions`, `t_password_resets`, `t_files`, `t_notifications` and `t_jobs` for
+transactional records. `w_`, `v_` and `mv_` are reserved for work tables, views
+and materialized views. TypeScript exports and API routes keep domain names.
+See [conventions](docs/CONVENTIONS.md#physical-names-and-table-categories).
 
-You need [Bun](https://bun.sh) 1.3+, Node 24 and Docker.
+> Upgrading an existing database to migration `0007` requires a maintenance
+> window. It renames tables and their indexes/constraints without deleting rows;
+> old API/worker builds cannot run against the new names. Follow the
+> [deployment procedure](docs/guide/deployment.md#table-naming-migration-0007).
 
-```bash
-bun install
-cp .env.example .env
-bun run bootstrap        # Postgres 18 + Mailpit, migrate, seed
-bun run dev:all          # api :3001 · web :3000 · admin :3002 · worker
+## Repository
+
+```text
+apps/api/       NestJS API and feature modules
+apps/web/       Next.js public application
+apps/admin/     Next.js administration console
+apps/mobile/    Flutter Android and iOS client
+apps/worker/    PostgreSQL job processor
+packages/db/   Drizzle schema, migrations, seeds and queue operations
+packages/config/    Validated server configuration
+packages/next-bff/  Browser session and API proxy
+packages/ui/        Shared web primitives, composites and design tokens
+docs/          English and Vietnamese VitePress documentation
+scripts/demo/  Remotion composition using captured product screens
 ```
 
-Sign in to the admin at http://localhost:3002 with `admin@example.local` / `ChangeMe123!`
-(from `.env`). Mail sent locally lands in Mailpit at http://localhost:8025.
+## Development commands
 
-<details>
-<summary><b>Mobile (Flutter)</b></summary>
+| Command                                 | Purpose                                                    |
+| --------------------------------------- | ---------------------------------------------------------- |
+| `bun run dev:all`                       | Start API, web, admin and worker                           |
+| `bun run check`                         | Lint, typecheck and workspace tests                        |
+| `bun run format:check`                  | Check repository formatting                                |
+| `bun run uat`                           | Run browser acceptance tests                               |
+| `bun run build`                         | Build TypeScript applications                              |
+| `bun run db:generate` / `db:migrate`    | Generate and apply new migrations                          |
+| `bun run docs:dev` / `docs:build`       | Preview and build documentation                            |
+| `bun run docs:shots`                    | Recapture desktop screenshots with the local stack running |
+| `bun run video:studio` / `video:render` | Preview and render the product demo                        |
+
+Flutter checks run separately from `bun run check`:
 
 ```bash
 cd apps/mobile
-flutter pub get
-flutter run --dart-define=API_BASE_URL=http://10.0.2.2:3001   # Android emulator
-flutter run --dart-define=API_BASE_URL=http://localhost:3001  # iOS simulator
+dart format --output=none --set-exit-if-changed .
+flutter analyze
+flutter test
 ```
 
-Debug builds allow plain HTTP to the local API; release builds expect HTTPS.
+CI also verifies the table-renaming migration against a dedicated PostgreSQL
+service. The regression test preserves legacy fixtures and exercises queue SQL.
+See [testing](docs/guide/testing.md) for the complete verification workflow.
 
-</details>
+## Documentation
 
-## Commands
-
-| Command                                                | What it does                              |
-| ------------------------------------------------------ | ----------------------------------------- |
-| `bun run dev:all`                                      | API, web, admin and worker in watch mode  |
-| `bun run dev` / `dev:web` / `dev:admin` / `dev:worker` | one surface at a time                     |
-| `bun run check`                                        | lint + typecheck + every test             |
-| `bun run format` / `format:check`                      | Prettier                                  |
-| `bun run db:generate` / `db:migrate` / `db:seed`       | schema → migration → database             |
-| `bun run build`                                        | production builds of every TypeScript app |
-| `bun run prod:up`                                      | production stack from `compose.prod.yaml` |
-| `bun run docs:dev`                                     | this documentation site                   |
-
-## Project layout
-
-```
-apps/
-  api/       NestJS API: one folder per feature under src/modules/
-  web/       Next.js public app (sign-up, sign-in, account)
-  admin/     Next.js admin console (users, files, jobs, notifications)
-  worker/    job runner for the Postgres queue
-  mobile/    Flutter app (Android, iOS)
-packages/
-  db/        Drizzle schema, migrations, seed, queue helpers
-  config/    Zod-validated environment
-  next-bff/  cookie session + API proxy shared by web and admin
-docs/        VitePress site + CONVENTIONS.md
-```
-
-A backend feature looks like this:
-
-```
-apps/api/src/modules/<feature>/
-  <feature>.controller.ts   route + validation
-  <feature>.service.ts      behaviour
-  <feature>.repository.ts   Drizzle queries
-  <feature>.dto.ts          request/response shapes
-  __tests__/
-```
-
-The rules live in [`AGENTS.md`](AGENTS.md) (contract) and
-[`docs/CONVENTIONS.md`](docs/CONVENTIONS.md) (shape); `bun run check` is the referee.
-
-## Branches
-
-| Branch | What it is                                                                         |
-| ------ | ---------------------------------------------------------------------------------- |
-| `main` | **this** lean template                                                             |
-| `max`  | the full enterprise template (plugin architecture, multi-tenant, SSO/MFA, codegen) |
+- [Getting started](docs/guide/getting-started.md): prerequisites and first run.
+- [Architecture](docs/guide/architecture.md): request flow, data model and boundaries.
+- [Add a feature](docs/guide/add-a-feature.md): extend the API and clients.
+- [Deployment](docs/guide/deployment.md): configuration, migrations and operations.
+- [Engineering contract](AGENTS.md) and [conventions](docs/CONVENTIONS.md).
 
 ## License
 

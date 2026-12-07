@@ -2,51 +2,85 @@
 layout: home
 
 hero:
-  name: super-template
-  text: Starter full-stack sẵn sàng để ship
-  tagline: API NestJS, web và admin Next.js, mobile Flutter và worker chạy trên Postgres. Một database, auth thật, image production và test chạy được ngay trên máy.
+  name: Super Template
+  text: Web, admin và mobile. Chung một backend.
+  tagline: Nền tảng NestJS và PostgreSQL, ứng dụng web/admin Next.js, mobile Flutter và worker xử lý nền. Xem giao diện thực tế, sau đó bắt đầu với hướng dẫn cài đặt và kiến trúc.
   actions:
     - theme: brand
       text: Bắt đầu
       link: /vi/guide/getting-started
     - theme: alt
-      text: Thêm tính năng
-      link: /vi/guide/add-a-feature
+      text: Xem kiến trúc
+      link: /vi/guide/architecture
     - theme: alt
       text: GitHub
       link: https://github.com/2tsoftwareapp/super-template
 
 features:
-  - title: Tài khoản có sẵn
-    details: Đăng ký, đăng nhập, refresh token xoay vòng, quên/đặt lại/đổi mật khẩu qua email, trang hồ sơ. Khoá user hoặc đổi mật khẩu sẽ huỷ mọi token đang sống ngay lập tức.
-  - title: Bốn bề mặt, một API
-    details: Web public, admin console, app Flutter và API NestJS — tất cả gọi chung /api/v1 với cùng envelope lỗi.
-  - title: Jobs không cần Redis
-    details: Job là các row Postgres được claim bằng SKIP LOCKED. Retry có backoff, thu hồi lock cũ, lỗi vĩnh viễn và shutdown sạch.
-  - title: Design system đầy đủ
-    details: Toàn bộ kit shadcn/ui (53 primitives) cộng composite dùng chung trong @lean/ui — tokens, dark mode và component catalog có sẵn.
-  - title: Hình dáng production
-    details: Một Dockerfile với target cho từng bề mặt, compose stack tự migrate và seed, helmet, CORS, log JSON kèm request id và health check biết-trạng-thái-DB.
-  - title: Verify ngay trên máy
-    details: "Một lệnh chạy lint, types và 60+ test API; Flutter có widget test. Không tốn CI minutes."
+  - title: Tài khoản và phiên đăng nhập
+    details: Đăng ký, đăng nhập, refresh token xoay vòng, khôi phục mật khẩu và quản lý hồ sơ. Web/admin dùng httpOnly cookie qua Next.js BFF.
+  - title: Trang quản trị
+    details: Quản lý người dùng, kiểm tra tệp tải lên, đọc thông báo và theo dõi hoặc retry job. Thư viện component dùng chung hỗ trợ giao diện sáng/tối.
+  - title: Worker PostgreSQL
+    details: Queue lưu bền vững, claim bằng SKIP LOCKED, retry có giới hạn, thu hồi claim hết hạn và chỉ ghi kết quả khi claim còn hiệu lực.
+  - title: Ứng dụng Flutter
+    details: Project Android/iOS có lưu refresh token an toàn, khôi phục phiên đăng nhập, thông báo và tải tệp lên cùng API.
+  - title: Quy ước database
+    details: Prefix master/transaction theo vòng đời dữ liệu, migration Drizzle và test kiểm tra dữ liệu cùng index được giữ nguyên khi đổi tên bảng.
+  - title: Phát triển và triển khai
+    details: Compose cho môi trường local, Docker build target, health check, lint, typecheck, test API, browser UAT và test Flutter.
 ---
 
-## Bạn nhận được gì
+## Giao diện sản phẩm
 
-|                        Web — account                         |                        Admin — users                         |
-| :----------------------------------------------------------: | :----------------------------------------------------------: |
-| ![Web account page](/screenshots/web-account.png){width=640} | ![Admin users page](/screenshots/admin-users.png){width=640} |
-|                      **Admin — files**                       |                       **Admin — jobs**                       |
-| ![Admin files page](/screenshots/admin-files.png){width=640} |  ![Admin jobs page](/screenshots/admin-jobs.png){width=640}  |
+Web và admin dùng chung thư viện component, nhưng quản lý phiên trình duyệt riêng.
+Flutter kết nối trực tiếp tới API bằng bearer token.
 
-## Đọc tiếp gì
+|                                       Quản trị                                       |                             Web                             |
+| :----------------------------------------------------------------------------------: | :---------------------------------------------------------: |
+| ![Dashboard quản trị với số liệu tài khoản và job](/screenshots/admin-dashboard.png) |         ![Trang chủ web](/screenshots/web-home.png)         |
+|                 ![Quản lý người dùng](/screenshots/admin-users.png)                  | ![Quản lý tài khoản trên web](/screenshots/web-account.png) |
 
-| Tôi muốn…                                       | Đọc                                         |
-| ----------------------------------------------- | ------------------------------------------- |
-| chạy trên máy trong mười phút                   | [Khởi động nhanh](./guide/getting-started)  |
-| hiểu các mảnh ghép lắp vào nhau thế nào         | [Kiến trúc](./guide/architecture)           |
-| build tính năng đầu tiên, từ API tới mọi client | [Thêm một tính năng](./guide/add-a-feature) |
-| xem bộ component và token                       | [Design system](./design-system/)           |
-| làm việc trên web frontend                      | [Web conventions](./web-conventions/)       |
-| biến template thành sản phẩm của mình           | [Biến thành của bạn](./guide/customizing)   |
-| đưa lên server                                  | [Triển khai](./guide/deployment)            |
+### Giao diện mobile
+
+Ảnh chụp ứng dụng Flutter trên iOS simulator, gọi API local bằng tài khoản demo
+đã seed. Màn hình tệp đang ở trạng thái ban đầu, có thao tác tải lên.
+
+<div class="mobile-gallery">
+  <figure><img src="/screenshots/mobile-login.png" alt="Form đăng nhập Flutter" loading="lazy" /><figcaption>Đăng nhập</figcaption></figure>
+  <figure><img src="/screenshots/mobile-home.png" alt="Trang tài khoản Flutter" loading="lazy" /><figcaption>Tài khoản</figcaption></figure>
+  <figure><img src="/screenshots/mobile-notifications.png" alt="Thông báo chào mừng trên Flutter" loading="lazy" /><figcaption>Thông báo</figcaption></figure>
+  <figure><img src="/screenshots/mobile-files.png" alt="Tài liệu đã upload và nút tải lên trên Flutter" loading="lazy" /><figcaption>Tệp</figcaption></figure>
+</div>
+
+Xem [Mobile](./guide/mobile) để cài đặt, tìm hiểu các luồng và chạy lại lệnh chụp ảnh.
+
+## Video demo
+
+Video dựng bằng Remotion từ ảnh giao diện sản phẩm, với chuyển động theo từng
+frame. Đây là bản giới thiệu đã biên tập, không phải bản quay thao tác liên tục.
+
+<video controls playsinline preload="none" poster="/demo-poster.jpg" aria-label="Video giới thiệu Super Template" style="width:100%;border-radius:12px">
+  <source src="/demo.mp4" type="video/mp4" />
+  Trình duyệt không hỗ trợ video nhúng. <a href="/super-template/demo.mp4">Tải MP4.</a>
+</video>
+
+Dùng `bun run video:studio` để chỉnh các cảnh trong `scripts/demo/` và
+`bun run video:render` để xuất lại video. Kiểm tra
+[điều khoản Remotion](https://www.remotion.dev/docs/license) theo quy mô tổ chức trước khi sử dụng.
+
+## Tra cứu tài liệu
+
+| Công việc                            | Hướng dẫn                                  |
+| ------------------------------------ | ------------------------------------------ |
+| Cài dependency và chạy hệ thống      | [Khởi động](./guide/getting-started)       |
+| Hiểu request flow và mô hình dữ liệu | [Kiến trúc](./guide/architecture)          |
+| Thêm tính năng từ backend tới client | [Thêm tính năng](./guide/add-a-feature)    |
+| Dùng component và token dùng chung   | [Web conventions](./web-conventions/)      |
+| Đổi nhận diện và cấu hình ứng dụng   | [Tùy chỉnh](./guide/customizing)           |
+| Chạy kiểm tra và acceptance test     | [Kiểm thử](./guide/testing)                |
+| Triển khai hoặc nâng cấp hệ thống    | [Triển khai](./guide/deployment)           |
+| Xử lý lỗi môi trường local           | [Khắc phục sự cố](./guide/troubleshooting) |
+
+Tài liệu này mô tả nhánh `main`, starter dùng một database. Các tính năng của
+biến thể enterprise trên nhánh `max` không mặc nhiên có trong nhánh này.

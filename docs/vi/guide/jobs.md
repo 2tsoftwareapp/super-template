@@ -1,6 +1,6 @@
 # Jobs và worker
 
-Job là các row trong bảng `jobs`. API insert chúng; `apps/worker` claim bằng
+Job là các row trong bảng `t_jobs`. API insert chúng; `apps/worker` claim bằng
 `FOR UPDATE SKIP LOCKED`, nên nhiều worker chạy song song được mà không cần
 Redis.
 
@@ -63,15 +63,15 @@ docker compose -f compose.prod.yaml --env-file .env.production up -d --scale wor
 Xem queue (trang **Jobs** của admin hiển thị cùng dữ liệu):
 
 ```sql
-SELECT status, count(*) FROM jobs GROUP BY status;
-SELECT id, type, attempts, last_error, updated_at FROM jobs
+SELECT status, count(*) FROM t_jobs GROUP BY status;
+SELECT id, type, attempts, last_error, updated_at FROM t_jobs
 WHERE status = 'FAILED' ORDER BY updated_at DESC LIMIT 20;
 ```
 
 Retry job fail sau khi sửa nguyên nhân (ví dụ sai `SMTP_URL`):
 
 ```sql
-UPDATE jobs SET status = 'PENDING', attempts = 0, run_at = now(), last_error = NULL
+UPDATE t_jobs SET status = 'PENDING', attempts = 0, run_at = now(), last_error = NULL
 WHERE status = 'FAILED' AND type = 'mail.send';
 ```
 
@@ -81,5 +81,5 @@ sau 600 s lock timeout. Đừng reset tay khi worker có thể còn đang chạy
 Row cũ không tự xoá. Prune theo lịch nếu bảng lớn:
 
 ```sql
-DELETE FROM jobs WHERE status = 'DONE' AND updated_at < now() - interval '30 days';
+DELETE FROM t_jobs WHERE status = 'DONE' AND updated_at < now() - interval '30 days';
 ```

@@ -1,105 +1,106 @@
 import 'package:flutter/material.dart';
 
 import '../api.dart';
+import 'account_screen.dart';
 import 'files_screen.dart';
-import 'login_screen.dart';
 import 'notifications_screen.dart';
+import 'overview_screen.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key, required this.api, required this.session});
-
   final ApiClient api;
   final Session session;
-
   @override
   State<HomeScreen> createState() => _HomeScreenState();
 }
 
 class _HomeScreenState extends State<HomeScreen> {
-  Map<String, dynamic>? _profile;
+  int _selected = 0;
+  int _profileVersion = 0;
+  bool _signingOut = false;
+  final _visited = {0};
 
-  @override
-  void initState() {
-    super.initState();
-    _loadProfile();
-  }
-
-  Future<void> _loadProfile() async {
-    try {
-      final profile = await widget.api.me();
-      if (mounted) setState(() => _profile = profile);
-    } on ApiException {
-      // Keep the session data shown; the profile call is a nicety.
-    }
-  }
-
-  void _push(Widget screen) => Navigator.of(context)
-      .push(MaterialPageRoute<void>(builder: (_) => screen));
+  void _select(int index) => setState(() {
+        if (index == 0 && _selected != 0) _profileVersion++;
+        _selected = index;
+        _visited.add(index);
+      });
 
   Future<void> _logout() async {
+    if (_signingOut) return;
+    final confirmed = await showDialog<bool>(
+        context: context,
+        builder: (context) => AlertDialog(
+              title: const Text('Sign out?'),
+              content: const Text('You can sign back in at any time.'),
+              actions: [
+                TextButton(
+                    onPressed: () => Navigator.pop(context, false),
+                    child: const Text('Cancel')),
+                TextButton(
+                    onPressed: () => Navigator.pop(context, true),
+                    child: const Text('Sign out'))
+              ],
+            ));
+    if (confirmed != true || !mounted) return;
+    setState(() => _signingOut = true);
     final messenger = ScaffoldMessenger.of(context);
-    final navigator = Navigator.of(context);
-
     try {
       await widget.api.logout();
     } on Exception {
       messenger.showSnackBar(const SnackBar(
-          content:
-              Text('Signed out on this device; the server was unreachable.')));
+          content: Text(
+              'Signed out on this device; server sign-out could not be confirmed.')));
     }
-
-    if (!mounted) return;
-
-    await navigator.pushAndRemoveUntil(
-      MaterialPageRoute<void>(builder: (_) => LoginScreen(api: widget.api)),
-      (_) => false,
-    );
   }
+
+  Widget _page(int index) => switch (index) {
+        0 => OverviewScreen(
+            key: ValueKey(_profileVersion),
+            api: widget.api,
+            onNavigate: _select,
+            onLogout: _logout),
+        1 => FilesScreen(api: widget.api),
+        2 => NotificationsScreen(api: widget.api),
+        _ => AccountScreen(
+            api: widget.api,
+            onLogout: _logout,
+            onSaved: () => setState(() => _profileVersion++)),
+      };
 
   @override
-  Widget build(BuildContext context) {
-    final email = (_profile ?? widget.session.user)['email'] as String? ?? '';
-
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text('Home'),
-        actions: [
-          IconButton(
-              onPressed: _logout,
-              icon: const Icon(Icons.logout),
-              tooltip: 'Sign out'),
-        ],
-      ),
-      body: Padding(
-        padding: const EdgeInsets.all(24),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text('Welcome, ${widget.session.displayName}',
-                style: Theme.of(context).textTheme.headlineSmall),
-            const SizedBox(height: 8),
-            Text(email),
-            const SizedBox(height: 24),
-            Card(
-              child: Column(children: [
-                ListTile(
-                  leading: const Icon(Icons.notifications),
-                  title: const Text('Notifications'),
-                  trailing: const Icon(Icons.chevron_right),
-                  onTap: () => _push(NotificationsScreen(api: widget.api)),
-                ),
-                const Divider(height: 1),
-                ListTile(
-                  leading: const Icon(Icons.folder),
-                  title: const Text('My files'),
-                  trailing: const Icon(Icons.chevron_right),
-                  onTap: () => _push(FilesScreen(api: widget.api)),
-                ),
-              ]),
-            ),
-          ],
+  Widget build(BuildContext context) => PopScope(
+        canPop: _selected == 0,
+        onPopInvokedWithResult: (didPop, _) {
+          if (!didPop) _select(0);
+        },
+        child: Scaffold(
+          body: IndexedStack(index: _selected, children: [
+            for (var index = 0; index < 4; index++)
+              _visited.contains(index) ? _page(index) : const SizedBox.shrink(),
+          ]),
+          bottomNavigationBar: NavigationBar(
+            selectedIndex: _selected,
+            onDestinationSelected: _signingOut ? null : _select,
+            destinations: const [
+              NavigationDestination(
+                  icon: Icon(Icons.home_outlined),
+                  selectedIcon: Icon(Icons.home),
+                  label: 'Home'),
+              NavigationDestination(
+                  icon: Icon(Icons.folder_outlined),
+                  selectedIcon: Icon(Icons.folder),
+                  label: 'Files'),
+              NavigationDestination(
+                  icon: Icon(Icons.notifications_none),
+                  selectedIcon: Icon(Icons.notifications),
+                  label: 'Inbox'),
+              NavigationDestination(
+                  icon: Icon(Icons.person_outline),
+                  selectedIcon: Icon(Icons.person),
+                  label: 'Account'),
+            ],
+          ),
         ),
-      ),
-    );
-  }
+      );
 }

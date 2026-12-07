@@ -71,6 +71,27 @@ void main() {
     expect(find.byIcon(Icons.drafts), findsOneWidget);
   });
 
+  testWidgets('file loading failure offers retry instead of an endless spinner',
+      (tester) async {
+    var failed = true;
+    final api = ApiClient(
+        client: MockClient((_) async => failed
+            ? json({
+                'error': {'message': 'Files are unavailable'}
+              }, 503)
+            : json({
+                'data': [file('recovered.txt')]
+              })));
+    await tester.pumpWidget(MaterialApp(home: FilesScreen(api: api)));
+    await tester.pumpAndSettle();
+    expect(find.text('Files are unavailable'), findsOneWidget);
+    expect(find.byType(CircularProgressIndicator), findsNothing);
+    failed = false;
+    await tester.tap(find.text('Retry'));
+    await tester.pumpAndSettle();
+    expect(find.text('recovered.txt'), findsOneWidget);
+  });
+
   testWidgets('uploads a picked file as multipart and refreshes the list',
       (tester) async {
     final uploaded = <String>[];

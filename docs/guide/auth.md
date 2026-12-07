@@ -4,7 +4,7 @@
 
 - **Access token**: JWT, HS256 only, lifetime `JWT_ACCESS_TTL` (15 minutes by default).
 - **Refresh token**: opaque random value; only its SHA-256 hash is stored in
-  `sessions`. Lifetime `JWT_REFRESH_TTL` (30 days).
+  `t_sessions`. Lifetime `JWT_REFRESH_TTL` (30 days).
 
 `JwtAuthGuard` loads the user from the database on every authenticated
 request:
