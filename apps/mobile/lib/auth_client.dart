@@ -34,6 +34,7 @@ class AuthClient extends ChangeNotifier {
 
   Future<Session> login(String email, String password) async {
     final generation = ++_generation;
+    _refreshing = null;
     final response = await json('POST', '/auth/login',
         data: {'email': email, 'password': password}, authenticated: false);
     return adoptSession(response, generation: generation);

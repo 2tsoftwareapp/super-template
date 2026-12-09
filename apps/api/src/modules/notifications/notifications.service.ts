@@ -38,8 +38,14 @@ export class NotificationsService {
     userId: string,
     page: number,
     limit: number,
+    status?: "unread",
   ): Promise<{ data: NotificationDto[]; meta: PageMeta & { unread: number } }> {
-    const { rows, total, unread } = await this.notifications.listForUser(userId, page, limit);
+    const { rows, total, unread } = await this.notifications.listForUser(
+      userId,
+      page,
+      limit,
+      status,
+    );
 
     return {
       data: rows.map(toNotificationDto),

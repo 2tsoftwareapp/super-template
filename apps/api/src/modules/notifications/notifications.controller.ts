@@ -33,7 +33,7 @@ export class NotificationsController {
     @Query(validate(ListNotificationsQueryDto))
     query: ListNotificationsQueryDto,
   ) {
-    return this.notifications.listForUser(user.userId, query.page, query.limit);
+    return this.notifications.listForUser(user.userId, query.page, query.limit, query.status);
   }
 
   @Patch(":id/read")

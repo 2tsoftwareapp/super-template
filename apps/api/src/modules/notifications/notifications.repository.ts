@@ -25,19 +25,20 @@ export class NotificationsRepository {
     return row;
   }
 
-  async listForUser(userId: string, page: number, limit: number) {
+  async listForUser(userId: string, page: number, limit: number, status?: "unread") {
+    const scope = and(
+      eq(notifications.userId, userId),
+      status === "unread" ? isNull(notifications.readAt) : undefined,
+    );
     const [rows, [totalRow], [unreadRow]] = await Promise.all([
       this.database.db
         .select()
         .from(notifications)
-        .where(eq(notifications.userId, userId))
+        .where(scope)
         .orderBy(desc(notifications.createdAt), desc(notifications.id))
         .limit(limit)
         .offset((page - 1) * limit),
-      this.database.db
-        .select({ value: count() })
-        .from(notifications)
-        .where(eq(notifications.userId, userId)),
+      this.database.db.select({ value: count() }).from(notifications).where(scope),
       this.database.db
         .select({ value: count() })
         .from(notifications)

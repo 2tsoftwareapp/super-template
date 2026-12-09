@@ -38,12 +38,13 @@ class InMemoryNotificationsRepository {
     return row;
   }
 
-  async listForUser(userId: string, page: number, limit: number) {
+  async listForUser(userId: string, page: number, limit: number, status?: "unread") {
     const mine = this.rows.filter((row) => row.userId === userId);
+    const filtered = status === "unread" ? mine.filter((row) => row.readAt === null) : mine;
 
     return {
-      rows: mine.slice((page - 1) * limit, page * limit),
-      total: mine.length,
+      rows: filtered.slice((page - 1) * limit, page * limit),
+      total: filtered.length,
       unread: mine.filter((row) => row.readAt === null).length,
     };
   }
@@ -105,6 +106,19 @@ describe("notifications (e2e)", () => {
     expect(marked.body.data.readAt).not.toBeNull();
 
     await as(userB, "patch", `/notifications/${id}/read`).expect(404);
+  });
+
+  it("paginates unread notifications across the whole inbox", async () => {
+    await as(ADMIN_ID, "post", "/notifications")
+      .send({ userId: userA, type: "test", title: "Unread later", body: "Second" })
+      .expect(201);
+    const response = await as(userA, "get", "/notifications?status=unread&limit=1").expect(200);
+    expect(response.body.data).toHaveLength(1);
+    expect(response.body.data[0].title).toBe("Unread later");
+    expect(response.body.meta).toMatchObject({ total: 1, unread: 1 });
+    const other = await as(userB, "get", "/notifications?status=unread").expect(200);
+    expect(other.body.data).toHaveLength(0);
+    await as(userA, "get", "/notifications?status=invalid").expect(400);
   });
 
   it("only lets an admin create a notification", async () => {

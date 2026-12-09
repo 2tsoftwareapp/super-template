@@ -1,5 +1,5 @@
 import { Transform } from "class-transformer";
-import { IsInt, IsOptional, IsString, IsUUID, Min, MinLength, Max } from "class-validator";
+import { IsIn, IsInt, IsOptional, IsString, IsUUID, Min, MinLength, Max } from "class-validator";
 
 import { DEFAULT_PAGE_SIZE, MAX_PAGE_SIZE } from "../../shared/pagination";
 
@@ -16,6 +16,10 @@ export class ListNotificationsQueryDto {
   @Min(1)
   @Max(MAX_PAGE_SIZE)
   limit: number = DEFAULT_PAGE_SIZE;
+
+  @IsOptional()
+  @IsIn(["unread"])
+  status?: "unread";
 }
 
 export class CreateNotificationDto {

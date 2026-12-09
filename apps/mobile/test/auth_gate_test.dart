@@ -7,8 +7,10 @@ import 'package:http/testing.dart';
 import 'package:lean_mobile/api.dart';
 import 'package:lean_mobile/main.dart';
 
+import 'fixtures.dart';
+
 http.Response envelope(Object? data) =>
-    http.Response(jsonEncode({'data': data}), 200);
+    http.Response(jsonEncode(apiEnvelope(data)), 200);
 http.Response signedIn() => envelope({
       'accessToken': 'access',
       'refreshToken': 'refresh',
@@ -33,8 +35,10 @@ void expiryTest() {
     await tester.tap(find.text('Account'));
     await tester.pumpAndSettle();
     await tester.ensureVisible(find.text('Password & security'));
-    await tester.tap(find.text('Password & security'));
     await tester.pumpAndSettle();
+    await tester.tap(find.text('Password & security').hitTestable());
+    await tester.pumpAndSettle();
+    expect(find.text('Current password'), findsOneWidget);
     expired = true;
     await expectLater(api.me(), throwsA(isA<ApiException>()));
     await tester.pumpAndSettle();

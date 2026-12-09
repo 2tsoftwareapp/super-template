@@ -16,6 +16,11 @@ class Session {
         user is! Map<String, dynamic>) {
       throw const FormatException('Invalid session');
     }
+    for (final field in ['displayName', 'email']) {
+      if (user.containsKey(field) && user[field] is! String) {
+        throw const FormatException('Invalid session user');
+      }
+    }
     return Session(accessToken: access, refreshToken: refresh, user: user);
   }
 

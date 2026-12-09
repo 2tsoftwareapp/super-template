@@ -10,9 +10,14 @@ import 'package:lean_mobile/screens/files_screen.dart';
 import 'package:lean_mobile/screens/notifications_screen.dart';
 import 'package:flutter/material.dart';
 
-http.Response json(Object body, [int status = 200]) =>
-    http.Response(jsonEncode(body), status,
-        headers: {'content-type': 'application/json'});
+import 'fixtures.dart';
+
+http.Response json(Object body, [int status = 200]) => http.Response(
+    jsonEncode(body is Map && body['data'] is List
+        ? {...body, ...apiEnvelope(body['data'])}
+        : body),
+    status,
+    headers: {'content-type': 'application/json'});
 
 final session = json({
   'data': {

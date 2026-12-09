@@ -3,13 +3,17 @@ import 'package:http/http.dart' as http;
 import 'api_exception.dart';
 
 class ApiResponse {
-  static T data<T>(http.Response response, T Function(Object?) parse) {
+  static T data<T>(http.Response response, T Function(Object?) parse) =>
+      envelope(response, (body) => parse(body['data']));
+
+  static T envelope<T>(
+      http.Response response, T Function(Map<String, dynamic>) parse) {
     try {
       final body = _decode(response);
       if (!body.containsKey('data')) {
         throw const FormatException('Missing data');
       }
-      return parse(body['data']);
+      return parse(body);
     } on FormatException {
       throw ApiException(
           'The server returned an invalid response. Please retry.',

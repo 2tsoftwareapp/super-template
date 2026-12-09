@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../api.dart';
 import '../models.dart';
+import '../page_result.dart';
 import 'state_panel.dart';
 import 'workspace_metric.dart';
 
@@ -19,8 +20,8 @@ class OverviewScreen extends StatefulWidget {
 
 class _OverviewScreenState extends State<OverviewScreen> {
   Map<String, dynamic>? _profile;
-  List<StoredFile>? _files;
-  List<AppNotification>? _notifications;
+  PageResult<StoredFile>? _files;
+  PageResult<AppNotification>? _notifications;
   String? _error;
   bool _loading = true;
 
@@ -34,8 +35,8 @@ class _OverviewScreenState extends State<OverviewScreen> {
     setState(() => _loading = true);
     try {
       final profile = await widget.api.me();
-      final files = await widget.api.files();
-      final notifications = await widget.api.notifications();
+      final files = await widget.api.filePage();
+      final notifications = await widget.api.notificationPage();
       if (mounted) {
         setState(() {
           _profile = profile;
@@ -119,24 +120,20 @@ class _OverviewScreenState extends State<OverviewScreen> {
         Expanded(
             child: WorkspaceMetric(
                 icon: Icons.folder_open_outlined,
-                label: 'Recent files',
-                value: _files?.length.toString() ?? '—',
+                label: 'Stored files',
+                value: _files?.total.toString() ?? '—',
                 onTap: () => widget.onNavigate(1))),
         const SizedBox(width: 16),
         Expanded(
             child: WorkspaceMetric(
                 icon: Icons.notifications_none,
                 label: 'Unread updates',
-                value: _notifications
-                        ?.where((item) => !item.read)
-                        .length
-                        .toString() ??
-                    '—',
+                value: _notifications?.unread.toString() ?? '—',
                 onTap: () => widget.onNavigate(2))),
       ]);
 
   Widget _latestUpdate() {
-    final items = _notifications;
+    final items = _notifications?.items;
     final latest = items != null && items.isNotEmpty ? items.first : null;
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
       Row(children: [
@@ -168,7 +165,7 @@ class _OverviewScreenState extends State<OverviewScreen> {
         onTap: () => widget.onNavigate(2),
       )),
       const SizedBox(height: 8),
-      Text('Overview of your 50 most recent files and updates.',
+      Text('Your files and unread counts, refreshed from your workspace.',
           style: Theme.of(context).textTheme.bodySmall),
     ]);
   }

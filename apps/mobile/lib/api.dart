@@ -5,6 +5,7 @@ import 'api_exception.dart';
 import 'api_response.dart';
 import 'auth_client.dart';
 import 'models.dart';
+import 'page_result.dart';
 
 export 'api_exception.dart';
 export 'auth_client.dart' show apiBaseUrl;
@@ -68,6 +69,17 @@ class ApiClient extends AuthClient {
 
   Future<Uint8List> download(String id) async =>
       (await json('GET', '/files/$id/download')).bodyBytes;
+
+  Future<PageResult<StoredFile>> filePage({int page = 1}) async =>
+      ApiResponse.envelope(await json('GET', '/files?page=$page&limit=20'),
+          (body) => PageResult.fromJson(body, StoredFile.fromJson));
+
+  Future<PageResult<AppNotification>> notificationPage(
+          {int page = 1, bool unreadOnly = false}) async =>
+      ApiResponse.envelope(
+          await json('GET',
+              '/notifications?page=$page&limit=20${unreadOnly ? '&status=unread' : ''}'),
+          (body) => PageResult.fromJson(body, AppNotification.fromJson));
 
   /// Multipart upload to POST /files; the type comes from the file extension.
   Future<StoredFile> upload(String name, Uint8List bytes) async {

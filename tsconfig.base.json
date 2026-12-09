@@ -1,12 +1,11 @@
 {
   "compilerOptions": {
     "target": "ES2023",
-    "module": "commonjs",
-    "moduleResolution": "node",
-    "baseUrl": ".",
+    "module": "Node16",
+    "moduleResolution": "Node16",
     "paths": {
-      "@lean/config": ["packages/config/src/index.ts"],
-      "@lean/db": ["packages/db/src/index.ts"]
+      "@lean/config": ["./packages/config/src/index.ts"],
+      "@lean/db": ["./packages/db/src/index.ts"]
     },
     "strict": true,
     "noUncheckedIndexedAccess": true,

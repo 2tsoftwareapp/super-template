@@ -68,39 +68,65 @@ class _HomeScreenState extends State<HomeScreen> {
             onSaved: () => setState(() => _profileVersion++)),
       };
 
+  static const _destinations = [
+    (Icons.home_outlined, Icons.home, 'Home'),
+    (Icons.folder_outlined, Icons.folder, 'Files'),
+    (Icons.notifications_none, Icons.notifications, 'Inbox'),
+    (Icons.person_outline, Icons.person, 'Account'),
+  ];
+
+  Widget _navigation(bool wide) => wide
+      ? SafeArea(
+          child: NavigationRail(
+          minWidth: 112,
+          labelType: NavigationRailLabelType.all,
+          selectedIndex: _selected,
+          onDestinationSelected: _signingOut ? null : _select,
+          destinations: [
+            for (final destination in _destinations)
+              NavigationRailDestination(
+                  icon: Icon(destination.$1),
+                  selectedIcon: Icon(destination.$2),
+                  label: Text(destination.$3))
+          ],
+        ))
+      : NavigationBar(
+          selectedIndex: _selected,
+          onDestinationSelected: _signingOut ? null : _select,
+          destinations: [
+            for (final destination in _destinations)
+              NavigationDestination(
+                  icon: Icon(destination.$1),
+                  selectedIcon: Icon(destination.$2),
+                  label: destination.$3)
+          ],
+        );
+
   @override
   Widget build(BuildContext context) => PopScope(
         canPop: _selected == 0,
         onPopInvokedWithResult: (didPop, _) {
           if (!didPop) _select(0);
         },
-        child: Scaffold(
-          body: IndexedStack(index: _selected, children: [
+        child: LayoutBuilder(builder: (context, constraints) {
+          final wide = constraints.maxWidth >= 840;
+          final pages = IndexedStack(index: _selected, children: [
             for (var index = 0; index < 4; index++)
               _visited.contains(index) ? _page(index) : const SizedBox.shrink(),
-          ]),
-          bottomNavigationBar: NavigationBar(
-            selectedIndex: _selected,
-            onDestinationSelected: _signingOut ? null : _select,
-            destinations: const [
-              NavigationDestination(
-                  icon: Icon(Icons.home_outlined),
-                  selectedIcon: Icon(Icons.home),
-                  label: 'Home'),
-              NavigationDestination(
-                  icon: Icon(Icons.folder_outlined),
-                  selectedIcon: Icon(Icons.folder),
-                  label: 'Files'),
-              NavigationDestination(
-                  icon: Icon(Icons.notifications_none),
-                  selectedIcon: Icon(Icons.notifications),
-                  label: 'Inbox'),
-              NavigationDestination(
-                  icon: Icon(Icons.person_outline),
-                  selectedIcon: Icon(Icons.person),
-                  label: 'Account'),
-            ],
-          ),
-        ),
+          ]);
+          return Scaffold(
+            body: Row(children: [
+              if (wide) _navigation(true),
+              if (wide) const VerticalDivider(width: 1),
+              Expanded(
+                  child: Align(
+                      alignment: Alignment.topCenter,
+                      child: ConstrainedBox(
+                          constraints: const BoxConstraints(maxWidth: 960),
+                          child: pages))),
+            ]),
+            bottomNavigationBar: wide ? null : _navigation(false),
+          );
+        }),
       );
 }

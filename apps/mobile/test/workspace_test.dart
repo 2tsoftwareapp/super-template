@@ -11,8 +11,10 @@ import 'package:lean_mobile/screens/files_screen.dart';
 import 'package:lean_mobile/screens/notifications_screen.dart';
 import 'package:lean_mobile/workspace_theme.dart';
 
+import 'fixtures.dart';
+
 http.Response response(Object? data, [int status = 200]) =>
-    http.Response(jsonEncode({'data': data}), status,
+    http.Response(jsonEncode(apiEnvelope(data)), status,
         headers: {'content-type': 'application/json'});
 
 Map<String, Object> profile(String name) =>

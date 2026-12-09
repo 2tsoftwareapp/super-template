@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../api.dart';
 import 'security_screen.dart';
+import 'form_content.dart';
 import 'state_panel.dart';
 
 class AccountScreen extends StatefulWidget {
@@ -23,6 +24,7 @@ class _AccountScreenState extends State<AccountScreen> {
   String? _error;
   bool _loading = true;
   bool _saving = false;
+  bool _saveFailed = false;
 
   @override
   void initState() {
@@ -42,7 +44,9 @@ class _AccountScreenState extends State<AccountScreen> {
       if (mounted) {
         setState(() {
           _profile = profile;
-          _name.text = profile['displayName'] as String? ?? '';
+          if (_name.text.isEmpty) {
+            _name.text = profile['displayName'] as String? ?? '';
+          }
           _error = null;
         });
       }
@@ -57,6 +61,7 @@ class _AccountScreenState extends State<AccountScreen> {
     if (!(_form.currentState?.validate() ?? false)) return;
     setState(() {
       _saving = true;
+      _saveFailed = false;
       _error = null;
     });
     try {
@@ -67,7 +72,12 @@ class _AccountScreenState extends State<AccountScreen> {
       ScaffoldMessenger.of(context)
           .showSnackBar(const SnackBar(content: Text('Profile saved')));
     } on Exception catch (error) {
-      if (mounted) setState(() => _error = error.toString());
+      if (mounted) {
+        setState(() {
+          _error = error.toString();
+          _saveFailed = true;
+        });
+      }
     } finally {
       if (mounted) setState(() => _saving = false);
     }
@@ -76,51 +86,53 @@ class _AccountScreenState extends State<AccountScreen> {
   @override
   Widget build(BuildContext context) => Scaffold(
         appBar: AppBar(title: const Text('Account')),
-        body: _loading
-            ? const Center(child: CircularProgressIndicator())
-            : ListView(
-                padding: const EdgeInsets.all(24),
-                children: [
-                  _identity(),
-                  const SizedBox(height: 28),
-                  if (_error != null)
-                    StatePanel(
-                        icon: Icons.error_outline,
-                        title: 'We could not complete that',
-                        message: _error ?? '',
-                        action: 'Retry',
-                        onAction: _load),
-                  _profileForm(),
-                  const SizedBox(height: 28),
-                  Text('Security',
-                      style: Theme.of(context).textTheme.titleMedium),
-                  const SizedBox(height: 16),
-                  Card(
-                      child: ListTile(
-                          contentPadding: const EdgeInsets.all(16),
-                          leading: const Icon(Icons.lock_outline),
-                          title: const Text('Password & security'),
-                          subtitle: const Text('Update your password'),
-                          trailing: const Icon(Icons.chevron_right),
-                          onTap: () => Navigator.push(
-                              context,
-                              MaterialPageRoute<void>(
-                                  builder: (_) =>
-                                      SecurityScreen(api: widget.api))))),
-                  const SizedBox(height: 28),
-                  OutlinedButton.icon(
-                      onPressed: widget.onLogout,
-                      icon: const Icon(Icons.logout),
-                      label: const Text('Sign out'),
-                      style: OutlinedButton.styleFrom(
-                          foregroundColor:
-                              Theme.of(context).colorScheme.error)),
-                  const SizedBox(height: 24),
-                  Text('Super Template · Your personal workspace',
-                      textAlign: TextAlign.center,
-                      style: Theme.of(context).textTheme.bodySmall),
-                ],
-              ),
+        body: FormContent(
+            child: _loading
+                ? const Center(child: CircularProgressIndicator())
+                : ListView(
+                    padding: const EdgeInsets.all(24),
+                    children: [
+                      _identity(),
+                      const SizedBox(height: 28),
+                      if (_error != null)
+                        StatePanel(
+                            icon: Icons.error_outline,
+                            title: 'We could not complete that',
+                            message: _error ?? '',
+                            action: 'Retry',
+                            onAction:
+                                _saving ? null : (_saveFailed ? _save : _load)),
+                      _profileForm(),
+                      const SizedBox(height: 28),
+                      Text('Security',
+                          style: Theme.of(context).textTheme.titleMedium),
+                      const SizedBox(height: 16),
+                      Card(
+                          child: ListTile(
+                              contentPadding: const EdgeInsets.all(16),
+                              leading: const Icon(Icons.lock_outline),
+                              title: const Text('Password & security'),
+                              subtitle: const Text('Update your password'),
+                              trailing: const Icon(Icons.chevron_right),
+                              onTap: () => Navigator.push(
+                                  context,
+                                  MaterialPageRoute<void>(
+                                      builder: (_) =>
+                                          SecurityScreen(api: widget.api))))),
+                      const SizedBox(height: 28),
+                      OutlinedButton.icon(
+                          onPressed: widget.onLogout,
+                          icon: const Icon(Icons.logout),
+                          label: const Text('Sign out'),
+                          style: OutlinedButton.styleFrom(
+                              foregroundColor:
+                                  Theme.of(context).colorScheme.error)),
+                      const SizedBox(height: 24),
+                      Text('Super Template · Your personal workspace',
+                          textAlign: TextAlign.center,
+                          style: Theme.of(context).textTheme.bodySmall),
+                    ],
+                  )),
       );
 
   Widget _identity() {

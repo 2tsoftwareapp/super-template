@@ -20,6 +20,30 @@ http.Response sessionResponse(String access, String refresh) => http.Response(
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
+  test('rejects malformed user fields before saving a session', () async {
+    FlutterSecureStorage.setMockInitialValues({});
+    for (final user in [
+      {'displayName': false},
+      {'email': <String>[]}
+    ]) {
+      final api = ApiClient(
+          client: MockClient((_) async => http.Response(
+              jsonEncode({
+                'data': {
+                  'accessToken': 'access',
+                  'refreshToken': 'refresh',
+                  'user': user
+                }
+              }),
+              200)));
+      await expectLater(api.login('a@example.local', 'password1'),
+          throwsA(isA<ApiException>()));
+      expect(api.session, isNull);
+      expect(await const FlutterSecureStorage().read(key: 'refresh_token'),
+          isNull);
+    }
+  });
+
   test('restores a stored session through the refresh endpoint', () async {
     FlutterSecureStorage.setMockInitialValues({'refresh_token': 'stored'});
     final api = ApiClient(
